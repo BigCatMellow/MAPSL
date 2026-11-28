@@ -312,7 +312,7 @@ class ContextBuilderTests(unittest.TestCase):
             "lesson_id": lesson_id,
             "status": status,
             "claim": f"Guidance for {lesson_id}.",
-            "source_kind": "TASK_OUTCOME",
+            "source_kind": "OPERATOR_OBSERVATION",
             "source_refs": [f"outcome:{lesson_id}"],
             "applicability": {
                 "global": True,
@@ -472,7 +472,7 @@ class ContextBuilderTests(unittest.TestCase):
                         "lesson_id": "LESSON-BROKEN",
                         "status": "ACTIVE",
                         "claim": "",  # invalid: must be non-empty text
-                        "source_kind": "TASK_OUTCOME",
+                        "source_kind": "OPERATOR_OBSERVATION",
                         "source_refs": ["outcome:LESSON-BROKEN"],
                         "applicability": {
                             "global": True,
@@ -1111,7 +1111,7 @@ class CoverageNoteConsistencyTests(unittest.TestCase):
             "lesson_id": "LESSON-STALE",
             "status": "CANDIDATE",
             "claim": "Prefer the deterministic path.",
-            "source_kind": "TASK_OUTCOME",
+            "source_kind": "OPERATOR_OBSERVATION",
             "source_refs": ["outcome:LESSON-STALE"],
             "applicability": {
                 "global": True,

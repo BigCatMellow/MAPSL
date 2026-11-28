@@ -5,7 +5,11 @@ import json
 import sqlite3
 from typing import Any, Mapping
 
-from runtime.operational_learning import OperationalLearningError, validate_lesson_record
+from runtime.operational_learning import (
+    OperationalLearningError, project_applicable_lessons, validate_lesson_record,
+)
+
+from .lesson_source import CanonicalLessonSource
 
 from .common import MutationResult, iso_z, utc_now
 
@@ -156,19 +160,53 @@ class OperationalLessonStorageMixin:
     def list_active_operational_lessons(self) -> list[dict[str, Any]]:
         """Return every lesson whose composed status is currently `ACTIVE`.
 
-        Used by Injection-0/1 (Context Builder guidance surfacing) as the
-        sole read path into `project_applicable_lessons()`; never used to
-        grant any authority.
+        This lifecycle view preserves promoted records after source corrections.
+        Context admission uses project_operational_lessons to check freshness.
         """
-        with closing(self._connect()) as conn:
-            rows = conn.execute(
-                "SELECT * FROM operational_lessons ORDER BY created_at, lesson_id"
-            ).fetchall()
-            composed = [
-                self._compose(row, self._decisions_for(conn, str(row["lesson_id"])))
-                for row in rows
-            ]
-        return [record for record in composed if record["status"] == "ACTIVE"]
+        with self._read_snapshot() as conn:
+            return self._active_lessons(conn)
+
+    def _active_lessons(self, conn):
+        rows = conn.execute(
+            "SELECT * FROM operational_lessons l "
+            "WHERE EXISTS (SELECT 1 FROM operational_lesson_decisions d "
+            "WHERE d.lesson_id = l.lesson_id AND d.decision_kind = 'PROMOTE') "
+            "AND NOT EXISTS (SELECT 1 FROM operational_lesson_decisions d "
+            "WHERE d.lesson_id = l.lesson_id AND d.decision_kind = 'RETIRE') "
+            "ORDER BY created_at, lesson_id"
+        ).fetchall()
+        decisions = conn.execute(
+            "SELECT * FROM operational_lesson_decisions "
+            "WHERE lesson_id IN (SELECT value FROM json_each(?)) ORDER BY decision_id",
+            (json.dumps([row["lesson_id"] for row in rows]),),
+        ).fetchall()
+        by_lesson = {}
+        for decision in decisions:
+            by_lesson.setdefault(decision["lesson_id"], []).append(decision)
+        return [self._compose(row, by_lesson.get(row["lesson_id"], [])) for row in rows]
+
+    def project_operational_lessons(self, context, *, at):
+        """Admit guidance using decisions and source facts from one snapshot."""
+        with self._read_snapshot() as conn:
+            lessons = self._active_lessons(conn)
+            source = CanonicalLessonSource(conn, lessons)
+            projection = project_applicable_lessons(lessons, context, at=at)
+            by_id = {lesson["lesson_id"]: lesson for lesson in lessons}
+            admitted = []
+            for item in projection["projected"]:
+                reason = source.rejection(by_id[item["lesson_id"]])
+                if reason is None:
+                    admitted.append(item)
+                else:
+                    projection["withheld"].append({
+                        "lesson_id": item["lesson_id"],
+                        "reason": "SOURCE_EVIDENCE_INVALID",
+                        "detail": reason,
+                    })
+            projection["projected"] = admitted
+            projection["coverage"]["projected"] = len(admitted)
+            projection["coverage"]["withheld"] = len(projection["withheld"])
+            return projection
 
     # -- Authority-1: operator-only promotion / retirement -----------------
     #
@@ -251,6 +289,10 @@ class OperationalLessonStorageMixin:
                 )
 
             base = self._lesson_row(base_row)
+            reason = CanonicalLessonSource(conn, [base]).rejection(base)
+            if reason is not None:
+                conn.rollback()
+                return MutationResult(False, "LESSON_SOURCE_INVALID", reason)
             promotion_payload = {
                 "decision_ref": decision_ref,
                 "promoted_by": promoted_by,

@@ -1,4 +1,8 @@
-"""Offline comparison against the normal lesson APIs on disposable state."""
+"""Replay frozen cases through the checked-out production lesson APIs.
+
+The historical paired comparison remains pinned at dbecae0. This replay
+scores production decisions and exits unsuccessfully on any mismatch.
+"""
 
 from __future__ import annotations
 
@@ -12,10 +16,7 @@ from time import perf_counter_ns
 from unittest.mock import patch
 
 from runtime.context_builder import build_context_plan
-from runtime.outcome_lesson_candidate import (
-    OutcomeLessonCandidateError,
-    build_outcome_lesson_candidate,
-)
+from runtime.outcome_lesson_candidate import build_outcome_lesson_candidate
 from runtime.smoke import smoke_contract
 from runtime.state import TaskStore
 from runtime.state.common import iso_z
@@ -34,37 +35,12 @@ def checked(result):
     return result.task
 
 
-def source_rejection(store, lesson):
-    """Probe the existing canonical builder again and compare the exact proof."""
-    if lesson["source_kind"] != "TASK_OUTCOME":
-        return None
-    outcome_refs = [ref[8:] for ref in lesson["source_refs"] if ref.startswith("outcome:")]
-    if len(outcome_refs) != 1 or not outcome_refs[0].isascii() or not outcome_refs[0].isdigit():
-        return "Missing exact outcome reference"
-    try:
-        rebuilt = build_outcome_lesson_candidate(
-            store,
-            int(outcome_refs[0]),
-            claim=lesson["claim"],
-            applicability=lesson["applicability"],
-            created_by=lesson["created_by"],
-            created_at=lesson["created_at"],
-        )
-    except OutcomeLessonCandidateError as exc:
-        return str(exc)
-    if rebuilt["source_refs"] != lesson["source_refs"]:
-        return "Saved source references differ from canonical evidence"
-    return None
-
-
 class FixtureStore(TaskStore):
-    """Read counter and optional filter for the normal Context Builder call."""
+    """Read counter for the normal production calls."""
 
     def __init__(self, path):
         self.count_reads = False
         self.selects = 0
-        self.check_sources = False
-        self.admission_rejections = {}
         super().__init__(path)
 
     def _connect(self):
@@ -76,19 +52,6 @@ class FixtureStore(TaskStore):
     def _count_select(self, statement):
         if statement.lstrip().upper().startswith("SELECT"):
             self.selects += 1
-
-    def list_active_operational_lessons(self):
-        active = super().list_active_operational_lessons()
-        if not self.check_sources:
-            return active
-        admitted = []
-        for lesson in active:
-            reason = source_rejection(self, lesson)
-            if reason is None:
-                admitted.append(lesson)
-            else:
-                self.admission_rejections[lesson["lesson_id"]] = reason
-        return admitted
 
     def measure(self, action):
         self.selects = 0
@@ -160,7 +123,7 @@ def seed(store, repo, case):
     return run_id, outcome_id, record
 
 
-def run_case(case, *, recheck):
+def run_case(case):
     with tempfile.TemporaryDirectory(prefix="maps-lesson-eval-") as directory:
         repo = Path(directory)
         (repo / "AGENTS.md").write_text("Local fixture authority only.\n", encoding="utf-8")
@@ -181,16 +144,15 @@ def run_case(case, *, recheck):
             decision_ref = f"fixture:{case['id']}:{event}"
             if event == "promote":
                 def promote():
-                    if recheck:
-                        reason = source_rejection(store, store.get_operational_lesson(lesson_id))
-                        if reason is not None:
-                            return "REFUSED", reason
-                    checked(store.promote_operational_lesson(
+                    result = store.promote_operational_lesson(
                         lesson_id, decision_ref=decision_ref, promoted_by=OPERATOR,
                         starts_at=iso_z(when), review_at=iso_z(CLOCK + timedelta(days=30)),
                         expires_at=iso_z(CLOCK + timedelta(days=9)) if case.get("window") == "expired" else None,
                         now=when,
-                    ))
+                    )
+                    if result.code == "LESSON_SOURCE_INVALID":
+                        return "REFUSED", result.message
+                    checked(result)
                     return "PROMOTED", "LESSON_PROMOTED"
 
                 (promotion, reasons["promotion"]), measurements["promotion"] = store.measure(promote)
@@ -208,7 +170,6 @@ def run_case(case, *, recheck):
             else:
                 raise ValueError(f"Unknown fixture event: {event}")
 
-        store.check_sources = recheck
         plan, measurements["admission"] = store.measure(lambda: plan_at(store, repo, at))
         guidance = plan["guidance"]
         stored = store.get_operational_lesson(lesson_id)
@@ -224,9 +185,9 @@ def run_case(case, *, recheck):
             assert guidance[0]["authority"] == "GUIDANCE_ONLY"
             assert guidance[0]["source_refs"] == lesson["source_refs"]
             assert guidance[0]["promotion_decision_ref"] == decisions[0][1]
-        baseline_reasons = {item["lesson_id"]: item["reason"] for item in plan["withheld_guidance"]}
-        reasons["admission"] = store.admission_rejections.get(
-            lesson_id, baseline_reasons.get(lesson_id, "GUIDANCE_ONLY" if guidance else stored["status"]),
+        withheld_reasons = {item["lesson_id"]: item["reason"] for item in plan["withheld_guidance"]}
+        reasons["admission"] = withheld_reasons.get(
+            lesson_id, "GUIDANCE_ONLY" if guidance else stored["status"],
         )
         return {
             "decision": [promotion, "ADMITTED" if guidance else "WITHHELD"],
@@ -238,14 +199,12 @@ def run_case(case, *, recheck):
 def summarize(rows):
     summary = {}
     for phase in ("promotion", "admission"):
-        pairs = [(row["baseline"]["measurements"], row["recheck"]["measurements"]) for row in rows]
-        comparisons = [(base[phase], probe[phase]) for base, probe in pairs if phase in base]
+        measurements = [row["production"]["measurements"][phase] for row in rows if phase in row["production"]["measurements"]]
         summary[phase] = {
-            "pairs": len(comparisons),
-            "baseline_median_ms": statistics.median(x["milliseconds"] for x, _ in comparisons),
-            "recheck_median_ms": statistics.median(y["milliseconds"] for _, y in comparisons),
-            "total_extra_selects": sum(y["selects"] - x["selects"] for x, y in comparisons),
-            "max_extra_selects_per_pair": max(y["selects"] - x["selects"] for x, y in comparisons),
+            "calls": len(measurements),
+            "median_ms": statistics.median(item["milliseconds"] for item in measurements),
+            "total_selects": sum(item["selects"] for item in measurements),
+            "max_selects_per_call": max(item["selects"] for item in measurements),
         }
     return summary
 
@@ -261,17 +220,15 @@ def main():
     assert len({case["family"] for case in cases}) == len({case["id"] for case in cases}) == count
     assert sum(case["expected"][1] == "ADMITTED" for case in cases) == count // 2
     rows = []
-    for idx, case in enumerate(cases):
-        arms = (False, True) if idx % 2 == 0 else (True, False)
-        results = {recheck: run_case(case, recheck=recheck) for recheck in arms}
+    for case in cases:
         rows.append({
             "id": case["id"], "expected": case["expected"],
-            "baseline": results[False], "recheck": results[True],
+            "production": run_case(case),
         })
-    passed = sum(row["recheck"]["decision"] == row["expected"] for row in rows)
+    passed = sum(row["production"]["decision"] == row["expected"] for row in rows)
     print(json.dumps({
-        "split": args.split, "baseline_correct": sum(row["baseline"]["decision"] == row["expected"] for row in rows),
-        "recheck_correct": passed, "cases": rows, "costs": summarize(rows),
+        "split": args.split, "production_correct": passed, "total": count,
+        "cases": rows, "costs": summarize(rows),
     }, indent=2))
     return 0 if passed == count else 1
 

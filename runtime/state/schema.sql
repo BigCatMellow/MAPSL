@@ -595,6 +595,7 @@ CREATE TABLE IF NOT EXISTS task_outcomes (
     created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_task_outcomes_task ON task_outcomes(task_id, id);
+CREATE INDEX IF NOT EXISTS idx_task_outcomes_supersedes ON task_outcomes(supersedes_outcome_id);
 
 CREATE TRIGGER IF NOT EXISTS trg_task_outcomes_no_update
 BEFORE UPDATE ON task_outcomes

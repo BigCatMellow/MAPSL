@@ -166,6 +166,11 @@ Count correctly admitted, withheld, or refused cases, record provenance and refu
 
 ### Local comparison result
 
+Historical comparison against `dbecae0` and its recorded predecessor. The
+[production implementation](../tasks/lesson-source-freshness.md) now passes
+the same cases through the canonical APIs. Replay on a later checkout scores
+that implementation, so historical baseline scores require the pinned revision.
+
 The offline comparator reruns the existing outcome candidate builder and
 checks that its source references still match the saved lesson. It checks
 before the normal promotion call and filters active lessons before the normal
@@ -250,7 +255,7 @@ Freeze cases and labels before scoring. Require zero false permits, zero lost le
 | Execution and authority | Does a contracted run refuse an incompatible resume before dispatch, with a reviewable reason? | E5 and SEC3/6.24 |
 | Research and context | Does a compact handoff preserve every material claim, current source and authority boundary after a fresh session? | 6.11, #247 and #248 |
 | Judgment | Can an independent reviewer find the earliest actionable failure more accurately using the same captured evidence? | Review evidence and L2/L3 |
-| Learning | The local recheck passed. Can the canonical paths preserve the same decisions across concurrent corrections and bound the read cost? | L5 / 6.30 and SEC5 |
+| Learning | Production freshness and concurrency checks pass. Complete the authenticated operator route and verify the broader learning lifecycle. | L5 / 6.30 and SEC5 |
 
 The local startup-to-review smoke also passed on the common baseline. These
 separate test groups overlap, so their counts should be read by area. Keep

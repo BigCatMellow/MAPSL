@@ -13,7 +13,7 @@ def lesson_record(
     lesson_id: str,
     *,
     status: str = "CANDIDATE",
-    source_kind: str = "TASK_OUTCOME",
+    source_kind: str = "OPERATOR_OBSERVATION",
     superseded_by: str | None = None,
 ) -> dict:
     return {

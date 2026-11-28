@@ -9,7 +9,6 @@ from typing import Any
 from urllib.parse import urlparse
 
 from runtime.state import TaskStore
-from runtime.operational_learning import OperationalLearningError, project_applicable_lessons
 from runtime.policy.memory_trust_gate import (
     MemoryAdmission,
     admit_memory_evidence,
@@ -207,10 +206,6 @@ def _lesson_guidance(
     promoted to the default load set.
     """
     tally = _AdmissionTally()
-    try:
-        lessons = store.list_active_operational_lessons()
-    except Exception:
-        return [], [], tally
     context = {
         "project_id": task["project_id"],
         "task_type": task["task_type"],
@@ -219,8 +214,8 @@ def _lesson_guidance(
     }
     at = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
     try:
-        projection = project_applicable_lessons(lessons, context, at=at)
-    except OperationalLearningError:
+        projection = store.project_operational_lessons(context, at=at)
+    except Exception:
         return [], [], tally
     try:
         projected = [

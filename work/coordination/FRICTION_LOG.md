@@ -76,3 +76,14 @@ The integrated review caught conflicting wiki prose about zero-diff rebases. Rou
 - countermeasure: Reproduced the sequence with normal calls against disposable SQLite and tied the promotion and admission experiment to L5 and 6.30.
 - verified: [Comparative research and learning evidence](../research/2026-11-26-work-system-research.md#learn--turn-outcomes-into-scoped-reviewable-guidance).
 - follow-up: The [frozen LEARN replay](../research/2026-11-26-work-system-research.md#local-comparison-result) caught both correction timings and retained every valid control. Reusing the full builder repeats reads and leaves a race between check and write. L5 / 6.30 own the transactional check and a bounded history-cost test.
+
+## 2026-11-27 — production lesson evidence freshness
+
+- opened: 2026-11-27
+- class: drift
+- signal: The research check left a gap between source validation and promotion, repeated source reads, and exposed a test setup crossing a clock second.
+- countermeasure: Validate under the promotion transaction and context read snapshot, batch source lookup with a supersession index, and set fixture promotion time after candidate creation.
+- verified: [Production regressions and frozen replay](../tasks/lesson-source-freshness.md) cover both writer orderings, invalid historical records and 101 distinct-source lessons.
+- follow-up: Complete the SEC5 operator route and retain the existing snapshot semantics for already-issued context.
+
+Independent review caught the replay runner scoring its research wrapper after production admission moved to the snapshot method. The runner now tests production directly. A guard-disabled regression proves false admissions cause a failing exit status.
