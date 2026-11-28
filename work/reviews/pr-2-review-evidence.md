@@ -1,25 +1,31 @@
 # Independent technical review of migration PR 2
 
-reviewer: Codex independent review worker /root/learn_assessment
-head_sha: 70172cee3884665052c624a02ca44141b88edeb1
+reviewer: Codex independent review worker /root/learn_prod_review
+head_sha: ad3a3bc41c35f4a0dd4ea68c4ffd381eaa268ce0
 independent: true
-summary: APPROVED for reversible draft preparation. The held-out LEARN recheck met the local acceptance criteria. The production finish test remains with L5 and 6.30.
+summary: APPROVED for draft integration of production lesson freshness. Promotion and context admission use canonical transaction snapshots and the production replay detects false admissions.
 
-The reviewer used an isolated checkout of `77aecbe0a9113534a3d7307738f1f5c1814539a8`.
-Git readback confirmed the same tree `3e309a2ef0b6edfe8c1232e43e783b67a62332bf`.
-The published chain puts the frozen comparator at
-`69410962b5868c8c70137e2b9f27cf5b9faed241` before the independently authored
-holdout at `9ba39794f19d732670799f9293500ae09fc7ead0`.
+The reviewer approved local commit `c2a97c790030d27d7916e62d10cadb0a822b0baf`,
+tree `47793f5f937ccf61cf6af6d290fe04c47faf92af`. Git readback confirmed
+the published substantive commit has that exact tree.
 
-- Independently replayed the paired fixtures. Development scored 5/8 on the
-  current path and 8/8 with the recheck. The holdout scored 12/16 and 16/16.
-- Confirmed all eight held-out positives, both correction timings, provenance
-  checks, preserved decision history and task authority, and the recorded SQL
-  read counts. Timing and behavior apply to the local fixture.
-- Verified all 3,515 source inventory rows after correcting the adapted
-  friction-log hash. The production finish test covers transactional
-  freshness, concurrent corrections and read cost on a backlog.
+- Independent verification passed 135 focused tests, including both concurrent
+  writer orderings and the guard-disabled replay regression.
+- Production replay passed 8/8 development and 16/16 held-out cases. Disabling
+  source rejection produced 5/8 and a nonzero exit, proving the replay detects
+  the regression identified during review.
+- Source validation shares the promotion write transaction. Context admission
+  reads decisions and source evidence in one snapshot. Historical decision and
+  retirement records remain available.
+- The backlog regression uses 101 distinct source outcomes and three SELECTs.
+  Row volume and elapsed time scale with eligible lessons.
+- Owner verification ran 1,531 tests with five skips and zero failures, plus
+  the LangGraph smoke. Migration verification covered 3,515 rows with zero errors.
 
-[LEARN results](../research/2026-11-26-work-system-research.md#local-comparison-result)
-· [Prior comparative study review](https://github.com/BigCatMellow/MAPSL/blob/591bcb0c3a6abb60a8ece60d1daad4ab978f0b00/work/reviews/pr-2-review-evidence.md)
+Already-issued context retains its snapshot. Operator authentication remains
+under SEC5. The [implementation record](../tasks/lesson-source-freshness.md)
+and [capability roadmap](../roadmaps/CAPABILITY_CHECKLIST.md#learning-and-evaluation)
+record those boundaries.
+
+[Prior research review](https://github.com/BigCatMellow/MAPSL/blob/dbecae0ce8e8cc75ef9528fdbed5fab4a987f149/work/reviews/pr-2-review-evidence.md)
 · [Successor merge controls](../../docs/CHECKS_AND_BALANCES.md#successor-merge-controls)
