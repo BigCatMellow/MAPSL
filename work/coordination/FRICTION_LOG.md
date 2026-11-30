@@ -103,3 +103,11 @@ Independent review caught the replay runner scoring its research wrapper after p
 - countermeasure: none yet. Owner directed pushing the notes commit unreviewed; the red check is expected until the next reviewed batch.
 - verified: UNVERIFIED
 - follow-up: evaluate a narrow, mechanical low-risk path (e.g. an explicit allowlist of record-only paths such as work/tasks notes and FRICTION_LOG.md that cannot touch code, tests, workflows, AGENTS.md or review evidence). Changing the gate is a governance change: needs owner authority, preserve the walk-back safety property described in the script docstring, and independent review.
+
+## 2026-11-30 — idle codex worker misses assignments
+- opened: 2026-11-30
+- class: tool-gap
+- signal: lobo stopped about 10 minutes after finishing E1–E3; the next assignment (L6 wiring) sat unread. The orchestrator is woken by hooks, but the codex worker only reads hcom on its own turn.
+- countermeasure: none yet. Check `hcom list --stopped` before assuming a worker is active; record parked assignments in the orchestration record.
+- verified: UNVERIFIED
+- follow-up: if it recurs, add a mechanical check (e.g. the orchestrator lists stopped assignees with unread requests at each checkpoint).

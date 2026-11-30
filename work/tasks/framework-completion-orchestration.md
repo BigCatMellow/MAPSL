@@ -1,6 +1,6 @@
 # Task: Framework completion orchestration
 
-- Status: `ACTIVE`
+- Status: `ACTIVE` — paused 2026-11-30 at a clean stopping point; see [Resume here](#resume-here)
 - AGI status: `AGI READY`
 - Type: `PLANNING`
 - Owner: niro (Claude orchestration operator, hcom)
@@ -85,12 +85,23 @@ service/run record and learning storage/CLI learning routes.
   head. Skips are 7, not 5: fastembed ×5 and LangGraph ×2 are not installed
   locally (environment, not regression).
 
+- 2026-11-30 — Deferred non-blocking review items as dated follow-ups
+  (invariant 10): H4/E4 kill the tier's process group on timeout and count
+  Git/parse time in the budget; share one read-only review-eligibility helper
+  between `flow review-start` and `claim_review`; E5 report deferred
+  contracted incidents on the claim pass; L6 amend path for recovery under a
+  changed config; extract a shared base for `HarnessConfigBindingTests`.
+- 2026-11-30 — hcom asymmetry: niro is woken by subagent completions and hcom
+  hooks; lobo (codex) sees messages only when its session takes a turn and
+  stops when idle. Assignments to lobo can sit unread; check
+  `hcom list` / `hcom list --stopped` before assuming lobo is working.
+
 ## Acceptance criteria
 
-- [ ] Each component's checklist finish test passes at its worker commit.
-- [ ] Independent review of each substantive commit, findings resolved.
+- [x] Each component's checklist finish test passes at its worker commit.
+- [x] Independent review of each substantive commit, findings resolved.
 - [ ] Integrated branch: full suite, runtime smoke and inventory check pass.
-- [ ] Checklist, R&D status and operating-workflow records updated once.
+- [ ] Checklist (done), R&D status and operating-workflow records updated once.
 - [ ] Remaining limitations mapped to existing roadmap owners.
 
 ## Checkpoints
@@ -101,3 +112,41 @@ service/run record and learning storage/CLI learning routes.
 - 2026-11-30 — Pushed `892efe1` + review evidence (`e407462`) to PR #2.
   Worker commits: H4/E4 `cf5fed4`, L6 `5e6e7b9`, SEC5 `7d41931`, E5
   `c454693`. Independent reviews running on H4/E4, L6 and SEC5.
+- 2026-11-30 — Integrated locally: E5 `e07e6cf`, SEC5 `7d41931`, L6
+  `6f4f788`, E1–E3 proofs `52f1d3b`, H4/E4 `c8e7b25`, each independently
+  approved at that exact SHA. Inventory 3515 rows, 0 errors. 14 checklist
+  rows updated. Paused before the integrated full suite.
+
+## Resume here
+
+State at pause (2026-11-30):
+
+- Local `migration/runtime-core` in `~/Projects/MAPSL` holds the integrated
+  batch on top of PR #2 head `e407462`. It is backed up, unreviewed as a
+  whole, on remote branch `work/framework-completion-integration`; PR #2 is
+  unchanged.
+- Worker worktrees under `~/Projects/MAPSL-wt/` are merged and can be removed,
+  except `l6-wiring` (assigned to lobo on hcom thread `mapsl-l6w`, PARKED
+  before start).
+- Helper scripts: `~/Projects/MAPSL-tools/rehash_inventory.py` (refresh
+  inventory rows the checker flags; run before commit, recheck after) and
+  `set_rows.py` (replace checklist status/evidence/next cells by ID).
+
+Next steps, in order:
+
+1. Run the full suite on the integrated head (`python3 -m unittest discover -s
+   tests`, about 50 minutes under load; expect 7 skips for missing fastembed
+   and LangGraph), `python3 -m runtime.smoke`, and the review-evidence
+   workflow scripts.
+2. Independent review of the integrated head against the five approved
+   component SHAs. Focus on merge resolutions in `runtime/cli.py`,
+   `runtime/README.md`, `runtime/state/schema.sql` and the inventory.
+3. Update the R&D status, operating-workflow remaining-integrations table and
+   `state/CURRENT.md` next action. Write `work/reviews/pr-2-review-evidence.md`
+   for the reviewed head, then push to PR #2 (fast-forward from `e407462`).
+4. Next work: L6 production wiring (lobo brief at hcom thread `mapsl-l6w`;
+   finish test in the L6 checklist row), then 6.2/H2 harness lifecycle,
+   6.4/SEC3 call-site inventory, 6.11 context baseline.
+5. Owner decisions open: the review-rule exemption for low-risk records
+   (friction log 2026-11-29); `maps lesson` fail-closed on an empty registry
+   (operator decision recorded above).
