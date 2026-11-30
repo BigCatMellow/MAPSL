@@ -1,31 +1,25 @@
-# Independent technical review of migration PR 2
+# Independent review of migration PR 2
 
-reviewer: Codex independent review worker /root/learn_prod_review
-head_sha: ad3a3bc41c35f4a0dd4ea68c4ffd381eaa268ce0
+reviewer: independent Claude Sonnet 5.5 review subagent of niro (not the author)
+head_sha: 892efe1a71f0d1fe40464c643c11455c5a63cc33
 independent: true
-summary: APPROVED for draft integration of production lesson freshness. Promotion and context admission use canonical transaction snapshots and the production replay detects false admissions.
+summary: APPROVED the owner-directed AGENTS.md invariant 10 amendment (done beats perfect) after one CHANGES_REQUESTED round; contract-protection tests and inventory pass.
 
-The reviewer approved local commit `c2a97c790030d27d7916e62d10cadb0a822b0baf`,
-tree `47793f5f937ccf61cf6af6d290fe04c47faf92af`. Git readback confirmed
-the published substantive commit has that exact tree.
+Scope: this review covers `892efe1` over `f1f8bcf`. `f1f8bcf` over `6891a5b`
+contains only orchestration notes, a friction-log entry and its inventory
+hash; the owner directed it pushed without review (see the
+[friction log](../coordination/FRICTION_LOG.md) review-rule entry). Code at
+`ad3a3bc` keeps its prior independent approval.
 
-- Independent verification passed 135 focused tests, including both concurrent
-  writer orderings and the guard-disabled replay regression.
-- Production replay passed 8/8 development and 16/16 held-out cases. Disabling
-  source rejection produced 5/8 and a nonzero exit, proving the replay detects
-  the regression identified during review.
-- Source validation shares the promotion write transaction. Context admission
-  reads decisions and source evidence in one snapshot. Historical decision and
-  retirement records remain available.
-- The backlog regression uses 101 distinct source outcomes and three SELECTs.
-  Row volume and elapsed time scale with eligible lessons.
-- Owner verification ran 1,531 tests with five skips and zero failures, plus
-  the LangGraph smoke. Migration verification covered 3,515 rows with zero errors.
+- First round found a broken `tests/test_agents_contract_protection.py`
+  title check, author-controlled finding triage, and "generalize" colliding
+  with invariant 11. Fixed: original title kept, blocking status is
+  reviewer-marked, defects never deferred, operational independence gate
+  never waived, Verification and review section cross-references invariant 10.
+- Reverification at the exact head: contract-protection tests 5/5 OK;
+  `migration/check_inventory.py --cutover` 3515 rows, 0 errors.
+- Owner verification: full suite ran 1,531 tests, 7 skips (fastembed ×5,
+  LangGraph ×2 unavailable locally), 0 failures.
 
-Already-issued context retains its snapshot. Operator authentication remains
-under SEC5. The [implementation record](../tasks/lesson-source-freshness.md)
-and [capability roadmap](../roadmaps/CAPABILITY_CHECKLIST.md#learning-and-evaluation)
-record those boundaries.
-
-[Prior research review](https://github.com/BigCatMellow/MAPSL/blob/dbecae0ce8e8cc75ef9528fdbed5fab4a987f149/work/reviews/pr-2-review-evidence.md)
+[Prior production learning review](https://github.com/BigCatMellow/MAPSL/blob/6891a5b13c6120c6731ffe91d2b4b6243fd4e090/work/reviews/pr-2-review-evidence.md)
 · [Successor merge controls](../../docs/CHECKS_AND_BALANCES.md#successor-merge-controls)
