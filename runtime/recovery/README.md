@@ -63,11 +63,13 @@ This prevents resume spam. A successful resume command moves the incident to
 
 ## Environment compatibility before resume
 
-For a run with recorded environment evidence, invoke `maps recovery-tick
+For a task with an environment contract, invoke `maps recovery-tick
 --repo-root PATH` with the local checkout selected for recovery. The stopped
 session must have an explicit current hcom link to the run and report that
 same directory. An events-only stopped record may lack the directory.
-The claim piggyback supplies no checkout and holds contracted incidents.
+A tick without a checkout, including the pass triggered by `maps claim`, returns
+`resume_deferred_no_checkout` for a due contracted incident. It leaves the
+incident and its due time intact so an explicit tick can resume it immediately.
 
 Recovery verifies the run owner, recorded spec and fingerprint identities.
 It probes the selected checkout with the recorded spec and compares the result
@@ -79,14 +81,14 @@ after validation before dispatch because a command can change the checkout.
 | Comparison | Recovery action |
 | --- | --- |
 | `COMPATIBLE`, `COMPATIBLE_WITH_WARNINGS` | Continue through the existing validation and canonical gates. Both direct and harness dispatch pass the inspected directory to hcom. |
-| `INCOMPATIBLE`, `DRIFTED`, `UNKNOWN` | Return `resume_blocked_environment`, persist the comparison and reasons on the incident, and park it in `blocked_environment` until the next probe interval. Holds preserve the transient attempt count across repeated checks. |
+| `INCOMPATIBLE`, `DRIFTED`, `UNKNOWN` | Return `resume_blocked_environment`, persist the comparison and reasons on the incident, and park it in `blocked_environment` until the next probe interval. Environment holds have no consecutive-block limit and preserve the transient attempt count. |
 
 Unknown includes missing contracted evidence, conflicting reference fingerprints,
 unavailable target facts and a mismatched or absent session directory. Repair
 the reported condition and run the tick after the incident becomes due again.
 The returned action and the incident's `recovery_compatibility` field carry the
-decision. Uncontracted historical runs with no recorded environment use the
-existing resume path without a compatibility report. Recovery never writes
+decision. Uncontracted tasks use the existing resume path without consulting run
+environment evidence or emitting a compatibility report. Recovery never writes
 a replacement environment observation into the run's evidence store.
 
 ## Terminal sessions

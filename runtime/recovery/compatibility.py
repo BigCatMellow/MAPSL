@@ -30,11 +30,15 @@ class RecoveryCompatibility:
     ) -> dict[str, Any] | None:
         """Return None only for the legacy path without an environment binding."""
         contract = task.get("environment")
+        if contract is None:
+            return None
+        if self.repo_root is None:
+            return {"state": "NO_CHECKOUT_SUPPLIED", "compatible": False, "reasons": []}
         session_id = session.get("session_id")
         project_id = task.get("project_id")
         try:
             # An older incident may lack a run ID even though its provider
-            # session has a durable link. Check that link before exempting it.
+            # session has a durable link. Only an exact reverse lookup can bind it.
             linked_run = (
                 self.reader.resolve_session_run(project_id, "hcom", session_id)
                 if project_id and session_id else None
@@ -43,7 +47,7 @@ class RecoveryCompatibility:
                 return _unknown("SESSION_RUN_MISMATCH")
             run_id = run_id or linked_run
             if not run_id:
-                return None if contract is None else _unknown("RUN_BINDING_UNAVAILABLE")
+                return _unknown("RUN_BINDING_UNAVAILABLE")
             manifest = self.reader.get_run_manifest(run_id)
             rows = self.reader.list_run_environment_evidence(run_id)
         except Exception:
@@ -56,7 +60,7 @@ class RecoveryCompatibility:
         ):
             return _unknown("RUN_OWNER_MISMATCH")
         if rows == []:
-            return None if contract is None else _unknown("RUN_EVIDENCE_MISSING")
+            return _unknown("RUN_EVIDENCE_MISSING")
         if not isinstance(rows, list) or not all(isinstance(row, Mapping) for row in rows):
             return _unknown("RUN_EVIDENCE_INVALID")
 
@@ -85,7 +89,6 @@ class RecoveryCompatibility:
             or ":" in name
             or not isinstance(directory, str)
             or not Path(directory).is_absolute()
-            or self.repo_root is None
         ):
             return _unknown("TARGET_DIRECTORY_UNAVAILABLE")
         try:
@@ -112,7 +115,7 @@ class RecoveryCompatibility:
                     or row["fingerprint_sha256"] != observed.sha256
                 ):
                     return _unknown("RUN_EVIDENCE_INVALID")
-                if contract is not None and row["spec_ref"] != contract["spec_ref"]:
+                if row["spec_ref"] != contract["spec_ref"]:
                     return _unknown("RUN_SPEC_REFERENCE_MISMATCH")
                 if reference is not None and reference.sha256 != observed.sha256:
                     return _unknown("RUN_EVIDENCE_AMBIGUOUS")

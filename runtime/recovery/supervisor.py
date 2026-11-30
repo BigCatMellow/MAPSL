@@ -272,6 +272,18 @@ class RecoverySupervisor:
         except Exception:  # noqa: BLE001 - advisory lookup must never break recovery
             return None
 
+    def _check_recovery_compatibility(
+        self, run_id: str | None, task: Mapping[str, Any], session: Mapping[str, Any]
+    ) -> dict[str, Any] | None:
+        if self.recovery_compatibility is None:
+            return None
+        try:
+            return self.recovery_compatibility.check(run_id, task, session)
+        except Exception:
+            # A faulty observation holds only this incident. Exception messages
+            # may include local paths or credentials and are never persisted.
+            return {"state": "UNKNOWN", "compatible": False, "reasons": ["CHECK_ERROR"]}
+
     def _resolve_harness_binding(
         self, incident: Mapping[str, Any], session_name: str
     ) -> tuple[ExecutionBinding | None, SessionRef | None, str]:
@@ -379,11 +391,13 @@ class RecoverySupervisor:
             if worker_id:
                 tasks_by_worker.setdefault(worker_id, []).append(task)
 
-        state["ambiguous_workers"] = {
+        ambiguous_workers = {
             worker_id: sorted(str(task["task_id"]) for task in tasks)
             for worker_id, tasks in tasks_by_worker.items()
             if len(tasks) != 1
         }
+        observations_changed = state["ambiguous_workers"] != ambiguous_workers
+        state["ambiguous_workers"] = ambiguous_workers
         active_by_worker = {
             worker_id: tasks[0]
             for worker_id, tasks in tasks_by_worker.items()
@@ -400,13 +414,16 @@ class RecoverySupervisor:
                 _resolve_session_record(session_records, session_name)
             )
             previous = bool(state["last_live"].get(session_name, False))
+            if state["last_live"].get(session_name) != current:
+                observations_changed = True
             state["last_live"][session_name] = current
             if previous and not current and not self._open_incident_for(
                 state, str(task["task_id"]), session_name
             ):
                 detected.append((str(task["task_id"]), worker_id, session_name, task))
 
-        self.store.save(state)
+        if observations_changed:
+            self.store.save(state)
         opened: list[str] = []
         for task_id, worker_id, session_name, task in detected:
             run_id = self._resolve_run_id(
@@ -533,9 +550,18 @@ class RecoverySupervisor:
                 continue
 
             run_id = incident.get("run_id")
-            compatibility = None
-            if self.recovery_compatibility is not None:
-                compatibility = self.recovery_compatibility.check(run_id, task, session)
+            compatibility = self._check_recovery_compatibility(run_id, task, session)
+            if compatibility and compatibility["state"] == "NO_CHECKOUT_SUPPLIED":
+                actions.append({
+                    "incident_id": incident_id,
+                    "action": "resume_deferred_no_checkout",
+                    "reason": "no_checkout_supplied",
+                    "attempt": attempt,
+                    "environment_evidence": evidence,
+                    "harness_resume": None,
+                    "resume_validation": None,
+                })
+                continue
             validate_target = self.resume_validator is not None and (
                 compatibility is None or compatibility["compatible"]
             )
@@ -604,7 +630,7 @@ class RecoverySupervisor:
             if validate_target and self.recovery_compatibility is not None:
                 previous = compatibility
                 checked_run = previous["run_id"] if previous else run_id
-                compatibility = self.recovery_compatibility.check(checked_run, task, session)
+                compatibility = self._check_recovery_compatibility(checked_run, task, session)
                 if previous is not None and compatibility is None:
                     compatibility = {
                         "state": "UNKNOWN",
@@ -838,5 +864,6 @@ class RecoverySupervisor:
                 }
             )
 
-        self.store.save(state)
+        if any(action["action"] != "resume_deferred_no_checkout" for action in actions):
+            self.store.save(state)
         return actions

@@ -313,11 +313,10 @@ def build_parser() -> argparse.ArgumentParser:
         '--repo-root',
         default=None,
         help=(
-            'opt in to advisory quick-tier validation of each about-to-be-resumed '
-            'incident, run in this checkout; no default, and validation is never '
-            'enabled on the claim-piggybacked pass. Advisory only on its own -- '
-            'it does not enable canonical-run enforcement (see '
-            '--enforce-canonical-run)'
+            'select the checkout required for contracted recovery and run advisory '
+            'quick-tier validation there. The claim pass leaves contracted incidents '
+            'due for an explicit recovery tick. See --enforce-validation and '
+            '--enforce-canonical-run for additional gates.'
         ),
     )
     # Opt-in canonical-run enforcement on the resume path (design note

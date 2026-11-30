@@ -37,6 +37,7 @@ from runtime.environment import (
     VersionObservation,
     load_environment_spec,
 )
+from runtime.recovery.compatibility import RecoveryCompatibility
 from runtime.recovery.production import (
     CLAIM_PIGGYBACK_HCOM_TIMEOUT_SECONDS,
     DEFAULT_HCOM_TIMEOUT_SECONDS,
@@ -1395,14 +1396,65 @@ class RecoveryCompatibilityTests(unittest.TestCase):
     def test_unknown_target_holds_before_quick_validation(self):
         self.start_run()
         with mock.patch("runtime.recovery.production._default_executor") as execute:
-            self.assert_hold("UNKNOWN", validation_repo_root=None)
             self.session.pop("directory")
-            self.update_incident(next_attempt_at=None)
             self.assert_hold("UNKNOWN")
             self.session["directory"] = str(self.repo)
             self.update_incident(next_attempt_at=None)
             self.assert_hold("UNKNOWN")
             execute.assert_not_called()
+
+    def test_claim_piggyback_leaves_contracted_incident_due_for_operator(self):
+        self.start_run()
+        self.update_incident(attempt=2)
+        before = self.incident()
+        with (
+            mock.patch.object(self.store, "resolve_session_run", side_effect=AssertionError) as lookup,
+            mock.patch.object(RecoveryStore, "save", side_effect=AssertionError) as save,
+        ):
+            result = run_recovery_tick_isolated(self.store, recovery_state_path=self.recovery.path)
+            lookup.assert_not_called()
+            save.assert_not_called()
+        self.assertTrue(result["ok"], result)
+        [action] = result["actions"]
+        self.assertEqual(action["action"], "resume_deferred_no_checkout")
+        self.assertEqual(self.incident(), before)
+        self.resume.assert_not_called()
+        self.assert_pinned_resume()
+        self.assertEqual(self.incident()["attempt"], 3)
+
+    def check_fault_isolated(self, fail_on_call):
+        self.start_run()
+        self.recovery.schedule(
+            task_id="TASK-E5", worker_id="worker", session_name="worker-session",
+            reason="scheduled", resume_after="2000-01-01T00:00:00Z", run_id=self.run_id,
+        )
+        original = RecoveryCompatibility.check
+        checks = 0
+
+        def faulty_check(checker, run_id, task, session):
+            nonlocal checks
+            checks += 1
+            if checks == fail_on_call:
+                raise RuntimeError("private failure details")
+            return original(checker, run_id, task, session)
+
+        with mock.patch.object(RecoveryCompatibility, "check", faulty_check):
+            result = run_recovery_tick(
+                self.store, recovery_state_path=self.recovery.path, validation_repo_root=self.target
+            )
+        held, resumed = result["actions"]
+        self.assertEqual(held["action"], "resume_blocked_environment")
+        self.assertEqual(held["recovery_compatibility"]["reasons"], ["CHECK_ERROR"])
+        self.assertEqual(resumed["action"], "resume")
+        self.assertEqual(self.recovery.load()["incidents"][held["incident_id"]]["attempt"], 0)
+        self.assertNotIn("private failure details", self.recovery.path.read_text())
+        self.resume.assert_called_once()
+
+    def test_initial_check_exception_isolated_to_one_incident(self):
+        self.check_fault_isolated(1)
+
+    def test_post_validation_check_exception_isolated_to_one_incident(self):
+        self.check_fault_isolated(2)
 
     def test_recovery_rechecks_target_after_validation_changes_dependency(self):
         self.start_run(quick="printf changed > deps.lock")
@@ -1426,7 +1478,10 @@ class RecoveryCompatibilityTests(unittest.TestCase):
     def test_legacy_uncontracted_run_resumes_without_a_target_or_evidence(self):
         self.start_run(contracted=False)
         self.session.pop("directory")
-        action = self.tick(validation_repo_root=None)
+        self.update_incident(run_id="retired-historical-run")
+        with mock.patch.object(self.store, "resolve_session_run", side_effect=RuntimeError) as lookup:
+            action = self.tick(validation_repo_root=None)
+            lookup.assert_not_called()
         self.assertEqual(action["action"], "resume", action)
         self.assertIsNone(action.get("recovery_compatibility"))
         self.assertEqual(self.store.list_run_environment_evidence(self.run_id), [])
