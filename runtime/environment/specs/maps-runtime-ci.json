@@ -15,9 +15,8 @@
   ],
   "setup": {
     "commands": [
-      "python -m pip install --upgrade pip",
       "python -m pip install -r runtime/requirements.txt",
-      "python -m pip install ruff bandit"
+      "python -m pip install ruff==0.16.3 bandit==1.9.4"
     ]
   },
   "maintenance": {
