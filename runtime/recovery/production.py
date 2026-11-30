@@ -531,7 +531,7 @@ def run_recovery_tick(
             hcom_dir=hcom_dir,
             executable=hcom_executable,
             timeout_seconds=hcom_timeout_seconds,
-            resume_directory=directory,
+            **({"resume_directory": directory} if directory is not None else {}),
         )
         harness = None
         if harness_project_id is not None:
