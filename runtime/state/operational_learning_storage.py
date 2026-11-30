@@ -15,13 +15,13 @@ from .common import MutationResult, iso_z, utc_now
 
 
 class OperationalLessonStorageMixin:
-    """Append-only storage for CANDIDATE-status operational lesson snapshots.
+    """Append-only operational lesson snapshots plus their decision history.
 
-    This is Storage-0 only: there is no promotion/retirement mechanism. The
-    schema restricts `status` to 'CANDIDATE' at the SQLite level, and this
-    layer rejects any other status before it ever reaches SQL, as defense in
-    depth. A future task implements the operator-only promotion mechanism
-    separately; it is not authorized by this file.
+    Base rows are CANDIDATE-only: the schema restricts `status` to
+    'CANDIDATE' at the SQLite level, and this layer rejects any other status
+    before it reaches SQL, as defense in depth. Promotion and retirement are
+    separate append-only decisions (Authority-1, below); effective status is
+    composed from the base row plus those decisions.
     """
 
     @staticmethod
@@ -218,6 +218,41 @@ class OperationalLessonStorageMixin:
     # Option A). Both mutation methods reconstruct the full proposed lesson
     # snapshot and re-validate it through validate_lesson_record() before
     # writing anything, matching Storage-0's defense-in-depth pattern.
+    #
+    # SEC5 operator authority: both decisions consult the SEC4 authorized-
+    # operator registry *inside* their BEGIN IMMEDIATE transaction, so the
+    # check and the decision row commit atomically against a concurrent
+    # `revoke_authorized_operator`. Once the registry is seeded, the actor
+    # must be a currently authorized operator for every caller. While it is
+    # empty, the store keeps its earlier free-text behavior unless the caller
+    # passes `require_authorized_operator=True` (the `maps lesson` CLI route
+    # does). The check proves only that the *claimed* actor id is a currently
+    # authorized registry entry; it does not authenticate the invoking process.
+
+    def _lesson_decision_authority(
+        self, conn: sqlite3.Connection, actor: str, *, required: bool
+    ) -> MutationResult | None:
+        seeded = (
+            conn.execute("SELECT 1 FROM authorized_operators LIMIT 1").fetchone()
+            is not None
+        )
+        if not seeded:
+            if required:
+                return MutationResult(
+                    False,
+                    "OPERATOR_REGISTRY_REQUIRED",
+                    "lesson decisions on this route require a seeded "
+                    "authorized-operator registry (maps init --operator)",
+                )
+            return None
+        if not self._is_authorized_conn(conn, actor):
+            return MutationResult(
+                False,
+                "UNAUTHORIZED_ACTOR",
+                f"{actor!r} is not a currently authorized operator "
+                "(maps operator list)",
+            )
+        return None
 
     def _decisions_for(self, conn: sqlite3.Connection, lesson_id: str) -> list[sqlite3.Row]:
         return conn.execute(
@@ -255,6 +290,7 @@ class OperationalLessonStorageMixin:
         review_at: str,
         expires_at: str | None = None,
         now=None,
+        require_authorized_operator: bool = False,
     ) -> MutationResult:
         """Operator-only CANDIDATE -> ACTIVE promotion. No automatic path exists."""
 
@@ -268,6 +304,12 @@ class OperationalLessonStorageMixin:
 
         with closing(self._connect()) as conn:
             conn.execute("BEGIN IMMEDIATE")
+            refused = self._lesson_decision_authority(
+                conn, actor, required=require_authorized_operator
+            )
+            if refused is not None:
+                conn.rollback()
+                return refused
             base_row = conn.execute(
                 "SELECT * FROM operational_lessons WHERE lesson_id = ?",
                 (lesson_id,),
@@ -349,6 +391,7 @@ class OperationalLessonStorageMixin:
         retired_by: str,
         retired_at: str,
         now=None,
+        require_authorized_operator: bool = False,
     ) -> MutationResult:
         """Operator-only CANDIDATE|ACTIVE -> RETIRED retirement. Terminal; no re-retirement."""
 
@@ -362,6 +405,12 @@ class OperationalLessonStorageMixin:
 
         with closing(self._connect()) as conn:
             conn.execute("BEGIN IMMEDIATE")
+            refused = self._lesson_decision_authority(
+                conn, actor, required=require_authorized_operator
+            )
+            if refused is not None:
+                conn.rollback()
+                return refused
             base_row = conn.execute(
                 "SELECT * FROM operational_lessons WHERE lesson_id = ?",
                 (lesson_id,),

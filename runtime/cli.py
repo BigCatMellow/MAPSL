@@ -600,6 +600,55 @@ def build_parser() -> argparse.ArgumentParser:
             help='operator identity recorded as decided_by',
         )
 
+    lesson = sub.add_parser(
+        'lesson',
+        help='operator-authorized operational-lesson promotion/retirement (SEC5 / L5)',
+        description='Promote and retire operational lessons. Decisions require a '
+        'seeded authorized-operator registry and a currently authorized --actor. '
+        'The registry check proves the claimed id is authorized; it does not '
+        'authenticate the invoking process.',
+    )
+    lesson_sub = lesson.add_subparsers(dest='lesson_command', required=True)
+    lesson_list = lesson_sub.add_parser(
+        'list', help='list CANDIDATE (undecided) or ACTIVE lessons'
+    )
+    lesson_list.add_argument(
+        '--status', choices=('CANDIDATE', 'ACTIVE'), default='CANDIDATE'
+    )
+    lesson_show = lesson_sub.add_parser(
+        'show', help='show the composed lesson plus its full decision history'
+    )
+    lesson_show.add_argument('lesson_id')
+    lesson_promote = lesson_sub.add_parser(
+        'promote', help='record CANDIDATE -> ACTIVE (operator decision)'
+    )
+    lesson_retire = lesson_sub.add_parser(
+        'retire', help='record CANDIDATE|ACTIVE -> RETIRED (terminal operator decision)'
+    )
+    for verb_parser in (lesson_promote, lesson_retire):
+        verb_parser.add_argument('lesson_id')
+        verb_parser.add_argument(
+            '--decision-ref', required=True,
+            help='commit / PR / decision-doc reference for this decision',
+        )
+        verb_parser.add_argument(
+            '--actor', required=True,
+            help='operator_id of a currently authorized operator (maps operator list)',
+        )
+    lesson_promote.add_argument(
+        '--review-at', required=True,
+        help='ISO-8601 UTC instant after which guidance is withheld as REVIEW_DUE',
+    )
+    lesson_promote.add_argument(
+        '--starts-at', help='ISO-8601 UTC start of guidance validity (default: now)'
+    )
+    lesson_promote.add_argument(
+        '--expires-at', help='optional ISO-8601 UTC instant after which guidance is EXPIRED'
+    )
+    lesson_retire.add_argument(
+        '--retired-at', help='ISO-8601 UTC retirement instant (default: now)'
+    )
+
     return parser
 
 
@@ -879,6 +928,62 @@ def _dispatch_skill(store, args) -> int:
     ))
 
 
+_LESSON_AUTHORITY_NOTE = {
+    'basis': 'AUTHORIZED_OPERATOR_REGISTRY',
+    'proves': 'the claimed --actor was a currently authorized registry entry '
+    'when the decision committed',
+    'does_not_prove': 'that the invoking process is that operator; the CLI '
+    'performs no authentication',
+}
+
+
+def _dispatch_lesson(store, args) -> int:
+    from runtime.state.common import iso_z, utc_now
+
+    if args.lesson_command == 'list':
+        if args.status == 'ACTIVE':
+            return _emit({'ok': True, 'lessons': store.list_active_operational_lessons()})
+        return _emit({'ok': True, 'lessons': store.list_operational_lesson_candidates()})
+    if args.lesson_command == 'show':
+        lesson = store.get_operational_lesson(args.lesson_id)
+        if lesson is None:
+            return _emit(MutationResult(
+                False, 'LESSON_NOT_FOUND', f'no lesson {args.lesson_id}'
+            ))
+        return _emit({
+            'ok': True,
+            'lesson': lesson,
+            'decisions': store.list_operational_lesson_decisions(args.lesson_id),
+        })
+    # The store performs the registry check inside the decision transaction;
+    # this route requires a seeded registry rather than falling open on an
+    # empty one (SEC5: a supported decision path must prove operator authority).
+    now = iso_z(utc_now())
+    if args.lesson_command == 'promote':
+        result = store.promote_operational_lesson(
+            args.lesson_id,
+            decision_ref=args.decision_ref,
+            promoted_by=args.actor,
+            starts_at=args.starts_at or now,
+            review_at=args.review_at,
+            expires_at=args.expires_at,
+            require_authorized_operator=True,
+        )
+    elif args.lesson_command == 'retire':
+        result = store.retire_operational_lesson(
+            args.lesson_id,
+            decision_ref=args.decision_ref,
+            retired_by=args.actor,
+            retired_at=args.retired_at or now,
+            require_authorized_operator=True,
+        )
+    else:
+        raise AssertionError(args.lesson_command)
+    if not result.ok:
+        return _emit(result)
+    return _emit(dict(asdict(result), operator_authority=_LESSON_AUTHORITY_NOTE))
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -1155,6 +1260,8 @@ def main(argv: list[str] | None = None) -> int:
         raise AssertionError(args.flow_command)
     if args.command == 'skill':
         return _dispatch_skill(store, args)
+    if args.command == 'lesson':
+        return _dispatch_lesson(store, args)
     raise AssertionError(args.command)
 
 
