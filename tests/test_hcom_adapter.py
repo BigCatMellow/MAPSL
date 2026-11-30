@@ -304,6 +304,14 @@ class HcomAdapterTests(unittest.TestCase):
         self.assertEqual(args[:3], ["r", "--go", "claude-1"])
         self.assertIn("--headless", args)
         self.assertNotIn("wezterm", args)
+        self.assertNotIn("--dir", args)
+
+    def test_resume_passes_selected_directory_as_one_argument(self):
+        target = Path(self.td.name) / "selected checkout"
+        target.mkdir()
+        adapter = HcomAdapter(executable=self.fake, hcom_dir=self.hcom_dir, resume_directory=target)
+        adapter.resume("claude-1", headless=True)
+        self.assertEqual(self.calls()[-1]["args"], ["r", "--go", "claude-1", "--dir", str(target), "--headless"])
 
     def test_stop_rejects_fanout(self):
         with self.assertRaises(ValueError):

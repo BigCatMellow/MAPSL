@@ -79,6 +79,7 @@ class HcomAdapter:
         hcom_dir: str | Path | None = None,
         executable: str | Path = "hcom",
         timeout_seconds: float = 30.0,
+        resume_directory: str | Path | None = None,
     ):
         # `hcom_dir=None` means "the caller did not name a directory" -- inherit
         # whatever `HCOM_DIR` the process environment carries (which is how hcom
@@ -89,6 +90,7 @@ class HcomAdapter:
         # See work/notes/2026-09-07-dec003-bug1-hcom-dir-precedence.md (Option C).
         self._hcom_dir_explicit = hcom_dir is not None
         self.hcom_dir = Path(hcom_dir).resolve() if hcom_dir is not None else None
+        self.resume_directory = resume_directory
         self.executable = str(executable)
         self.timeout_seconds = float(timeout_seconds)
         self._warned_stopped_nonjson = False
@@ -469,6 +471,8 @@ class HcomAdapter:
         if go:
             args.append("--go")
         args.append(name)
+        if self.resume_directory is not None:
+            args.extend(("--dir", str(self.resume_directory)))
         if headless:
             args.append("--headless")
         elif terminal:

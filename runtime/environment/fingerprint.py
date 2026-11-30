@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 import subprocess
 from types import MappingProxyType
-from typing import Callable, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 
 from .spec import EnvironmentSpec, NetworkMode
 
@@ -111,6 +111,34 @@ class EnvironmentFingerprint:
             ensure_ascii=False,
         ).encode("utf-8")
         object.__setattr__(self, "sha256", hashlib.sha256(canonical).hexdigest())
+
+    @classmethod
+    def from_snapshot(cls, snapshot: Mapping[str, Any]) -> EnvironmentFingerprint:
+        """Restore and verify an observation persisted by to_dict()."""
+        def versions(items):
+            return {
+                name: VersionObservation(ObservationState(item["state"]), item["version"])
+                for name, item in items.items()
+            }
+
+        network = snapshot["network"]
+        result = cls(
+            environment_spec_hash=snapshot["environment_spec_hash"],
+            environment_kind=EnvironmentKind(snapshot["environment_kind"]),
+            runtimes=versions(snapshot["runtimes"]),
+            tools=versions(snapshot["tools"]),
+            repo_revision=snapshot["repo_revision"],
+            worktree_dirty=snapshot["worktree_dirty"],
+            dependency_hashes=snapshot["dependency_hashes"],
+            network_mode=NetworkMode(network["mode"]),
+            allowed_domains=tuple(network["allowed_domains"]),
+            service_availability=snapshot["service_availability"],
+            secret_availability=snapshot["secret_availability"],
+            observed_at=snapshot["observed_at"],
+        )
+        if result.to_dict() != snapshot:
+            raise ValueError("fingerprint snapshot does not match its canonical identity")
+        return result
 
     def _identity_dict(self) -> dict[str, object]:
         return {
