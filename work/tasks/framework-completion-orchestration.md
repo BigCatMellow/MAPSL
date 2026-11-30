@@ -59,6 +59,17 @@ service/run record and learning storage/CLI learning routes.
 - 2026-11-29 — OPEN: evaluate the review rule for common-sense low-risk
   records (see [friction log](../coordination/FRICTION_LOG.md)). Owner view:
   notes like these need no review; important changes do.
+- 2026-11-29 — Owner asked for a "done is better than perfect" rule. Extended
+  AGENTS.md invariant 10 rather than adding a parallel rule (one concept, one
+  owner). Independent review requested changes (broken contract-protection
+  test, owner-controlled finding triage, "generalize" vs invariant 11); fixed
+  by keeping the title, making blocking status reviewer-marked, and adding the
+  operational independence gate to the never-waived list. Re-review APPROVED
+  at `892efe1`.
+- 2026-11-29 — lobo out of tokens until morning with E5 committed
+  (`c454693`, READY_FOR_REVIEW, no hcom report). niro took over E5
+  verification and independent review instead of waiting (invariant 9).
+  lobo told on `mapsl-e5` not to change the branch before reading findings.
 
 ## Acceptance criteria
 
@@ -71,3 +82,5 @@ service/run record and learning storage/CLI learning routes.
 ## Checkpoints
 
 - 2026-11-29 — Dispatched: worktrees created at the base; lobo acknowledged E5.
+- 2026-11-29 — E5 implementation committed by lobo; review + full suite started by niro.
+- 2026-11-29 — Contract amendment (invariant 10) approved at `892efe1`.
