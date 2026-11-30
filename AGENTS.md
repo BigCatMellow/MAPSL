@@ -90,8 +90,13 @@ narrowly scoped and separately reviewable when practical.
    and stale status text. Preserve `UNKNOWN` instead of inventing a fact.
 9. **Do not idle while authorized actionable work remains.** Continue, recover,
    re-plan, reassign, research, or escalate a concrete blocker.
-10. **Do not manufacture work after success.** Stop when the parent acceptance
-    criteria, required verification, and required review are complete.
+10. **Do not manufacture work after success.** Done beats perfect: stop when
+    parent acceptance criteria, required verification, and required review are
+    complete. Do not polish or chase marginal gains past that. Fix
+    reviewer-marked blocking findings and reverify; defer non-blocking
+    suggestions as dated follow-ups. Defects are never deferred as
+    improvements. Never waives safety, evidence integrity, required
+    verification or review, or the operational independence gate.
 11. **Leave repeatable work independently operable.** Before parent success,
     complete the [Operational independence gate](playbook/TASK_LIFECYCLE.md#operational-independence-gate) when triggered.
 12. **One owner, independent review.** Each active task has one accountable
@@ -233,7 +238,8 @@ Follow [Checks and Balances](docs/CHECKS_AND_BALANCES.md). Match proof to risk:
   operator-visible completion/release summary.
 
 Review findings return to the orchestration operator for correction and
-reverification. Review is a quality gate, not routine human permission.
+reverification (blocking findings; see invariant 10). Review is a quality
+gate, not routine human permission.
 
 ## Navigation
 
