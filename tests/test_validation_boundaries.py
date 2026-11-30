@@ -154,6 +154,34 @@ class ArtifactSyntaxTests(unittest.TestCase):
         plain.mkdir()
         self.assertEqual(changed_artifacts(plain), ("git_unavailable", None))
 
+    def test_subdirectory_root_paths_are_root_relative(self):
+        repo = self.root / "repo"
+        (repo / "sub").mkdir(parents=True)
+        (repo / "top.py").write_text("x = 1\n")
+        (repo / "sub" / "a.py").write_text("a = 1\n")
+        git(repo, "init", "-q")
+        git(repo, "add", ".")
+        git(repo, "commit", "-q", "-m", "base")
+        (repo / "sub" / "a.py").write_text("def broken(:\n")
+        (repo / "top.py").write_text("x = 2\n")
+        self.assertEqual(changed_artifacts(repo / "sub"), ("git:HEAD", ("a.py",)))
+        result = check_artifact_syntax(repo / "sub", ["a.py"])
+        self.assertEqual([c.state for c in result.checks], ["FAILED"])
+
+    def test_pathologically_nested_json_fails_instead_of_raising(self):
+        (self.root / "deep.json").write_text("[" * 200000 + "]" * 200000)
+        result = check_artifact_syntax(self.root, ["deep.json"])
+        self.assertFalse(result.passed)
+        self.assertIn("too complex", result.checks[0].detail)
+
+    def test_declared_missing_artifact_fails_and_checks_record_hashes(self):
+        (self.root / "ok.json").write_text("{}")
+        result = check_artifact_syntax(
+            self.root, ["ok.json", "missing.py"], must_exist=["missing.py"]
+        )
+        self.assertEqual([c.state for c in result.checks], ["PASSED", "FAILED"])
+        self.assertEqual(len(result.checks[0].sha256 or ""), 64)
+
     def test_deadline_executor_bounds_the_tier_wall_clock(self):
         hung = deadline_executor(0.5)(f"{PY} -c 'import time; time.sleep(5)'", self.root)
         self.assertIsNone(hung.returncode)
@@ -353,6 +381,95 @@ class BoundaryWorkflowTests(unittest.TestCase):
         self.assertEqual(code, 0, review)
         self.assertNotIn("validation", review)
         self.assertEqual(self.store().list_run_validation_results(run_id), [])
+
+    def test_subdirectory_repo_root_cannot_pass_a_broken_edit(self):
+        task_id, run_id = self.started()
+        (self.repo / "src" / "app.py").write_text("def broken(:\n")
+        code, result = self.cli(
+            "submit", task_id, "author", "--evidence", "done", "--run-id", run_id,
+            "--validate-repo-root", str(self.repo / "src"), "--enforce-validation",
+        )
+        self.assertEqual(code, 2, result)
+        self.assertEqual(result["validation"]["status"], "FAILED")
+        self.assertEqual(result["validation"]["record"]["artifacts"], ["app.py"])
+
+    def test_declared_artifacts_extend_git_changes_and_must_exist(self):
+        task_id, run_id = self.started()
+        (self.repo / "src" / "app.py").write_text("def broken(:\n")
+        code, result = self.submit(
+            task_id, run_id, "--validate-artifact", "README.md", "--enforce-validation"
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(result["validation"]["record"]["artifacts"], ["README.md", "src/app.py"])
+        self.assertEqual(result["validation"]["record"]["artifact_source"], "git:HEAD+declared")
+        (self.repo / "src" / "app.py").write_text("VALUE = 3\n")
+        code, result = self.submit(
+            task_id, run_id, "--validate-artifact", "src/nope.py", "--enforce-validation"
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(result["validation"]["status"], "FAILED")
+
+    def test_result_records_checkout_identity_and_command_count(self):
+        task_id, run_id = self.started()
+        (self.repo / "data" / "config.json").write_text('{"value": 5}\n')
+        code, result = self.submit(task_id, run_id, "--enforce-validation")
+        self.assertEqual(code, 0, result)
+        snapshot = result["validation"]["record"]["result_snapshot"]
+        head = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=self.repo, capture_output=True, text=True
+        ).stdout.strip()
+        self.assertEqual(snapshot["checkout"], {"repo_root": str(self.repo.resolve()), "head": head})
+        self.assertEqual(snapshot["commands_run"], 1)
+        self.assertEqual(len(snapshot["artifact_syntax"]["checks"][0]["sha256"]), 64)
+
+    def test_empty_tier_passes_but_shows_zero_commands(self):
+        self.write_spec(quick=[])
+        git(self.repo, "commit", "-q", "-am", "empty quick tier")
+        task_id, run_id = self.started()
+        code, result = self.submit(task_id, run_id, "--enforce-validation")
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["validation"]["status"], "PASSED")
+        self.assertEqual(result["validation"]["commands_run"], 0)
+
+    def test_bound_worktree_must_be_the_validated_root(self):
+        code, created = self.cli("create", "--title", "bound")
+        task_id = created["task"]["task_id"]
+        contract_path = self.root / "bound.json"
+        contract_path.write_text(json.dumps(contract()))
+        self.cli("shape", task_id, "--contract-json", str(contract_path))
+        self.cli("promote", task_id, "--actor", "operator")
+        code, started = self.cli(
+            "flow", "start", task_id, "--worker-id", "author", "--repo-root", str(self.repo),
+            "--base-revision", "HEAD", "--require-worktree-binding",
+        )
+        self.assertEqual(code, 0, started)
+        run_id = started["run_manifest"]["run_id"]
+        other = self.root / "copy"
+        other.mkdir()
+        (other / "x.py").write_text("x = 1\n")
+        code, result = self.cli(
+            "submit", task_id, "author", "--evidence", "done", "--run-id", run_id,
+            "--validate-repo-root", str(other), "--enforce-validation",
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(result["validation"]["status"], "INCOMPLETE")
+        self.assertEqual(
+            result["validation"]["record"]["result_snapshot"]["tier"]["reason"],
+            "repo_root_mismatch",
+        )
+        code, result = self.submit(task_id, run_id, "--enforce-validation")
+        self.assertEqual(code, 0, result)
+
+    def test_review_validation_runs_only_for_an_eligible_reviewer(self):
+        task_id, run_id = self.started()
+        args = ("--run-id", run_id, "--validate-repo-root", str(self.repo), "--enforce-validation")
+        code, result = self.cli("flow", "review-start", task_id, "--reviewer-id", "reviewer", *args)
+        self.assertEqual(result["step_result"]["code"], "NOT_REVIEWABLE")
+        self.assertEqual(self.submit(task_id, run_id)[0], 0)
+        code, result = self.cli("flow", "review-start", task_id, "--reviewer-id", "author", *args)
+        self.assertEqual(result["step_result"]["code"], "SELF_REVIEW_FORBIDDEN")
+        boundaries = [r["boundary"] for r in self.store().list_run_validation_results(run_id)]
+        self.assertEqual(boundaries, ["MUTATION"])
 
     def test_option_misuse_is_refused_before_any_effect(self):
         task_id, run_id = self.started()

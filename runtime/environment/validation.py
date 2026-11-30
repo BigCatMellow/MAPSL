@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import hashlib
 import json
 from pathlib import Path, PurePosixPath
 import subprocess
@@ -259,9 +260,15 @@ class ArtifactCheck:
     path: str
     state: str  # PASSED | FAILED | DELETED | NOT_CHECKED
     detail: str = ""
+    sha256: str | None = None  # content actually parsed, when read
 
     def to_dict(self) -> dict[str, object]:
-        return {"path": self.path, "state": self.state, "detail": self.detail}
+        return {
+            "path": self.path,
+            "state": self.state,
+            "detail": self.detail,
+            "sha256": self.sha256,
+        }
 
 
 @dataclass(frozen=True, slots=True)
@@ -280,7 +287,7 @@ class ArtifactSyntaxResult:
         }
 
 
-def _check_one_artifact(root: Path, relative: str) -> ArtifactCheck:
+def _check_one_artifact(root: Path, relative: str, *, must_exist: bool) -> ArtifactCheck:
     text = relative.strip()
     pure = PurePosixPath(text.replace("\\", "/"))
     if not text or pure.is_absolute() or ".." in pure.parts:
@@ -292,6 +299,8 @@ def _check_one_artifact(root: Path, relative: str) -> ArtifactCheck:
     except (OSError, ValueError):
         return ArtifactCheck(text, "FAILED", "artifact resolves outside the checkout")
     if not candidate.exists():
+        if must_exist:
+            return ArtifactCheck(text, "FAILED", "declared artifact is absent from the checkout")
         return ArtifactCheck(text, "DELETED", "artifact absent from the checkout")
     if pure.suffix.lower() not in SYNTAX_CHECKED_SUFFIXES or not resolved.is_file():
         return ArtifactCheck(text, "NOT_CHECKED", "no built-in syntax check for this artifact")
@@ -301,6 +310,7 @@ def _check_one_artifact(root: Path, relative: str) -> ArtifactCheck:
         data = resolved.read_bytes()
     except OSError as exc:
         return ArtifactCheck(text, "FAILED", f"cannot read artifact: {type(exc).__name__}")
+    digest = hashlib.sha256(data).hexdigest()
     try:
         if pure.suffix.lower() == ".py":
             compile(data, text, "exec", dont_inherit=True)
@@ -308,17 +318,26 @@ def _check_one_artifact(root: Path, relative: str) -> ArtifactCheck:
             json.loads(data.decode("utf-8"))
     except (SyntaxError, ValueError, UnicodeDecodeError) as exc:
         return ArtifactCheck(
-            text, "FAILED", redact_sensitive_text(f"{type(exc).__name__}: {exc}")
+            text, "FAILED", redact_sensitive_text(f"{type(exc).__name__}: {exc}"), digest
         )
-    return ArtifactCheck(text, "PASSED")
+    except (RecursionError, MemoryError, OverflowError) as exc:
+        return ArtifactCheck(
+            text, "FAILED", f"too complex to parse: {type(exc).__name__}", digest
+        )
+    return ArtifactCheck(text, "PASSED", sha256=digest)
 
 
 def check_artifact_syntax(
-    repo_root: str | Path, artifacts: Sequence[str] | None
+    repo_root: str | Path,
+    artifacts: Sequence[str] | None,
+    *,
+    must_exist: Sequence[str] = (),
 ) -> ArtifactSyntaxResult:
     """Parse each affected Python/JSON artifact; `None` means artifacts unknown.
 
-    Unknown or over-cap artifact sets are incomplete, never passed.
+    Unknown or over-cap artifact sets are incomplete, never passed. A path in
+    `must_exist` (caller-declared) that is absent fails instead of reading as
+    a deletion.
     """
 
     if artifacts is None:
@@ -329,7 +348,10 @@ def check_artifact_syntax(
             False, False, reason=f"more than {MAX_SYNTAX_ARTIFACTS} affected artifacts"
         )
     root = Path(repo_root).resolve()
-    checks = tuple(_check_one_artifact(root, item) for item in unique)
+    required = set(must_exist)
+    checks = tuple(
+        _check_one_artifact(root, item, must_exist=item in required) for item in unique
+    )
     return ArtifactSyntaxResult(
         True, all(check.state != "FAILED" for check in checks), checks
     )
@@ -357,6 +379,8 @@ def changed_artifacts(
 ) -> tuple[str, tuple[str, ...] | None]:
     """Derive affected artifacts from Git: tracked changes since `base_revision`
     (default `HEAD`, i.e. uncommitted edits) plus untracked, non-ignored files.
+    Paths are relative to `repo_root` (which may be a subdirectory of the
+    worktree) and limited to it, matching how artifacts are then checked.
 
     Returns `(source, paths)`; `paths` is `None` when Git cannot answer, which
     callers must treat as incomplete rather than "nothing changed".
@@ -369,7 +393,7 @@ def changed_artifacts(
     untracked = _git_paths(root, ["ls-files", "--others", "--exclude-standard", "-z"])
     if untracked is None:
         return ("git_unavailable", None)
-    tracked = _git_paths(root, ["diff", "--name-only", "-z", base, "--"])
+    tracked = _git_paths(root, ["diff", "--relative", "--name-only", "-z", base, "--"])
     if tracked is None:
         has_head = _git_paths(root, ["rev-parse", "--verify", "-q", "HEAD"]) is not None
         if base_revision is None and not has_head:
@@ -380,3 +404,10 @@ def changed_artifacts(
             return ("git:no_commits", tuple(sorted(set(staged) | set(untracked))))
         return (f"git:{base}", None)
     return (f"git:{base}", tuple(sorted(set(tracked) | set(untracked))))
+
+
+def git_head(repo_root: str | Path) -> str | None:
+    """The checkout's `HEAD` commit, or `None` when Git cannot answer."""
+
+    paths = _git_paths(Path(repo_root).resolve(), ["rev-parse", "--verify", "-q", "HEAD"])
+    return paths[0].strip() if paths else None

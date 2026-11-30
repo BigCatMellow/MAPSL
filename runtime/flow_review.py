@@ -43,6 +43,54 @@ def _open_review_for(
     return None
 
 
+def _review_claim_preflight(
+    store: TaskStore, task_id: str, reviewer_id: str
+) -> MutationResult | None:
+    """Read-only mirror of the claim's refusals, checked before validation runs.
+
+    The claim itself stays authoritative; this only avoids executing tier
+    commands for a reviewer or task state the claim would refuse anyway.
+    """
+
+    if not reviewer_id.strip():
+        return MutationResult(False, "INVALID_REVIEWER", "reviewer_id is required")
+    with store._read_snapshot() as conn:
+        task = conn.execute("SELECT * FROM tasks WHERE task_id = ?", (task_id,)).fetchone()
+        if task is None:
+            return MutationResult(False, "NOT_FOUND", f"{task_id} does not exist")
+        if task["status"] != "READY_FOR_REVIEW":
+            return MutationResult(
+                False, "NOT_REVIEWABLE", f"task status is {task['status']}"
+            )
+        submission = conn.execute(
+            "SELECT author_id FROM task_submissions WHERE task_id = ?", (task_id,)
+        ).fetchone()
+        if submission is None:
+            return MutationResult(
+                False, "MISSING_SUBMISSION", "review requires durable submission authorship"
+            )
+        if task["review_required"] != "OWNER_CHECK" and reviewer_id in (
+            store._continuity_component_conn(conn, submission["author_id"])
+        ):
+            return MutationResult(
+                False,
+                "SELF_REVIEW_FORBIDDEN"
+                if reviewer_id == submission["author_id"]
+                else "CONTINUITY_REVIEW_FORBIDDEN",
+                "independent review cannot be claimed by the submission author "
+                "or a continuation identity in the same lineage",
+            )
+        holder = conn.execute(
+            "SELECT reviewer_id FROM reviews WHERE task_id = ? AND completed_at IS NULL",
+            (task_id,),
+        ).fetchone()
+        if holder is not None:
+            return MutationResult(
+                False, "REVIEW_ALREADY_CLAIMED", f"open review held by {holder['reviewer_id']}"
+            )
+    return None
+
+
 def flow_review_start(
     store: TaskStore,
     task_id: str,
@@ -103,6 +151,9 @@ def flow_review_start(
         )
 
         tier = validation_tier or REVIEW_TIER_DEFAULT
+        eligibility = _review_claim_preflight(store, task_id, reviewer_id)
+        if eligibility is not None:
+            return _failed("review_validation_preflight", eligibility)
         if validate_repo_root is None or tier not in REVIEW_TIERS:
             return _failed(
                 "review_validation",

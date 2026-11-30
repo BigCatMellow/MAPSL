@@ -5,8 +5,10 @@ Both boundaries validate the same thing the same way (H4 / E4 / 6.5):
 1. resolve the run's one recorded EnvironmentSpec (`run_environment_evidence`,
    via the existing `RunBoundValidator` resolver -- no file, fallback or
    synthesized spec);
-2. parse each affected Python/JSON artifact in-process (declared paths, or Git
-   changes since the run's `base_revision`);
+2. parse each affected Python/JSON artifact in-process: Git changes since the
+   run's `base_revision` (relative to the validated root) plus any declared
+   paths, which must exist; a run bound to a worktree must be validated in
+   that worktree;
 3. run one declared tier -- `quick` at mutation; `normal` (or caller-chosen
    `full`) at review -- under one wall-clock budget;
 4. append the result to `run_validation_results` *before* the step proceeds or
@@ -26,7 +28,12 @@ from pathlib import Path
 from typing import Any, Callable, Sequence
 
 from runtime.state import MutationResult, TaskStore
-from runtime.environment import changed_artifacts, check_artifact_syntax, deadline_executor
+from runtime.environment import (
+    changed_artifacts,
+    check_artifact_syntax,
+    deadline_executor,
+    git_head,
+)
 from runtime.recovery.production import RunBoundValidator
 
 MUTATION_TIER = "quick"
@@ -118,35 +125,69 @@ def validate_run_boundary(
     """Run and record one boundary validation; never raises for check failures."""
 
     run_id = str(manifest["run_id"])
-    root = Path(repo_root)
-    if artifacts:
-        source, paths = "declared", tuple(artifacts)
-    elif root.is_dir():
-        source, paths = changed_artifacts(root, base_revision=manifest.get("base_revision"))
-    else:
+    given = Path(repo_root)
+    root = given.resolve() if given.is_dir() else given
+    declared = tuple(dict.fromkeys(item for item in artifacts or () if item.strip()))
+    checkout: dict[str, Any] = {
+        "repo_root": str(root),
+        "head": git_head(root) if root.is_dir() else None,
+    }
+    bound_root = (manifest.get("worktree") or {}).get("repo_root")
+    mismatch = False
+    if bound_root:
+        checkout["bound_repo_root"] = bound_root
+        mismatch = str(root) != str(Path(bound_root).resolve())
+
+    if not root.is_dir():
         source, paths = "no_repo_root", None
-    syntax = (
-        check_artifact_syntax(root, paths).to_dict()
-        if root.is_dir()
-        else {"complete": False, "passed": False, "checks": [], "reason": "no_repo_root"}
-    )
+    else:
+        git_source, git_changed = changed_artifacts(
+            root, base_revision=manifest.get("base_revision")
+        )
+        if git_changed is None and git_source == "git_unavailable" and declared:
+            # Not a Git checkout: the caller's declaration is the only source.
+            source, paths = "declared", declared
+        elif git_changed is None:
+            source, paths = git_source, None
+        else:
+            # Declared paths extend, never replace, what Git reports.
+            source = git_source + ("+declared" if declared else "")
+            paths = tuple(sorted(set(git_changed) | set(declared)))
 
     tier_result: dict[str, Any]
-    if syntax["complete"] and not syntax["passed"]:
-        # Stop at the first concrete failure, as tiers do between commands.
-        tier_result = {"attempted": False, "reason": "artifact_syntax_failed"}
+    if mismatch:
+        syntax = {
+            "complete": False,
+            "passed": False,
+            "checks": [],
+            "reason": "repo_root differs from the run's bound worktree",
+        }
+        tier_result = {"attempted": False, "reason": "repo_root_mismatch"}
     else:
-        budget = budget_seconds if budget_seconds is not None else BOUNDARY_BUDGET_SECONDS[tier]
-        validator = RunBoundValidator(
-            environment_reader=store,
-            repo_root=root,
-            tier=tier,
-            tier_budget_seconds=budget,
-            tick_budget_seconds=budget,
-            max_validations=1,
-            executor=deadline_executor(budget, executor=executor),
+        syntax = (
+            check_artifact_syntax(root, paths, must_exist=declared).to_dict()
+            if root.is_dir()
+            else {"complete": False, "passed": False, "checks": [], "reason": "no_repo_root"}
         )
-        tier_result = _trim_outputs(validator.validate_for_run(run_id))
+        if syntax["complete"] and not syntax["passed"]:
+            # Stop at the first concrete failure, as tiers do between commands.
+            tier_result = {"attempted": False, "reason": "artifact_syntax_failed"}
+        else:
+            budget = (
+                budget_seconds if budget_seconds is not None else BOUNDARY_BUDGET_SECONDS[tier]
+            )
+            validator = RunBoundValidator(
+                environment_reader=store,
+                repo_root=root,
+                tier=tier,
+                tier_budget_seconds=budget,
+                tick_budget_seconds=budget,
+                max_validations=1,
+                executor=deadline_executor(budget, executor=executor),
+            )
+            tier_result = _trim_outputs(validator.validate_for_run(run_id))
+    # Visible so an empty declared tier is distinguishable from a real run.
+    commands_run = len((tier_result.get("result") or {}).get("ran", []))
 
     status = _status(syntax, tier_result)
     spec_hash = tier_result.get("environment_spec_hash")
@@ -159,7 +200,12 @@ def validate_run_boundary(
         environment_spec_hash=spec_hash if isinstance(spec_hash, str) else None,
         artifact_source=source,
         artifacts=paths,
-        result={"artifact_syntax": syntax, "tier": tier_result},
+        result={
+            "checkout": checkout,
+            "artifact_syntax": syntax,
+            "tier": tier_result,
+            "commands_run": commands_run,
+        },
         recorded_by=recorded_by,
     )
     return {
@@ -171,6 +217,7 @@ def validate_run_boundary(
         "boundary": boundary,
         "tier": tier,
         "run_id": run_id,
+        "commands_run": commands_run,
         "blocks": enforced and (status != "PASSED" or not recorded.ok),
     }
 

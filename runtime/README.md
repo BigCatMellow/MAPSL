@@ -85,14 +85,19 @@ Opt-in, default off. `maps submit ... --run-id RUN --validate-repo-root DIR`
 | Mutation (`submit`) | Affected `.py`/`.json` parse, then `quick` tier | submission transaction |
 | Review (`flow review-start`) | Affected `.py`/`.json` parse, then `normal` tier (`--validation-tier full` for release-grade review) | review claim |
 
-Affected artifacts are `--validate-artifact` paths, or Git changes since the
-run's `base_revision` (default `HEAD`) plus untracked files. Each boundary has
-one wall-clock budget (quick 120 s, normal 30 min, full 60 min) that is also
-each command's subprocess timeout.
+Affected artifacts are Git changes since the run's `base_revision` (default
+`HEAD`) plus untracked files, relative to the validated root. Any
+`--validate-artifact` paths are added to that set and must exist. A run bound
+to a Git worktree must be validated in that worktree, otherwise the result is
+`INCOMPLETE`. Review validation runs only after a read-only check that the
+claim would accept this reviewer. Each boundary has one wall-clock budget
+(quick 120 s, normal 30 min, full 60 min) that is also each command's
+subprocess timeout.
 
 Every result is appended to `run_validation_results` before the step proceeds
-or is refused. A result records run, boundary, tier, spec hash, artifacts,
-redacted output tail and `enforced`. Only `PASSED` is completed validation.
+or is refused. A result records run, boundary, tier, spec hash, artifacts
+with content hashes, checkout root and `HEAD`, commands run, redacted output
+tail and `enforced`. Only `PASSED` is completed validation.
 `FAILED` is a concrete check failure. `INCOMPLETE` means nothing conclusive
 ran, for example no bound spec, a timeout or unknown artifacts. `PASSED` needs a
 spec hash at the schema level.

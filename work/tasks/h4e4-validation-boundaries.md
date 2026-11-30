@@ -105,6 +105,16 @@
   claims nothing. A refused claim after advisory validation still leaves its
   validation record, which is evidence and grants no authority.
 - A syntax failure stops before the tier, so that record carries no spec hash.
+- Review fixes (CHANGES_REQUESTED on cf5fed4):
+  - Git paths are now relative to the validated root (`diff --relative`), so a
+    subdirectory root can no longer turn a broken file into DELETED.
+  - Parser RecursionError/MemoryError now records FAILED instead of raising.
+  - Declared artifacts extend the Git set, and a missing declared path fails.
+  - Results record checkout root, `HEAD`, artifact sha256 and `commands_run`.
+    A run with a bound worktree is INCOMPLETE when validated elsewhere.
+  - Review validation runs only after a read-only eligibility preflight.
+  - Deferred to operator follow-ups: process-group kill of timed-out tier
+    commands, and counting Git/parse time against the budget.
 - Enforcement is per invocation. A later plain `submit` without flags is not
   blocked by an earlier enforced failure on the same run. The record and
   `trace` keep showing it.

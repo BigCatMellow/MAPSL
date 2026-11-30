@@ -30,6 +30,7 @@ from .validation import (
     changed_artifacts,
     check_artifact_syntax,
     deadline_executor,
+    git_head,
     make_validation_hook,
     run_validation_tier,
 )
@@ -56,6 +57,7 @@ __all__ = [
     "check_artifact_syntax",
     "deadline_executor",
     "evaluate_environment_compatibility",
+    "git_head",
     "inspect_local_environment",
     "load_environment_spec",
     "make_validation_hook",
