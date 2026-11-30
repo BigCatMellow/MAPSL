@@ -22,14 +22,22 @@ from .spec import (
     parse_environment_spec,
 )
 from .validation import (
+    ArtifactCheck,
+    ArtifactSyntaxResult,
     CommandOutcome,
     ValidationTierError,
     ValidationTierResult,
+    changed_artifacts,
+    check_artifact_syntax,
+    deadline_executor,
+    git_head,
     make_validation_hook,
     run_validation_tier,
 )
 
 __all__ = [
+    "ArtifactCheck",
+    "ArtifactSyntaxResult",
     "CommandOutcome",
     "CommandResult",
     "CompatibilityReport",
@@ -45,7 +53,11 @@ __all__ = [
     "ValidationTierResult",
     "ValidationTiers",
     "VersionObservation",
+    "changed_artifacts",
+    "check_artifact_syntax",
+    "deadline_executor",
     "evaluate_environment_compatibility",
+    "git_head",
     "inspect_local_environment",
     "load_environment_spec",
     "make_validation_hook",

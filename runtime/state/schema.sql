@@ -511,6 +511,49 @@ BEGIN
     SELECT RAISE(ABORT, 'run environment evidence is immutable');
 END;
 
+-- Validation evidence from the submit (MUTATION) or review-start (REVIEW)
+-- boundary, bound to one immutable run and that run's recorded EnvironmentSpec.
+-- Append-only; only PASSED counts as completed validation.
+CREATE TABLE IF NOT EXISTS run_validation_results (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id TEXT NOT NULL REFERENCES run_manifests(run_id) ON DELETE CASCADE,
+    task_id TEXT NOT NULL REFERENCES tasks(task_id) ON DELETE CASCADE,
+    boundary TEXT NOT NULL CHECK (boundary IN ('MUTATION','REVIEW')),
+    tier TEXT NOT NULL CHECK (tier IN ('quick','normal','full')),
+    status TEXT NOT NULL CHECK (status IN ('PASSED','FAILED','INCOMPLETE')),
+    enforced INTEGER NOT NULL CHECK (enforced IN (0,1)),
+    environment_spec_hash TEXT,
+    artifact_source TEXT NOT NULL,
+    artifacts TEXT NOT NULL,
+    result_snapshot TEXT NOT NULL,
+    recorded_by TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    CHECK (status <> 'PASSED' OR environment_spec_hash IS NOT NULL)
+);
+CREATE INDEX IF NOT EXISTS idx_run_validation_results_run
+    ON run_validation_results(run_id, id);
+
+CREATE TRIGGER IF NOT EXISTS trg_run_validation_same_task
+BEFORE INSERT ON run_validation_results
+WHEN NOT EXISTS (
+    SELECT 1 FROM run_manifests WHERE run_id = NEW.run_id AND task_id = NEW.task_id
+)
+BEGIN
+    SELECT RAISE(ABORT, 'validation run must belong to the same task');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_run_validation_results_no_update
+BEFORE UPDATE ON run_validation_results
+BEGIN
+    SELECT RAISE(ABORT, 'run validation results are immutable');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_run_validation_results_no_delete
+BEFORE DELETE ON run_validation_results
+BEGIN
+    SELECT RAISE(ABORT, 'run validation results are immutable');
+END;
+
 -- Continuity is evidence that two worker/session identities share the same
 -- inherited execution context. It disqualifies independent review; it grants
 -- no ownership or task authority.

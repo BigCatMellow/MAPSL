@@ -43,6 +43,54 @@ def _open_review_for(
     return None
 
 
+def _review_claim_preflight(
+    store: TaskStore, task_id: str, reviewer_id: str
+) -> MutationResult | None:
+    """Read-only mirror of the claim's refusals, checked before validation runs.
+
+    The claim itself stays authoritative; this only avoids executing tier
+    commands for a reviewer or task state the claim would refuse anyway.
+    """
+
+    if not reviewer_id.strip():
+        return MutationResult(False, "INVALID_REVIEWER", "reviewer_id is required")
+    with store._read_snapshot() as conn:
+        task = conn.execute("SELECT * FROM tasks WHERE task_id = ?", (task_id,)).fetchone()
+        if task is None:
+            return MutationResult(False, "NOT_FOUND", f"{task_id} does not exist")
+        if task["status"] != "READY_FOR_REVIEW":
+            return MutationResult(
+                False, "NOT_REVIEWABLE", f"task status is {task['status']}"
+            )
+        submission = conn.execute(
+            "SELECT author_id FROM task_submissions WHERE task_id = ?", (task_id,)
+        ).fetchone()
+        if submission is None:
+            return MutationResult(
+                False, "MISSING_SUBMISSION", "review requires durable submission authorship"
+            )
+        if task["review_required"] != "OWNER_CHECK" and reviewer_id in (
+            store._continuity_component_conn(conn, submission["author_id"])
+        ):
+            return MutationResult(
+                False,
+                "SELF_REVIEW_FORBIDDEN"
+                if reviewer_id == submission["author_id"]
+                else "CONTINUITY_REVIEW_FORBIDDEN",
+                "independent review cannot be claimed by the submission author "
+                "or a continuation identity in the same lineage",
+            )
+        holder = conn.execute(
+            "SELECT reviewer_id FROM reviews WHERE task_id = ? AND completed_at IS NULL",
+            (task_id,),
+        ).fetchone()
+        if holder is not None:
+            return MutationResult(
+                False, "REVIEW_ALREADY_CLAIMED", f"open review held by {holder['reviewer_id']}"
+            )
+    return None
+
+
 def flow_review_start(
     store: TaskStore,
     task_id: str,
@@ -52,15 +100,25 @@ def flow_review_start(
     run_id: str | None = None,
     artifact_refs: Sequence[str] = (),
     decision_broker: DecisionBroker | None = None,
+    validate_repo_root: str | None = None,
+    validation_tier: str | None = None,
+    validate_artifacts: Sequence[str] = (),
+    enforce_validation: bool = False,
+    validation_executor: Any = None,
+    validation_budget_seconds: float | None = None,
 ) -> dict[str, Any]:
     """Start deterministic review work without recording a verdict.
 
     The flow composes existing guarded operations in order:
 
     1. preflight whether consequential work needs immutable subject evidence;
-    2. claim the review for an explicit reviewer;
-    3. optionally bind the exact review subject;
-    4. stop before verdict/approval.
+    2. optionally (``validate_repo_root``) run and record review-boundary
+       validation for ``run_id`` -- ``normal`` tier unless ``full`` is chosen
+       -- refusing before the claim when enforced and not PASSED
+       (``runtime/flow_validation.py``);
+    3. claim the review for an explicit reviewer;
+    4. optionally bind the exact review subject;
+    5. stop before verdict/approval.
 
     It intentionally does not choose a reviewer, write evidence, approve work,
     or record `CHANGES_REQUESTED` / `BLOCKED`.
@@ -83,7 +141,65 @@ def flow_review_start(
             ),
         )
 
+    validation = None
+    if validate_repo_root is not None or enforce_validation:
+        from runtime.flow_validation import (
+            REVIEW_TIER_DEFAULT,
+            REVIEW_TIERS,
+            check_validation_run,
+            validate_run_boundary,
+        )
 
+        tier = validation_tier or REVIEW_TIER_DEFAULT
+        eligibility = _review_claim_preflight(store, task_id, reviewer_id)
+        if eligibility is not None:
+            return _failed("review_validation_preflight", eligibility)
+        if validate_repo_root is None or tier not in REVIEW_TIERS:
+            return _failed(
+                "review_validation",
+                MutationResult(
+                    False,
+                    "INVALID_VALIDATION_OPTIONS",
+                    "review validation needs a repo root and a tier in "
+                    f"{REVIEW_TIERS}",
+                ),
+            )
+        manifest = check_validation_run(store, task_id, run_id)
+        if isinstance(manifest, MutationResult):
+            return _failed("review_validation", manifest)
+        validation = validate_run_boundary(
+            store,
+            manifest,
+            boundary="REVIEW",
+            tier=tier,
+            repo_root=validate_repo_root,
+            artifacts=tuple(validate_artifacts) or None,
+            enforced=enforce_validation,
+            recorded_by=reviewer_id,
+            executor=validation_executor,
+            budget_seconds=validation_budget_seconds,
+        )
+        if validation["blocks"]:
+            failed = _failed(
+                "review_validation",
+                MutationResult(
+                    False,
+                    "VALIDATION_BLOCKED_REVIEW",
+                    f"enforced {tier} validation is {validation['status']}; "
+                    "no review was claimed",
+                ),
+            )
+            failed["validation"] = validation
+            return failed
+    elif validation_tier is not None or validate_artifacts:
+        return _failed(
+            "review_validation",
+            MutationResult(
+                False,
+                "INVALID_VALIDATION_OPTIONS",
+                "validation tier/artifacts require validate_repo_root",
+            ),
+        )
 
     broker = decision_broker or DecisionBroker.from_environment()
     evidence_preflight = review_evidence_preflight(
@@ -143,6 +259,7 @@ def flow_review_start(
         "review_subject": subject,
         "claim": _mutation_payload(claim),
         "evidence_preflight": evidence_preflight,
+        **({"validation": validation} if validation is not None else {}),
         "next_step": {
             "state": "STOPPED_BEFORE_REVIEW_VERDICT",
             "reason": (
