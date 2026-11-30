@@ -111,3 +111,11 @@ Independent review caught the replay runner scoring its research wrapper after p
 - countermeasure: none yet. Check `hcom list --stopped` before assuming a worker is active; record parked assignments in the orchestration record.
 - verified: UNVERIFIED
 - follow-up: if it recurs, add a mechanical check (e.g. the orchestrator lists stopped assignees with unread requests at each checkpoint).
+
+## 2026-11-30 — helper wait-loops never terminate
+- opened: 2026-11-30
+- class: tool-gap
+- signal: two helpers left background shells looping on `while pgrep -f "unittest discover"; do sleep; done`. `pgrep -f` matches the loop's own command line, so the loops ran for hours after the tests finished and kept the helpers "waiting on N shells".
+- countermeasure: killed the four loops at the pause. Helper briefs should wait on the test command itself (foreground with timeout, or a background job whose exit notifies), never `pgrep -f` on a pattern that appears in the waiting command.
+- verified: UNVERIFIED
+- follow-up: add the rule to the next helper brief template; mechanical check if it recurs.
