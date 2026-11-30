@@ -87,3 +87,19 @@ The integrated review caught conflicting wiki prose about zero-diff rebases. Rou
 - follow-up: Complete the SEC5 operator route and retain the existing snapshot semantics for already-issued context.
 
 Independent review caught the replay runner scoring its research wrapper after production admission moved to the snapshot method. The runner now tests production directly. A guard-disabled regression proves false admissions cause a failing exit status.
+
+## 2026-11-29 — hcom request delivery to idle codex worker
+- opened: 2026-11-29
+- class: tool-gap
+- signal: a request sent to an idle codex agent was delivered on its next turn, but the agent reported receipt only in its own chat and went idle without an hcom reply.
+- countermeasure: assignment messages state "ack via hcom, then report via hcom"; reqwatch notification surfaced the missing reply.
+- verified: lobo acked E5 assignment via hcom (#56192).
+- follow-up: none unless recurs.
+
+## 2026-11-29 — review gate blocks low-risk records
+- opened: 2026-11-29
+- class: process-gap
+- signal: `scripts/check_review_evidence.py` exempts only `work/reviews/` commits from the reviewed-head walk-back, so an orchestration-notes or friction-log commit fails PR review evidence or forces a fresh independent review. Owner: "something like these notes and things like it dont need a review, important things do." This contradicts the risk-tiered proof rule in AGENTS.md (Low: owner verifies).
+- countermeasure: none yet. Owner directed pushing the notes commit unreviewed; the red check is expected until the next reviewed batch.
+- verified: UNVERIFIED
+- follow-up: evaluate a narrow, mechanical low-risk path (e.g. an explicit allowlist of record-only paths such as work/tasks notes and FRICTION_LOG.md that cannot touch code, tests, workflows, AGENTS.md or review evidence). Changing the gate is a governance change: needs owner authority, preserve the walk-back safety property described in the script docstring, and independent review.
