@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 
 from runtime.communication import HcomAdapter, HcomError
 from runtime.harness import ExecutionBinding, RetryDisposition, SessionRef
@@ -46,7 +46,7 @@ _MAX_CONSECUTIVE_CANONICAL_DENIALS = 3
 # canonical-run denial (PR #195); it is listed here so the two features
 # compose regardless of merge order -- an incident only ever reaches it once
 # that PR's tick() branch exists.
-_REPROCESSABLE_STATES = {"scheduled", "probing", "blocked_validation", "denied"}
+_REPROCESSABLE_STATES = {"scheduled", "probing", "blocked_validation", "blocked_environment", "denied"}
 
 # Consecutive-block ceiling for the opt-in resume-validation gate. Mirrors the
 # canonical-denial ceiling pattern: a failed quick tier is deterministic
@@ -136,7 +136,13 @@ class RecoverySupervisor:
         resume_validator: Any | None = None,
         validation_blocks_resume: bool = False,
         terminate_on_canonical_denial: bool = False,
+        recovery_compatibility: Any | None = None,
+        adapters_for_directory: Callable[[str], tuple[HcomAdapter, Any]] | None = None,
     ):
+        if (recovery_compatibility is None) != (adapters_for_directory is None):
+            raise ValueError("recovery_compatibility and adapters_for_directory must be supplied together")
+        self.recovery_compatibility = recovery_compatibility
+        self.adapters_for_directory = adapters_for_directory
         self.task_reader = task_reader
         self.hcom = hcom
         self.store = recovery_store or RecoveryStore()
@@ -486,9 +492,8 @@ class RecoverySupervisor:
                 )
                 continue
 
-            if session_is_live(
-                _resolve_session_record(session_records, session_name)
-            ):
+            session = _resolve_session_record(session_records, session_name)
+            if session_is_live(session):
                 incident["state"] = "resolved"
                 incident["last_error"] = ""
                 incident["updated_at"] = _time_z(now)
@@ -527,17 +532,17 @@ class RecoverySupervisor:
                 )
                 continue
 
-            # Advisory pre-resume observation. Placed here deliberately: this
-            # is the first point at which the incident is committed to a
-            # resume attempt (every earlier outcome -- suppress, resolve, fail,
-            # not-yet-due -- has already continue'd out), and it is still
-            # strictly *before* the resume, so the observation is not
-            # confounded by whatever the resumed session then does. The result
-            # is recorded on the action dict below and read by nothing.
-            if self.resume_validator is not None:
+            run_id = incident.get("run_id")
+            compatibility = None
+            if self.recovery_compatibility is not None:
+                compatibility = self.recovery_compatibility.check(run_id, task, session)
+            validate_target = self.resume_validator is not None and (
+                compatibility is None or compatibility["compatible"]
+            )
+            if validate_target:
                 try:
                     resume_validation = self.resume_validator.validate_for_run(
-                        incident.get("run_id")
+                        compatibility["run_id"] if compatibility else run_id
                     )
                 except Exception:  # noqa: BLE001 - advisory check must never break recovery
                     # Deliberately carries no exception text: the validator is
@@ -560,6 +565,8 @@ class RecoverySupervisor:
             if self._validation_blocks_resume and _quick_validation_failed(
                 resume_validation
             ):
+                if compatibility is not None:
+                    incident["recovery_compatibility"] = compatibility
                 blocks = int(incident.get("validation_blocks", 0)) + 1
                 incident["validation_blocks"] = blocks
                 incident["last_attempt_at"] = _time_z(now)
@@ -584,6 +591,7 @@ class RecoverySupervisor:
                         "action": block_action,
                         "reason": block_reason,
                         "validation_blocks": blocks,
+                        **({"recovery_compatibility": compatibility} if compatibility else {}),
                         "environment_evidence": evidence,
                         "harness_resume": harness_resume,
                         "resume_validation": resume_validation,
@@ -591,21 +599,82 @@ class RecoverySupervisor:
                 )
                 continue
 
-            # Any non-block outcome for an incident that had accumulated a
-            # validation-block streak resets it -- the ceiling is for
-            # *consecutive* blocks only.
+            # The quick tier may have edited a dependency or switched HEAD.
+            # Reinspect the checkout after returning from the validator, even on error.
+            if validate_target and self.recovery_compatibility is not None:
+                previous = compatibility
+                checked_run = previous["run_id"] if previous else run_id
+                compatibility = self.recovery_compatibility.check(checked_run, task, session)
+                if previous is not None and compatibility is None:
+                    compatibility = {
+                        "state": "UNKNOWN",
+                        "compatible": False,
+                        "reasons": ["RUN_EVIDENCE_UNAVAILABLE"],
+                        "run_id": checked_run,
+                    }
+
+            binding = session_ref = None
+            binding_reason = ""
+            if self.harness_service is not None and (
+                compatibility is None or compatibility["compatible"]
+            ):
+                bound_incident = (
+                    dict(incident, run_id=compatibility["run_id"])
+                    if compatibility else incident
+                )
+                binding, session_ref, binding_reason = self._resolve_harness_binding(
+                    bound_incident, session_name
+                )
+                if compatibility and (
+                    binding is None or binding.session_id != compatibility["session_id"]
+                ):
+                    compatibility = dict(
+                        compatibility,
+                        compatible=False,
+                        state="UNKNOWN",
+                        reasons=["SESSION_BINDING_CHANGED"],
+                    )
+
+            resume_hcom, resume_harness = self.hcom, self.harness_service
+            audit = {}
+            if compatibility is not None:
+                audit["recovery_compatibility"] = compatibility
+                incident["recovery_compatibility"] = compatibility
+                if not compatibility["compatible"]:
+                    incident["state"] = "blocked_environment"
+                    incident["last_error"] = "recovery_environment_" + compatibility["state"].lower()
+                    incident["updated_at"] = _time_z(now)
+                    incident["next_attempt_at"] = _time_z(
+                        now + timedelta(seconds=self.silent_stop_probe_delay_seconds)
+                    )
+                    actions.append(
+                        {
+                            "incident_id": incident_id,
+                            "action": "resume_blocked_environment",
+                            "reason": incident["last_error"],
+                            "attempt": attempt,
+                            "environment_evidence": evidence,
+                            "harness_resume": None,
+                            "resume_validation": resume_validation,
+                            **audit,
+                        }
+                    )
+                    continue
+                resume_hcom, resume_harness = self.adapters_for_directory(
+                    compatibility["target_directory"]
+                )
+            else:
+                incident.pop("recovery_compatibility", None)
+
             if incident.get("validation_blocks"):
                 incident["validation_blocks"] = 0
 
             resolved = False
             canonically_denied = False
-            if self.harness_service is not None:
-                binding, session_ref, binding_reason = self._resolve_harness_binding(
-                    incident, session_name
-                )
+            if resume_harness is not None:
                 if binding is not None and session_ref is not None:
                     try:
-                        result = self.harness_service.resume(binding, session_ref)
+                        result = resume_harness.resume(binding, session_ref)
                     except Exception as exc:  # noqa: BLE001 - service failure must not crash the tick
                         harness_resume = {
                             "attempted": True,
@@ -708,6 +777,7 @@ class RecoverySupervisor:
                             "harness_resume": harness_resume,
                             "harness_stop": harness_stop,
                             "resume_validation": resume_validation,
+                            **audit,
                         }
                     )
                 else:
@@ -725,13 +795,14 @@ class RecoverySupervisor:
                             "environment_evidence": evidence,
                             "harness_resume": harness_resume,
                             "resume_validation": resume_validation,
+                            **audit,
                         }
                     )
                 continue
 
             if not resolved:
                 try:
-                    self.hcom.resume(session_name, headless=True, go=True)
+                    resume_hcom.resume(session_name, headless=True, go=True)
                     error = ""
                     action = "resume"
                 except HcomError as exc:
@@ -763,6 +834,7 @@ class RecoverySupervisor:
                     "environment_evidence": evidence,
                     "harness_resume": harness_resume,
                     "resume_validation": resume_validation,
+                    **audit,
                 }
             )
 

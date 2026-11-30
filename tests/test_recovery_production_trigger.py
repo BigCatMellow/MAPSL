@@ -17,13 +17,16 @@ import os
 from pathlib import Path
 import re
 import sqlite3
+import subprocess
 import tempfile
 import tokenize
 import unittest
 from unittest import mock
 
 from runtime.cli import main as cli_main
-from runtime.communication import HcomError
+from runtime.communication import HcomAdapter, HcomError
+from runtime.flow_start import flow_start
+from runtime.recovery.store import RecoveryStore
 from runtime.state import TaskStore
 from runtime.environment import (
     CommandOutcome,
@@ -1138,8 +1141,7 @@ class ValidationCompositionTests(ValidatorTestBase):
         self.assertIs(validator.environment_reader, self.store)
         self.assertEqual(validator.repo_root, self.repo)
         self.assertEqual(validator.tier, "quick")
-        # environment_reader on the supervisor stays unwired (#165) -- it is not
-        # even passed -- so the evidence table is read at most once per incident.
+        # The legacy advisory reader stays unwired. E5 has its own comparison.
         self.assertIsNone(captured.get("environment_reader"))
         self.assertNotIn("environment_reader", captured)
 
@@ -1237,6 +1239,198 @@ class ValidationCliWiringTests(CliTestBase):
         self.assertEqual(code, 0)
         self.assertTrue(json.loads(out)["ok"])
         self.assertEqual(executed, [])
+
+
+class RecoveryCompatibilityTests(unittest.TestCase):
+    """Exercise flow-start evidence and both production resume routes without a provider."""
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.repo = self.root / "original"
+        self.target = self.root / "recovered"
+        self.repo.mkdir()
+        self.store = TaskStore(self.root / "task.db")
+        self.recovery = RecoveryStore(self.root / "recovery.json")
+        self.session = {
+            "name": "worker-session", "session_id": "session-1",
+            "status": "inactive", "directory": str(self.target),
+        }
+        self.argv = []
+        listing = mock.patch.object(HcomAdapter, "list_sessions", return_value=[self.session])
+        command = mock.patch.object(HcomAdapter, "_run", side_effect=self.capture_command)
+        resume = mock.patch.object(HcomAdapter, "resume", autospec=True, side_effect=HcomAdapter.resume)
+        for patcher in (listing, command, resume):
+            self.addCleanup(patcher.stop)
+        listing.start()
+        command.start()
+        self.resume = resume.start()
+
+    def capture_command(self, args):
+        self.assertEqual(args[0], "r")
+        self.argv.append(list(args))
+
+    @staticmethod
+    def git(root, *args):
+        subprocess.run(
+            ["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.org",
+             "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", *args],
+            cwd=root, check=True, capture_output=True,
+        )
+
+    def start_run(self, *, contracted=True, quick="true"):
+        spec = json.loads(SPEC_PATH.read_text())
+        spec.update(runtimes={"git": ">=1"}, required_tools=["git"])
+        spec["repository"]["require_clean_worktree"] = False
+        spec["network"]["mode"] = "NOT_REQUIRED"
+        spec["artifacts"]["dependency_inputs"] = ["deps.lock"]
+        spec["validation"]["quick"] = [quick]
+        (self.repo / "env.json").write_text(json.dumps(spec))
+        (self.repo / "deps.lock").write_text("original")
+        (self.repo / "src").mkdir()
+        self.git(self.repo, "init", "--quiet")
+        self.git(self.repo, "add", ".")
+        self.git(self.repo, "commit", "-qm", "original")
+        self.git(self.root, "clone", "--quiet", str(self.repo), str(self.target))
+
+        contract = env_contract("src")
+        if contracted:
+            contract["environment"] = {"spec_ref": "env.json", "max_age_seconds": 600}
+        self.assertTrue(self.store.create_task(task_id="TASK-E5").ok)
+        self.assertTrue(self.store.update_contract("TASK-E5", contract).ok)
+        self.assertTrue(self.store.promote_ready("TASK-E5").ok)
+        result = flow_start(self.store, "TASK-E5", worker_id="worker", repo_root=self.repo)
+        self.assertTrue(result["ok"], result)
+        self.run_id = result["run_manifest"]["run_id"]
+        link = self.store.record_run_session_link(
+            self.run_id, "worker", adapter_id="hcom", session_id="session-1",
+            evidence_ref="test:session-1", created_by="test",
+        )
+        self.assertTrue(link.ok, link.message)
+        incident = self.recovery.schedule(
+            task_id="TASK-E5", worker_id="worker", session_name="worker-session",
+            reason="scheduled", resume_after="2000-01-01T00:00:00Z", run_id=self.run_id,
+        )
+        self.incident_id = incident.incident_id
+
+    def incident(self):
+        return self.recovery.load()["incidents"][self.incident_id]
+
+    def update_incident(self, **changes):
+        state = self.recovery.load()
+        state["incidents"][self.incident_id].update(changes)
+        self.recovery.save(state)
+
+    def tick(self, **options):
+        options.setdefault("validation_repo_root", self.target)
+        result = run_recovery_tick(
+            self.store, recovery_state_path=self.recovery.path, **options
+        )
+        self.assertTrue(result["ok"], result)
+        [action] = result["actions"]
+        return action
+
+    def assert_hold(self, state, *, attempts=0, **options):
+        action = self.tick(**options)
+        self.assertEqual(action["action"], "resume_blocked_environment", action)
+        report = action["recovery_compatibility"]
+        self.assertEqual(report["state"], state, report)
+        self.assertFalse(report["compatible"])
+        self.assertTrue(report["reasons"])
+        self.assertEqual(self.incident()["state"], "blocked_environment")
+        self.assertEqual(self.incident()["attempt"], attempts)
+        self.resume.assert_not_called()
+        return report
+
+    def assert_pinned_resume(self, **options):
+        action = self.tick(**options)
+        self.assertEqual(action["action"], "resume", action)
+        report = action["recovery_compatibility"]
+        self.assertEqual(report["state"], "COMPATIBLE")
+        self.assertTrue(report["compatible"])
+        [argv] = self.argv
+        self.assertEqual(argv[argv.index("--dir") + 1], self.session["directory"])
+        self.resume.assert_called_once()
+        return action
+
+    def test_reconstructed_checkout_compares_to_flow_start_and_pins_dispatch(self):
+        self.start_run()
+        action = self.assert_pinned_resume()
+        [row] = self.store.list_run_environment_evidence(self.run_id)
+        self.assertEqual(
+            action["recovery_compatibility"]["reference_fingerprint_sha256"],
+            row["fingerprint_sha256"],
+        )
+
+    def test_canonical_harness_dispatches_in_the_verified_checkout(self):
+        self.start_run()
+        self.session["directory"] = str(self.repo)
+        action = self.assert_pinned_resume(validation_repo_root=self.repo, harness_project_id="default")
+        self.assertTrue(action["harness_resume"]["ok"])
+        self.assertEqual(action["harness_resume"]["code"], "SESSION_RESUMED")
+
+    def test_incompatible_then_drifted_target_holds_until_repaired(self):
+        self.start_run()
+        self.update_incident(attempt=2)
+        dep = self.target / "deps.lock"
+        dep.unlink()
+        report = self.assert_hold("INCOMPATIBLE", attempts=2, harness_project_id="default")
+        self.assertIn("DEPENDENCY_INPUT_MISSING:deps.lock", report["reasons"])
+        dep.write_text("different")
+        self.update_incident(next_attempt_at=None)
+        report = self.assert_hold("DRIFTED", attempts=2)
+        self.assertIn("DEPENDENCY_INPUT_CHANGED:deps.lock", report["reasons"])
+        dep.write_text("original")
+        self.update_incident(next_attempt_at=None)
+        self.assert_pinned_resume()
+        self.assertEqual(self.incident()["attempt"], 3)
+
+    def test_new_revision_drifts_even_with_identical_dependency_hash(self):
+        self.start_run()
+        self.git(self.target, "commit", "--allow-empty", "-qm", "different revision")
+        report = self.assert_hold("DRIFTED")
+        self.assertIn("REPO_REVISION_CHANGED", report["reasons"])
+
+    def test_unknown_target_holds_before_quick_validation(self):
+        self.start_run()
+        with mock.patch("runtime.recovery.production._default_executor") as execute:
+            self.assert_hold("UNKNOWN", validation_repo_root=None)
+            self.session.pop("directory")
+            self.update_incident(next_attempt_at=None)
+            self.assert_hold("UNKNOWN")
+            self.session["directory"] = str(self.repo)
+            self.update_incident(next_attempt_at=None)
+            self.assert_hold("UNKNOWN")
+            execute.assert_not_called()
+
+    def test_recovery_rechecks_target_after_validation_changes_dependency(self):
+        self.start_run(quick="printf changed > deps.lock")
+        self.assert_hold("DRIFTED")
+
+    def test_quick_gate_can_still_block_a_compatible_target(self):
+        self.start_run(quick="false")
+        action = self.tick(enforce_validation=True)
+        self.assertEqual(action["action"], "resume_blocked_validation", action)
+        self.assertFalse(action["resume_validation"]["passed"])
+        self.assertEqual(self.incident()["attempt"], 0)
+        self.resume.assert_not_called()
+
+    def test_inconsistent_recorded_fingerprint_holds(self):
+        self.start_run()
+        [row] = self.store.list_run_environment_evidence(self.run_id)
+        row["fingerprint_snapshot"]["repo_revision"] = "different"
+        with mock.patch.object(self.store, "list_run_environment_evidence", return_value=[row]):
+            self.assert_hold("UNKNOWN")
+
+    def test_legacy_uncontracted_run_resumes_without_a_target_or_evidence(self):
+        self.start_run(contracted=False)
+        self.session.pop("directory")
+        action = self.tick(validation_repo_root=None)
+        self.assertEqual(action["action"], "resume", action)
+        self.assertIsNone(action.get("recovery_compatibility"))
+        self.assertEqual(self.store.list_run_environment_evidence(self.run_id), [])
+        self.assertEqual(self.argv, [["r", "--go", "worker-session", "--headless"]])
 
 
 if __name__ == "__main__":

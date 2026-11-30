@@ -15,28 +15,11 @@ worker here -- the trigger cadence comes entirely from already-occurring
 external events (a `maps claim` call, or a human/CI running `maps
 recovery-tick`).
 
-`environment_reader` is intentionally left `None`. `harness_service` defaults to
-`None` too -- and every caller that does not deliberately opt in gets that
-default, so `tick()` uses its existing, unchanged direct-`hcom.resume()`
-fallback and behavior is byte-identical to before this wiring existed. A caller
-may opt in by passing `harness_project_id` (with `validation_repo_root`), which
-constructs `build_canonical_harness_service(...)` below -- the minimum-viable
-production composition root from
-`work/notes/2026-08-26-hook-enforcement-composition-root-design.md`. That
-composition is deliberately default-off: `CanonicalRunGuard` never returns
-`ALLOW` and denies on absent evidence, so its first production exposure will
-convert currently-working resumes into `resume_denied` (see that note's §2c).
-The `maps claim` piggyback path never opts in.
-
-This module is also the composition root for the *advisory* resume-path
-validation tier, per
-`work/notes/2026-08-25-rns-validation-tier-hookin-design.md`. `RunBoundValidator`
-below is the only place in the recovery package that knows about declared
-environment specs or validation tiers; `runtime/recovery/supervisor.py` receives
-it as an opaque duck-typed `resume_validator` and never imports (or even names)
-those types, so the #160 source guard
-`tests/test_recovery_supervisor.py::test_no_validation_tier_commands_or_task_mutation_in_source`
-keeps passing unmodified.
+Production always checks recorded run environments through RecoveryCompatibility.
+Direct hcom resume is the default. An explicit harness_project_id and checkout
+opt into canonical hook enforcement as well. RunBoundValidator composes the
+separate quick tier for callers that supply a checkout. See README.md for the
+ordering and the policy for unavailable evidence.
 
 Authority note (why executing DB-sourced commands here is in-bounds). The tier
 commands are read from a `run_environment_evidence.spec_snapshot` row, not from
@@ -138,6 +121,7 @@ from runtime.policy.write_scope_guard import (
     WriteScopeGuard,
     register_write_scope_guards,
 )
+from runtime.recovery.compatibility import RecoveryCompatibility
 from runtime.recovery.store import RecoveryStore
 from runtime.recovery.supervisor import RecoverySupervisor
 
@@ -366,6 +350,7 @@ def build_canonical_harness_service(
     hcom_dir: str | Path | None = DEFAULT_HCOM_DIR,
     hcom_executable: str | Path = DEFAULT_HCOM_EXECUTABLE,
     hcom_timeout_seconds: float = DEFAULT_HCOM_TIMEOUT_SECONDS,
+    backend: HcomAdapter | None = None,
 ) -> HarnessService:
     """Compose the one production `HarnessService` for canonical-run enforcement.
 
@@ -408,15 +393,13 @@ def build_canonical_harness_service(
     work/notes/2026-09-03-roadmap-trajectory-check-21.md §2) and, on repeat, into
     `failed`/`retry_budget_exhausted`.
     """
-    adapter = HcomHarnessAdapter(
-        HcomAdapter(
+    if backend is None:
+        backend = HcomAdapter(
             hcom_dir=hcom_dir,
             executable=hcom_executable,
             timeout_seconds=hcom_timeout_seconds,
-        ),
-        project_id=project_id,
-        lineage_writer=task_reader,
-    )
+        )
+    adapter = HcomHarnessAdapter(backend, project_id=project_id, lineage_writer=task_reader)
     registry = HookRegistry()
     register_canonical_run_guards(
         registry, CanonicalRunGuard(task_reader, repo_root=repo_root)
@@ -495,8 +478,7 @@ def run_recovery_tick(
     resume path (`build_canonical_harness_service`). It has **no default**: when
     it is None -- every caller that does not deliberately pass one, including the
     `maps claim` piggyback -- no `HarnessService` is constructed, `tick()` takes
-    its unchanged direct-`hcom.resume()` fallback, and behavior is byte-identical
-    to before this wiring existed. When set, `validation_repo_root` is required
+    the direct-`hcom.resume()` path after environment compatibility checks. When set, `validation_repo_root` is required
     (the checkout `CanonicalRunGuard` verifies against; never inferred) and
     enforcement is strict -- see
     `work/notes/2026-08-26-hook-enforcement-composition-root-design.md` §2c.
@@ -537,35 +519,33 @@ def run_recovery_tick(
             "no HarnessService to route a stop through otherwise, so the flag "
             "would be a silent no-op"
         )
-    harness_service = None
-    if harness_project_id is not None:
-        # Opt-in canonical-run enforcement on the resume path. Reuses the same
-        # checkout the advisory validation tier names (`validation_repo_root`);
-        # the two opt-ins stay separate flags (design §3c) so `--repo-root`
-        # alone keeps meaning advisory-validation-only. `harness_project_id`
-        # is never inferred -- `HcomHarnessAdapter` is bound to a single
-        # project_id and a tick can span several, so deriving it would be a
-        # guess.
-        if validation_repo_root is None:
-            raise ValueError(
-                "harness_project_id requires validation_repo_root: canonical-run "
-                "enforcement must name the checkout to verify against; it is "
-                "never inferred from the cwd"
-            )
-        harness_service = build_canonical_harness_service(
-            task_reader,
-            project_id=harness_project_id,
-            repo_root=validation_repo_root,
-            hcom_dir=hcom_dir,
-            hcom_executable=hcom_executable,
-            hcom_timeout_seconds=hcom_timeout_seconds,
+    if harness_project_id is not None and validation_repo_root is None:
+        raise ValueError(
+            "harness_project_id requires validation_repo_root: canonical-run "
+            "enforcement must name the checkout to verify against; it is "
+            "never inferred from the cwd"
         )
+
+    def resume_adapters(directory: str | None = None) -> tuple[HcomAdapter, HarnessService | None]:
+        backend = HcomAdapter(
+            hcom_dir=hcom_dir,
+            executable=hcom_executable,
+            timeout_seconds=hcom_timeout_seconds,
+            resume_directory=directory,
+        )
+        harness = None
+        if harness_project_id is not None:
+            harness = build_canonical_harness_service(
+                task_reader,
+                project_id=harness_project_id,
+                repo_root=directory or validation_repo_root,
+                backend=backend,
+            )
+        return backend, harness
+
+    hcom, harness_service = resume_adapters()
     resume_validator = (
         RunBoundValidator(
-            # The caller's existing TaskStore already exposes
-            # list_run_environment_evidence; no second store is opened, and
-            # RecoverySupervisor.environment_reader stays None (unchanged from
-            # #165), so the table is read at most once per incident.
             environment_reader=task_reader,
             repo_root=validation_repo_root,
         )
@@ -575,20 +555,14 @@ def run_recovery_tick(
     recovery_store = RecoveryStore(recovery_state_path)
     supervisor = RecoverySupervisor(
         task_reader=task_reader,
-        hcom=HcomAdapter(
-            hcom_dir=hcom_dir,
-            executable=hcom_executable,
-            timeout_seconds=hcom_timeout_seconds,
-        ),
+        hcom=hcom,
+        recovery_compatibility=RecoveryCompatibility(task_reader, validation_repo_root),
+        adapters_for_directory=resume_adapters,
         recovery_store=recovery_store,
         resume_validator=resume_validator,
         harness_service=harness_service,
         validation_blocks_resume=enforce_validation,
         terminate_on_canonical_denial=terminate_denied_sessions,
-        # environment_reader deliberately omitted -- see module docstring.
-        # harness_service is None unless a caller opts in via harness_project_id
-        # (default-off; design note §2c) -- when None, tick() uses its existing,
-        # unchanged direct-`hcom.resume()` fallback.
     )
     opened = supervisor.observe_silent_stops(dict(bindings or {}))
     actions = supervisor.tick()
