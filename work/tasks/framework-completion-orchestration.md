@@ -70,6 +70,20 @@ service/run record and learning storage/CLI learning routes.
   (`c454693`, READY_FOR_REVIEW, no hcom report). niro took over E5
   verification and independent review instead of waiting (invariant 9).
   lobo told on `mapsl-e5` not to change the branch before reading findings.
+- 2026-11-30 — All four workers returned. E5 review CHANGES_REQUESTED: one
+  blocking liveness defect (claim piggyback with no checkout re-parks
+  contracted incidents and starves the operator tick) plus legacy-path and
+  per-incident-error fixes. lobo returned and owns the fixes (author fixes,
+  same reviewer reverifies).
+- 2026-11-30 — SEC5 authority question A1: keep `maps lesson` fail-closed on
+  an empty operator registry. Reason: it is a new route with no existing
+  callers, the SEC5 finish test requires the supported path to prove
+  authority, and the operating-workflow row forbids exposing promotion
+  without it. Stricter than `maps skill`; registry semantics unchanged.
+- 2026-11-30 — Full suites take ~50 min when run in parallel; reviewers run
+  focused modules only and the operator runs one full suite per integrated
+  head. Skips are 7, not 5: fastembed ×5 and LangGraph ×2 are not installed
+  locally (environment, not regression).
 
 ## Acceptance criteria
 
@@ -84,3 +98,6 @@ service/run record and learning storage/CLI learning routes.
 - 2026-11-29 — Dispatched: worktrees created at the base; lobo acknowledged E5.
 - 2026-11-29 — E5 implementation committed by lobo; review + full suite started by niro.
 - 2026-11-29 — Contract amendment (invariant 10) approved at `892efe1`.
+- 2026-11-30 — Pushed `892efe1` + review evidence (`e407462`) to PR #2.
+  Worker commits: H4/E4 `cf5fed4`, L6 `5e6e7b9`, SEC5 `7d41931`, E5
+  `c454693`. Independent reviews running on H4/E4, L6 and SEC5.
