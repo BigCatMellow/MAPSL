@@ -46,15 +46,38 @@ def _hook_descriptor(spec: Any) -> dict[str, object]:
     }
 
 
+def config_digest(adapter_ids: object, hooks: object) -> str:
+    """Canonical digest of a configuration's adapter ids and Hook descriptors."""
+
+    return _canonical_hash(
+        {
+            "adapter_ids": [str(item) for item in adapter_ids],  # type: ignore[attr-defined]
+            "hooks": [dict(hook) for hook in hooks],  # type: ignore[attr-defined]
+        }
+    )
+
+
+def snapshot_digest_matches(config: object) -> bool:
+    """True when ``config['sha256']`` equals the digest of its own contents."""
+
+    try:
+        return (
+            isinstance(config, dict)
+            and config.get("sha256") == config_digest(config["adapter_ids"], config["hooks"])
+        )
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 @dataclass(frozen=True, slots=True)
 class HarnessConfigRef:
     """Deterministic, versioned identity for one registered harness configuration.
 
     Represents the set of adapters and Hooks a ``HarnessService`` was
-    constructed with -- not any single run's evidence, and not canonical
-    persisted state. This is the identity primitive; binding it onto a real
-    run manifest at run-start time is separate, future work (see
-    ``work/tasks/harness-config-identity-wave10.md``).
+    constructed with -- not any single run's evidence. This is the identity
+    primitive; ``HarnessService`` binds it to the exact run through the
+    canonical store (``run_harness_config_bindings``). Carries no secrets:
+    only adapter ids and declared Hook metadata.
     """
 
     adapter_ids: tuple[str, ...]
@@ -90,11 +113,7 @@ def harness_config_ref(service: Any) -> HarnessConfigRef:
     )
     hooks = tuple(hook_descriptors)
 
-    payload = {
-        "adapter_ids": list(adapter_ids),
-        "hooks": [dict(hook) for hook in hooks],
-    }
-    digest = _canonical_hash(payload)
+    digest = config_digest(adapter_ids, hooks)
 
     return HarnessConfigRef(
         adapter_ids=adapter_ids,

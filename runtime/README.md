@@ -322,6 +322,26 @@ paid_execution
 Reshaping and policy changes are one transaction and invalidate prior operator
 approval atomically.
 
+## Harness configuration identity
+
+`HarnessService(..., config_binder=store)` binds the effective configuration
+(`harness_config_ref`: sorted adapter ids plus Hook metadata, no callbacks or
+secrets; sha256 over canonical JSON) to the exact `run_id` before each guarded
+`start`/`send`/`resume`/`stop` reaches the adapter, after guards pass. Storage is
+immutable `run_harness_config_bindings` (one row per run, created
+`IF NOT EXISTS`, so existing databases migrate on open). Same config is an
+idempotent retry; a different config for the same run is refused
+(`HARNESS_CONFIG_BINDING_REFUSED`, reason `HARNESS_CONFIG_CONFLICT`) before the
+adapter acts. A caller-declared `ExecutionBinding.harness_config_hash` that
+differs from the service is refused. `maps run-record` exports
+`run.harness_config_hash` and `run.harness_config` when bound; unbound runs
+(no binder, historical runs) report coverage `MISSING`. A snapshot whose digest
+disagrees with the recorded hash reports `UNKNOWN`. Evidence only: no authority.
+A run binds once, so resuming or sending under a changed config is refused
+(fail-closed; an amend path is a follow-up). Binding records the config at the
+first guarded attempt, even if the adapter then fails. Not wired into the CLI/provider launch path yet; binding happens only where a
+caller passes a binder.
+
 ## Communication, recovery, and helpers
 
 hcom is live transport/session control only. RnS may recover a session only when

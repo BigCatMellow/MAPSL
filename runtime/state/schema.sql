@@ -974,3 +974,28 @@ BEFORE DELETE ON tasks
 BEGIN
     SELECT RAISE(ABORT, 'canonical tasks cannot be hard-deleted');
 END;
+
+-- Effective harness configuration identity bound to the exact run whose guarded
+-- harness operation used it. Immutable, one binding per run (retry-idempotent,
+-- conflicting rebinding refused in code). Evidence only: grants no authority.
+CREATE TABLE IF NOT EXISTS run_harness_config_bindings (
+    run_id TEXT PRIMARY KEY REFERENCES run_manifests(run_id) ON DELETE CASCADE,
+    config_sha256 TEXT NOT NULL CHECK (length(config_sha256) = 64),
+    config_snapshot TEXT NOT NULL,
+    operation TEXT NOT NULL,
+    adapter_id TEXT NOT NULL,
+    bound_by TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+
+CREATE TRIGGER IF NOT EXISTS trg_run_harness_config_bindings_no_update
+BEFORE UPDATE ON run_harness_config_bindings
+BEGIN
+    SELECT RAISE(ABORT, 'run harness config bindings are immutable');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_run_harness_config_bindings_no_delete
+BEFORE DELETE ON run_harness_config_bindings
+BEGIN
+    SELECT RAISE(ABORT, 'run harness config bindings are immutable');
+END;
