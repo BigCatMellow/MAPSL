@@ -4,8 +4,9 @@
 Item B / Q B1-B5, with the operator-decision answers (session 17): a local
 append-only registry in the canonical `TaskStore` SQLite file; genesis row
 written by `maps init --operator`; fail-open on an empty registry (identity
-checks disabled -- byte-identical to pre-registry behavior); a single opt-in
-check site (`maps skill approve`, CLI-side per Q B3).
+checks disabled -- byte-identical to pre-registry behavior); opt-in check
+sites at `maps skill approve` (CLI-side per Q B3) and, since SEC5, lesson
+promotion/retirement (store-side, once the registry is seeded).
 
 This layer is a faithful recorder plus the "who may authorize whom" rule the
 registry exists to hold:
@@ -21,8 +22,8 @@ registry exists to hold:
 It does NOT: verify identity by any means beyond "is this id in the registry",
 add login / session / credential machinery, read a config file / IdP / OS
 user, retroactively validate any already-recorded `decided_by` string, or
-gate any existing caller (the check is opt-in-by-data, applied only at the
-`maps skill approve` CLI site when the registry is non-empty).
+gate any pre-existing caller beyond the opt-in-by-data sites above (checks
+apply only when the registry is non-empty).
 """
 
 from __future__ import annotations

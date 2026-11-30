@@ -18,8 +18,8 @@ What this layer does and does not adjudicate:
 
 - It records the *claimed* actor for a transition as a fact. It does not
   verify that `decided_by` names a real, authorized operator -- exactly like
-  `OperationalLessonStorageMixin.promote_operational_lesson()`, which requires
-  a non-empty `promoted_by` and a `decision_ref` and verifies nothing further.
+  `OperationalLessonStorageMixin.promote_operational_lesson()` did before
+  SEC5 (it now checks the authorized-operator registry once seeded).
   Whether a genuine operator-identity source gets checked here or at the read
   side is a Half-2 decision.
 - It owns no transition logic. The legal-edge graph and the actor rules live
