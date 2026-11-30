@@ -466,7 +466,9 @@ class HarnessConfigBindingTests(PortableRunRecordTests):
         self.assertIsNone(self.store.get_run_harness_config_binding(self.run_id))
 
     def test_binding_validation_immutability_and_no_secrets(self):
-        ok = {"sha256": "a" * 64, "adapter_ids": ["x"], "hooks": []}
+        from runtime.harness.config_ref import config_digest
+
+        ok = {"sha256": config_digest(["x"], []), "adapter_ids": ["x"], "hooks": []}
         kw = dict(operation="start", adapter_id="hcom", bound_by="t")
         self.assertEqual(
             self.store.bind_run_harness_config("RUN-NOPE", config=ok, **kw).code,
@@ -478,7 +480,8 @@ class HarnessConfigBindingTests(PortableRunRecordTests):
             ).code,
             "INVALID_HARNESS_CONFIG_BINDING",
         )
-        leaky = dict(ok, adapter_ids=["token=sk-abcdefghijklmnopqrstuvwxyz0123456789"])
+        leaky_ids = ["token=sk-abcdefghijklmnopqrstuvwxyz0123456789"]
+        leaky = {"sha256": config_digest(leaky_ids, []), "adapter_ids": leaky_ids, "hooks": []}
         self.assertEqual(
             self.store.bind_run_harness_config(self.run_id, config=leaky, **kw).code,
             "SENSITIVE_HARNESS_CONFIG",
@@ -489,6 +492,20 @@ class HarnessConfigBindingTests(PortableRunRecordTests):
                 conn.execute("UPDATE run_harness_config_bindings SET operation='x'")
             with self.assertRaises(sqlite3.DatabaseError):
                 conn.execute("DELETE FROM run_harness_config_bindings")
+
+    def test_self_consistent_fake_digest_refused_and_not_exported(self):
+        fake = {"sha256": "d" * 64, "adapter_ids": ["x"], "hooks": []}
+        res = self.store.bind_run_harness_config(
+            self.run_id, config=fake, operation="start", adapter_id="hcom", bound_by="t"
+        )
+        self.assertEqual(res.code, "HARNESS_CONFIG_DIGEST_MISMATCH")
+        trace = self.store.trace_task("TASK-RR")
+        trace["runs"][0]["harness_config_hash"] = "sha256:" + "d" * 64
+        trace["runs"][0]["harness_config"] = {"sha256": "d" * 64, "snapshot": fake}
+        record = build_run_record(FakeTraceSource(trace), "TASK-RR", self.run_id)
+        self.assertEqual(record["coverage"]["harness_configuration"]["state"], "UNKNOWN")
+        self.assertNotIn("harness_config", record["run"])
+        self.assertNotIn("harness_config_hash", record["run"])
 
     def test_snapshot_inconsistent_with_hash_is_unknown_not_verified(self):
         trace = self.store.trace_task("TASK-RR")

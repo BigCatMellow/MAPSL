@@ -6,6 +6,8 @@ import re
 import sqlite3
 from typing import Any, Mapping
 
+from runtime.harness.config_ref import snapshot_digest_matches
+
 from .common import MutationResult, iso_z, utc_now
 from .observability import redact_sensitive_text
 
@@ -44,6 +46,12 @@ class HarnessConfigBindingMixin:
                 False,
                 "INVALID_HARNESS_CONFIG_BINDING",
                 "config.sha256 must be a lowercase 64-hex digest",
+            )
+        if not snapshot_digest_matches(dict(config)):
+            return MutationResult(
+                False,
+                "HARNESS_CONFIG_DIGEST_MISMATCH",
+                "config.sha256 does not match the canonical hash of its contents",
             )
         snapshot = json.dumps(
             dict(config), sort_keys=True, separators=(",", ":"), ensure_ascii=False

@@ -6,6 +6,8 @@ import json
 import re
 from typing import Any, Mapping, Protocol
 
+from runtime.harness.config_ref import snapshot_digest_matches
+
 
 class CoverageState(str, Enum):
     VERIFIED = "VERIFIED"
@@ -372,9 +374,12 @@ def build_run_record(
         # A bound config must agree with its own digest; never present a
         # snapshot that does not hash to the run's recorded identity.
         bound_digest = bound_config.get("sha256") if isinstance(bound_config, Mapping) else None
+        snapshot = bound_config.get("snapshot") if isinstance(bound_config, Mapping) else None
         if (
             not isinstance(bound_digest, str)
             or bound_digest.lower() != str(config_hash).split(":")[-1].lower()
+            or not snapshot_digest_matches(snapshot)
+            or snapshot.get("sha256") != bound_digest
         ):
             harness_configuration_state = CoverageState.UNKNOWN
     if harness_configuration_state is not CoverageState.VERIFIED:

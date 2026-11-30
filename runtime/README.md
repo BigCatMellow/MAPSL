@@ -333,7 +333,9 @@ differs from the service is refused. `maps run-record` exports
 `run.harness_config_hash` and `run.harness_config` when bound; unbound runs
 (no binder, historical runs) report coverage `MISSING`. A snapshot whose digest
 disagrees with the recorded hash reports `UNKNOWN`. Evidence only: no authority.
-Not wired into the CLI/provider launch path yet; binding happens only where a
+A run binds once, so resuming or sending under a changed config is refused
+(fail-closed; an amend path is a follow-up). Binding records the config at the
+first guarded attempt, even if the adapter then fails. Not wired into the CLI/provider launch path yet; binding happens only where a
 caller passes a binder.
 
 ## Communication, recovery, and helpers
