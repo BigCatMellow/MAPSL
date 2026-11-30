@@ -52,15 +52,25 @@ def flow_review_start(
     run_id: str | None = None,
     artifact_refs: Sequence[str] = (),
     decision_broker: DecisionBroker | None = None,
+    validate_repo_root: str | None = None,
+    validation_tier: str | None = None,
+    validate_artifacts: Sequence[str] = (),
+    enforce_validation: bool = False,
+    validation_executor: Any = None,
+    validation_budget_seconds: float | None = None,
 ) -> dict[str, Any]:
     """Start deterministic review work without recording a verdict.
 
     The flow composes existing guarded operations in order:
 
     1. preflight whether consequential work needs immutable subject evidence;
-    2. claim the review for an explicit reviewer;
-    3. optionally bind the exact review subject;
-    4. stop before verdict/approval.
+    2. optionally (``validate_repo_root``) run and record review-boundary
+       validation for ``run_id`` -- ``normal`` tier unless ``full`` is chosen
+       -- refusing before the claim when enforced and not PASSED
+       (``runtime/flow_validation.py``);
+    3. claim the review for an explicit reviewer;
+    4. optionally bind the exact review subject;
+    5. stop before verdict/approval.
 
     It intentionally does not choose a reviewer, write evidence, approve work,
     or record `CHANGES_REQUESTED` / `BLOCKED`.
@@ -83,7 +93,62 @@ def flow_review_start(
             ),
         )
 
+    validation = None
+    if validate_repo_root is not None or enforce_validation:
+        from runtime.flow_validation import (
+            REVIEW_TIER_DEFAULT,
+            REVIEW_TIERS,
+            check_validation_run,
+            validate_run_boundary,
+        )
 
+        tier = validation_tier or REVIEW_TIER_DEFAULT
+        if validate_repo_root is None or tier not in REVIEW_TIERS:
+            return _failed(
+                "review_validation",
+                MutationResult(
+                    False,
+                    "INVALID_VALIDATION_OPTIONS",
+                    "review validation needs a repo root and a tier in "
+                    f"{REVIEW_TIERS}",
+                ),
+            )
+        manifest = check_validation_run(store, task_id, run_id)
+        if isinstance(manifest, MutationResult):
+            return _failed("review_validation", manifest)
+        validation = validate_run_boundary(
+            store,
+            manifest,
+            boundary="REVIEW",
+            tier=tier,
+            repo_root=validate_repo_root,
+            artifacts=tuple(validate_artifacts) or None,
+            enforced=enforce_validation,
+            recorded_by=reviewer_id,
+            executor=validation_executor,
+            budget_seconds=validation_budget_seconds,
+        )
+        if validation["blocks"]:
+            failed = _failed(
+                "review_validation",
+                MutationResult(
+                    False,
+                    "VALIDATION_BLOCKED_REVIEW",
+                    f"enforced {tier} validation is {validation['status']}; "
+                    "no review was claimed",
+                ),
+            )
+            failed["validation"] = validation
+            return failed
+    elif validation_tier is not None or validate_artifacts:
+        return _failed(
+            "review_validation",
+            MutationResult(
+                False,
+                "INVALID_VALIDATION_OPTIONS",
+                "validation tier/artifacts require validate_repo_root",
+            ),
+        )
 
     broker = decision_broker or DecisionBroker.from_environment()
     evidence_preflight = review_evidence_preflight(
@@ -143,6 +208,7 @@ def flow_review_start(
         "review_subject": subject,
         "claim": _mutation_payload(claim),
         "evidence_preflight": evidence_preflight,
+        **({"validation": validation} if validation is not None else {}),
         "next_step": {
             "state": "STOPPED_BEFORE_REVIEW_VERDICT",
             "reason": (

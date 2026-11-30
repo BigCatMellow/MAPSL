@@ -210,6 +210,138 @@ class EnvironmentEvidenceMixin:
             ).fetchall()
         return [self._decode_environment_row(row) for row in rows]
 
+    _VALIDATION_BOUNDARIES = ("MUTATION", "REVIEW")
+    _VALIDATION_TIERS = ("quick", "normal", "full")
+    _VALIDATION_STATUSES = ("PASSED", "FAILED", "INCOMPLETE")
+
+    def record_run_validation_result(
+        self,
+        run_id: str,
+        *,
+        boundary: str,
+        tier: str,
+        status: str,
+        enforced: bool,
+        environment_spec_hash: str | None,
+        artifact_source: str,
+        artifacts: list[str] | tuple[str, ...] | None,
+        result: dict[str, Any],
+        recorded_by: str,
+    ) -> MutationResult:
+        """Append one boundary validation result to an existing run.
+
+        Snapshot text is redacted before storage rather than refused, so a
+        failing command's evidence is preserved. PASSED requires a spec hash:
+        a result with no run-bound spec can never read as completed validation.
+        """
+
+        run_id = (run_id or "").strip()
+        recorded_by = (recorded_by or "").strip()
+        if not run_id or not recorded_by:
+            return MutationResult(
+                False, "INVALID_VALIDATION_RESULT", "run_id and recorded_by are required"
+            )
+        if (
+            boundary not in self._VALIDATION_BOUNDARIES
+            or tier not in self._VALIDATION_TIERS
+            or status not in self._VALIDATION_STATUSES
+        ):
+            return MutationResult(
+                False, "INVALID_VALIDATION_RESULT", "unknown boundary, tier or status"
+            )
+        if status == "PASSED" and not environment_spec_hash:
+            return MutationResult(
+                False,
+                "INVALID_VALIDATION_RESULT",
+                "PASSED validation requires a run-bound EnvironmentSpec hash",
+            )
+        artifacts_json = self._canonical_json(
+            self._redact_values(None if artifacts is None else list(artifacts))
+        )
+        snapshot = self._canonical_json(self._redact_values(result))
+        with closing(self._connect()) as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            run = conn.execute(
+                "SELECT task_id FROM run_manifests WHERE run_id = ?", (run_id,)
+            ).fetchone()
+            if run is None:
+                conn.rollback()
+                return MutationResult(False, "RUN_NOT_FOUND", f"{run_id} does not exist")
+            cursor = conn.execute(
+                """
+                INSERT INTO run_validation_results(
+                    run_id, task_id, boundary, tier, status, enforced,
+                    environment_spec_hash, artifact_source, artifacts,
+                    result_snapshot, recorded_by, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    run_id,
+                    run["task_id"],
+                    boundary,
+                    tier,
+                    status,
+                    1 if enforced else 0,
+                    environment_spec_hash,
+                    redact_sensitive_text(artifact_source or "unknown"),
+                    artifacts_json,
+                    snapshot,
+                    recorded_by,
+                    iso_z(utc_now()),
+                ),
+            )
+            result_id = int(cursor.lastrowid)
+            self._append_event(
+                conn,
+                run["task_id"],
+                "RUN_VALIDATION_RECORDED",
+                recorded_by,
+                f"{run_id} {boundary.lower()} {tier} validation {result_id}: "
+                f"{status}{' (enforced)' if enforced else ' (advisory)'}",
+            )
+            conn.commit()
+            row = conn.execute(
+                "SELECT * FROM run_validation_results WHERE id = ?", (result_id,)
+            ).fetchone()
+        return MutationResult(
+            True,
+            "RUN_VALIDATION_RECORDED",
+            f"recorded {boundary.lower()} validation {result_id} for {run_id}: {status}",
+            self._decode_validation_row(row),
+        )
+
+    @classmethod
+    def _redact_values(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            return redact_sensitive_text(value)
+        if isinstance(value, dict):
+            return {str(key): cls._redact_values(item) for key, item in value.items()}
+        if isinstance(value, (list, tuple)):
+            return [cls._redact_values(item) for item in value]
+        return value
+
+    @staticmethod
+    def _decode_validation_row(row: Any) -> dict[str, Any]:
+        record = dict(row)
+        record["enforced"] = bool(record["enforced"])
+        record["artifacts"] = json.loads(record["artifacts"])
+        record["result_snapshot"] = json.loads(record["result_snapshot"])
+        return record
+
+    def list_run_validation_results(self, run_id: str) -> list[dict[str, Any]]:
+        with closing(self._connect()) as conn:
+            present = conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type = 'table' "
+                "AND name = 'run_validation_results'"
+            ).fetchone()
+            if present is None:  # read-only open of a pre-existing database
+                return []
+            rows = conn.execute(
+                "SELECT * FROM run_validation_results WHERE run_id = ? ORDER BY id",
+                (run_id,),
+            ).fetchall()
+        return [self._decode_validation_row(row) for row in rows]
+
     def trace_task(self, task_id: str) -> dict[str, Any] | None:
         """Extend the existing read-only trace with canonical environment evidence."""
 
@@ -220,7 +352,9 @@ class EnvironmentEvidenceMixin:
             run["environment_evidence"] = self.list_run_environment_evidence(
                 run["run_id"]
             )
+            run["validation_results"] = self.list_run_validation_results(run["run_id"])
         coverage = trace.get("coverage", {}).get("canonical_task_db")
         if isinstance(coverage, dict):
             coverage["run_environment_evidence_included"] = True
+            coverage["run_validation_results_included"] = True
         return trace

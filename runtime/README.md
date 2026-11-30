@@ -11,7 +11,7 @@ when a task needs durable ownership, routing, recovery or review.
 | State and policy | [TaskStore](state/store.py) owns scope, readiness, claims, leases, submissions and review. Its guarded transitions apply task policy. |
 | Routing | [Routing CLI](routing/cli.py) uses canonical state and worker constraints to recommend a next action. The optional LangGraph checkpoint records routing history. Claims still go through TaskStore. |
 | Startup and context | [Flow start](flow_start.py) checks eligibility, then prepares explicit context, eligible Skills and contracted environment evidence. It rechecks the task and commits the claim, immutable run manifest and evidence together before provider launch. Failed startup leaves the previous claim and attempt intact. |
-| Environment and integrity | [Environment specs](environment/) record contracted run observations. [Integrity checks](integrity/) verify bound inputs and write scope. Explicit recovery can run quick-tier validation. Review-time and immediate post-edit integration remain open. |
+| Environment and integrity | [Environment specs](environment/) record contracted run observations. [Integrity checks](integrity/) verify bound inputs and write scope. Explicit recovery can run quick-tier validation. [Boundary validation](#boundary-validation) checks edits at submit and review-start. |
 | Handoff and inspection | [Flow handoff](flow_handoff.py) records continuity under existing lease and review rules. `show TASK --waits` reads canonical waits from one snapshot. |
 | Submission, review and evidence | `submit --run-id` supplies an exact run to the canonical submission path. [Review flow](flow_review.py) checks eligibility and binds the submitted revision and artifact. [Run Record](run_record.py) exports available evidence and names its limits. |
 | Recovery and providers | [Harness service](harness/service.py) normalizes supported adapter operations. [Recovery](recovery/production.py) applies to already-bound sessions. HCOM and one-shot helper providers are optional. |
@@ -52,7 +52,8 @@ Implemented components:
   continuity-aware review support, and optional criterion evidence.
 - `runtime/environment/` — EnvironmentSpec/EnvironmentFingerprint declaration
   and compatibility evaluation. Flow start records evidence for contracted
-  tasks. An explicit recovery pass can run quick-tier validation before resume.
+  tasks. An explicit recovery pass can run quick-tier validation before resume;
+  `runtime/flow_validation.py` runs opt-in validation at submit and review-start.
 - `runtime/operational_learning.py` — lesson record validation and
   guidance-only projection; `runtime/outcome_lesson_candidate.py` builds
   CANDIDATE snapshots from task outcomes. Promotion/retirement is
@@ -71,6 +72,37 @@ Implemented components:
 Active runtime does not import executable code from `legacy/` or `migration/`.
 The final removal-readiness gate additionally scans active runtime/tests/scripts/
 workflow/config surfaces for old execution dependencies.
+
+## Boundary validation
+
+Opt-in, default off. `maps submit ... --run-id RUN --validate-repo-root DIR`
+(mutation) and `maps flow review-start ... --run-id RUN --validate-repo-root DIR`
+(review) use the same run-bound EnvironmentSpec: the one recorded by
+`flow start` in `run_environment_evidence`. No spec is loaded from disk.
+
+| Boundary | Checks | Before |
+| --- | --- | --- |
+| Mutation (`submit`) | Affected `.py`/`.json` parse, then `quick` tier | submission transaction |
+| Review (`flow review-start`) | Affected `.py`/`.json` parse, then `normal` tier (`--validation-tier full` for release-grade review) | review claim |
+
+Affected artifacts are `--validate-artifact` paths, or Git changes since the
+run's `base_revision` (default `HEAD`) plus untracked files. Each boundary has
+one wall-clock budget (quick 120 s, normal 30 min, full 60 min) that is also
+each command's subprocess timeout.
+
+Every result is appended to `run_validation_results` before the step proceeds
+or is refused. A result records run, boundary, tier, spec hash, artifacts,
+redacted output tail and `enforced`. Only `PASSED` is completed validation.
+`FAILED` is a concrete check failure. `INCOMPLETE` means nothing conclusive
+ran, for example no bound spec, a timeout or unknown artifacts. `PASSED` needs a
+spec hash at the schema level.
+
+The caller controls enforcement with `--enforce-validation`; task or database
+content cannot. When enforcing, any non-`PASSED` result refuses the step with
+exit 2 (`VALIDATION_BLOCKED_SUBMISSION` / `VALIDATION_BLOCKED_REVIEW`). The task
+and claim stay unchanged, so fixing and rerunning is an ordinary retry. Without
+it, the result is reported and recorded, and the step proceeds. `maps trace`
+shows results per run.
 
 ## Responsibility boundaries
 

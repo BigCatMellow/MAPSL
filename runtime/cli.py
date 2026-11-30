@@ -77,6 +77,34 @@ def _parse_bindings(values: list[str]) -> dict[str, str]:
     return bindings
 
 
+def _add_validation_arguments(parser: argparse.ArgumentParser, *, boundary: str) -> None:
+    """Opt-in boundary validation (runtime/flow_validation.py); default off."""
+    parser.add_argument(
+        '--validate-repo-root',
+        help=f'run {boundary}-boundary validation in this checkout against the '
+        "run's recorded EnvironmentSpec and record it on the run; needs --run-id",
+    )
+    parser.add_argument(
+        '--validate-artifact',
+        action='append',
+        default=[],
+        help='repo-relative affected artifact to syntax-check (repeat); default: '
+        "Git changes since the run's base revision plus untracked files",
+    )
+    if boundary == 'review':
+        parser.add_argument(
+            '--validation-tier',
+            choices=['quick', 'normal', 'full'],
+            help='declared tier to run at review (default normal)',
+        )
+    parser.add_argument(
+        '--enforce-validation',
+        action='store_true',
+        help='refuse the step unless validation is PASSED (requires '
+        '--validate-repo-root); without it the result is advisory',
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description='MAPS Lean task-state CLI')
     parser.add_argument('--db', default=str(DEFAULT_DB), help='SQLite task-state path')
@@ -386,6 +414,7 @@ def build_parser() -> argparse.ArgumentParser:
     submit.add_argument('worker_id')
     submit.add_argument('--evidence', required=True)
     submit.add_argument('--run-id', help='explicit run ID from flow start')
+    _add_validation_arguments(submit, boundary='mutation')
 
     review_claim = sub.add_parser('review-claim', help='claim review work')
     review_claim.add_argument('task_id')
@@ -483,6 +512,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     flow_review_start.add_argument('--run-id')
     flow_review_start.add_argument('--artifact-ref', action='append', default=[])
+    _add_validation_arguments(flow_review_start, boundary='review')
 
     flow_review_record = flow_sub.add_parser(
         'review-record',
@@ -1058,6 +1088,25 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == 'heartbeat':
         return _emit(store.heartbeat(args.task_id, args.worker_id, lease_seconds=args.lease_seconds))
     if args.command == 'submit':
+        if args.validate_repo_root or args.enforce_validation or args.validate_artifact:
+            if not args.validate_repo_root:
+                return _emit(MutationResult(
+                    False,
+                    'INVALID_VALIDATION_OPTIONS',
+                    '--enforce-validation/--validate-artifact require --validate-repo-root',
+                ))
+            from runtime.flow_validation import flow_submit
+
+            return _emit(flow_submit(
+                store,
+                args.task_id,
+                args.worker_id,
+                args.evidence,
+                run_id=args.run_id,
+                repo_root=args.validate_repo_root,
+                artifacts=args.validate_artifact,
+                enforce=args.enforce_validation,
+            ))
         return _emit(store.submit_task(
             args.task_id, args.worker_id, args.evidence, run_id=args.run_id,
         ))
@@ -1119,6 +1168,10 @@ def main(argv: list[str] | None = None) -> int:
                 freshness_mode=args.freshness_mode,
                 run_id=args.run_id,
                 artifact_refs=args.artifact_ref,
+                validate_repo_root=args.validate_repo_root,
+                validation_tier=args.validation_tier,
+                validate_artifacts=args.validate_artifact,
+                enforce_validation=args.enforce_validation,
             ))
         if args.flow_command == 'review-record':
             return _emit(flow_review_record(
