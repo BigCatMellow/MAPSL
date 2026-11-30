@@ -6,6 +6,20 @@ import subprocess
 import tempfile
 import unittest
 
+import sqlite3
+from runtime.harness import (
+    ExecutionBinding,
+    HarnessService,
+    HookDirective,
+    HookEvent,
+    HookFailurePolicy,
+    HookOutcome,
+    HookRegistry,
+    HookSideEffect,
+    HookSpec,
+    OperationResult,
+)
+from runtime.harness.hooks import HookEnforcement
 from runtime.run_record import CoverageState, RunRecordError, build_run_record, dumps_run_record
 from runtime.state import TaskStore
 
@@ -343,6 +357,163 @@ class PortableRunRecordTests(unittest.TestCase):
         record = build_run_record(self.store, "TASK-RR", self.run_id)
         rendered = dumps_run_record(record)
         self.assertEqual(json.loads(rendered), record)
+
+
+class _StartAdapter:
+    adapter_id = "hcom"
+
+    def __init__(self):
+        self.starts = 0
+
+    def start(self, binding, launch_spec):
+        self.starts += 1
+        return OperationResult.success("STARTED", "Started.")
+
+
+def _guarded_service(binder, *, extra_hook=False):
+    hooks = HookRegistry()
+    hooks._register_enforcement(
+        HookSpec(
+            hook_id="canonical-guard",
+            event=HookEvent.RUN_STARTING,
+            callback=lambda ctx: HookOutcome(HookDirective.ALLOW),
+            priority=1,
+            side_effect=HookSideEffect.READ_ONLY,
+            failure_policy=HookFailurePolicy.FAIL_CLOSED,
+        ),
+        HookEnforcement.CANONICAL_RUN,
+    )
+    if extra_hook:
+        hooks.register(
+            HookSpec(
+                hook_id="extra",
+                event=HookEvent.BEFORE_SEND,
+                callback=lambda ctx: HookOutcome(HookDirective.ALLOW),
+                priority=5,
+                side_effect=HookSideEffect.READ_ONLY,
+                failure_policy=HookFailurePolicy.FAIL_CLOSED,
+            )
+        )
+    adapter = _StartAdapter()
+    return HarnessService([adapter], hooks=hooks, config_binder=binder), adapter
+
+
+class HarnessConfigBindingTests(PortableRunRecordTests):
+    def _binding(self, **kw):
+        return ExecutionBinding(
+            task_id="TASK-RR",
+            run_id=self.run_id,
+            worker_id="author",
+            task_revision="rev",
+            project_id="p",
+            **kw,
+        )
+
+    def test_unbound_run_reports_truthful_missing(self):
+        record = build_run_record(self.store, "TASK-RR", self.run_id)
+        cov = record["coverage"]["harness_configuration"]
+        self.assertEqual(cov["state"], "MISSING")
+        self.assertFalse(cov["included"])
+        self.assertNotIn("harness_config", record["run"])
+        self.assertNotIn("harness_config_hash", record["run"])
+
+    def test_start_binds_config_to_exact_run_and_exports(self):
+        service, adapter = _guarded_service(self.store)
+        self.assertTrue(service.start("hcom", self._binding(), {}).ok)
+        record = build_run_record(self.store, "TASK-RR", self.run_id)
+        cov = record["coverage"]["harness_configuration"]
+        self.assertEqual(cov["state"], "VERIFIED")
+        self.assertTrue(cov["included"])
+        from runtime.harness import harness_config_ref
+
+        digest = harness_config_ref(service).sha256
+        self.assertEqual(record["run"]["harness_config_hash"], "sha256:" + digest)
+        self.assertEqual(record["run"]["harness_config"]["operation"], "start")
+        self.assertEqual(record["run"]["harness_config"]["snapshot"]["adapter_ids"], ["hcom"])
+        # idempotent retry
+        self.assertTrue(service.start("hcom", self._binding(), {}).ok)
+        self.assertEqual(adapter.starts, 2)
+
+    def test_equivalent_config_same_identity_changed_config_conflicts(self):
+        first, _ = _guarded_service(self.store)
+        second, _ = _guarded_service(self.store)
+        changed, changed_adapter = _guarded_service(self.store, extra_hook=True)
+        from runtime.harness import harness_config_ref
+
+        self.assertEqual(
+            harness_config_ref(first).sha256, harness_config_ref(second).sha256
+        )
+        self.assertNotEqual(
+            harness_config_ref(first).sha256, harness_config_ref(changed).sha256
+        )
+        self.assertTrue(first.start("hcom", self._binding(), {}).ok)
+        self.assertTrue(second.start("hcom", self._binding(), {}).ok)
+        refused = changed.start("hcom", self._binding(), {})
+        self.assertFalse(refused.ok)
+        self.assertEqual(refused.code, "HARNESS_CONFIG_BINDING_REFUSED")
+        self.assertEqual(refused.data["reason"], "HARNESS_CONFIG_CONFLICT")
+        self.assertEqual(changed_adapter.starts, 0)
+
+    def test_declared_hash_mismatch_refused_and_no_binder_stays_unbound(self):
+        service, adapter = _guarded_service(self.store)
+        bad = service.start(
+            "hcom", self._binding(harness_config_hash="sha256:" + "0" * 64), {}
+        )
+        self.assertEqual(bad.code, "HARNESS_CONFIG_MISMATCH")
+        self.assertEqual(adapter.starts, 0)
+        plain, _ = _guarded_service(None)
+        self.assertTrue(plain.start("hcom", self._binding(), {}).ok)
+        self.assertIsNone(self.store.get_run_harness_config_binding(self.run_id))
+
+    def test_binding_validation_immutability_and_no_secrets(self):
+        ok = {"sha256": "a" * 64, "adapter_ids": ["x"], "hooks": []}
+        kw = dict(operation="start", adapter_id="hcom", bound_by="t")
+        self.assertEqual(
+            self.store.bind_run_harness_config("RUN-NOPE", config=ok, **kw).code,
+            "RUN_NOT_FOUND",
+        )
+        self.assertEqual(
+            self.store.bind_run_harness_config(
+                self.run_id, config={"sha256": "xyz"}, **kw
+            ).code,
+            "INVALID_HARNESS_CONFIG_BINDING",
+        )
+        leaky = dict(ok, adapter_ids=["token=sk-abcdefghijklmnopqrstuvwxyz0123456789"])
+        self.assertEqual(
+            self.store.bind_run_harness_config(self.run_id, config=leaky, **kw).code,
+            "SENSITIVE_HARNESS_CONFIG",
+        )
+        self.assertTrue(self.store.bind_run_harness_config(self.run_id, config=ok, **kw).ok)
+        with sqlite3.connect(self.store.db_path) as conn:
+            with self.assertRaises(sqlite3.DatabaseError):
+                conn.execute("UPDATE run_harness_config_bindings SET operation='x'")
+            with self.assertRaises(sqlite3.DatabaseError):
+                conn.execute("DELETE FROM run_harness_config_bindings")
+
+    def test_snapshot_inconsistent_with_hash_is_unknown_not_verified(self):
+        trace = self.store.trace_task("TASK-RR")
+        trace["runs"][0]["harness_config_hash"] = "sha256:" + "b" * 64
+        trace["runs"][0]["harness_config"] = {"sha256": "c" * 64}
+        record = build_run_record(FakeTraceSource(trace), "TASK-RR", self.run_id)
+        self.assertEqual(record["coverage"]["harness_configuration"]["state"], "UNKNOWN")
+        self.assertNotIn("harness_config", record["run"])
+
+    def test_pre_l6_database_migrates_and_read_only_open_is_missing(self):
+        db = self.root / "old.db"
+        TaskStore(db)
+        with sqlite3.connect(db) as conn:
+            conn.execute("DROP TRIGGER trg_run_harness_config_bindings_no_update")
+            conn.execute("DROP TRIGGER trg_run_harness_config_bindings_no_delete")
+            conn.execute("DROP TABLE run_harness_config_bindings")
+        ro = TaskStore(db, read_only=True)
+        self.assertIsNone(ro.get_run_harness_config_binding("RUN-X"))
+        TaskStore(db)
+        with sqlite3.connect(db) as conn:
+            self.assertIsNotNone(
+                conn.execute(
+                    "SELECT 1 FROM sqlite_master WHERE name='run_harness_config_bindings'"
+                ).fetchone()
+            )
 
 
 if __name__ == "__main__":

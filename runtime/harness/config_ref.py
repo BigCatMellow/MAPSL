@@ -51,10 +51,10 @@ class HarnessConfigRef:
     """Deterministic, versioned identity for one registered harness configuration.
 
     Represents the set of adapters and Hooks a ``HarnessService`` was
-    constructed with -- not any single run's evidence, and not canonical
-    persisted state. This is the identity primitive; binding it onto a real
-    run manifest at run-start time is separate, future work (see
-    ``work/tasks/harness-config-identity-wave10.md``).
+    constructed with -- not any single run's evidence. This is the identity
+    primitive; ``HarnessService`` binds it to the exact run through the
+    canonical store (``run_harness_config_bindings``). Carries no secrets:
+    only adapter ids and declared Hook metadata.
     """
 
     adapter_ids: tuple[str, ...]

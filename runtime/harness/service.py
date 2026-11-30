@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any, Iterable, Mapping
 
+from .config_ref import harness_config_ref
 from .hooks import HookEnforcement, HookEvent, HookRegistry, HookRunResult
 from .protocol import HarnessAdapter
 from .types import ExecutionBinding, OperationResult, RetryDisposition, SessionRef
@@ -23,8 +24,12 @@ class HarnessService:
         adapters: Iterable[HarnessAdapter] = (),
         *,
         hooks: HookRegistry | None = None,
+        config_binder: Any | None = None,
     ) -> None:
         self.hooks = hooks or HookRegistry()
+        # Optional canonical sink exposing
+        # ``bind_run_harness_config``. Absent => runs stay honestly unbound.
+        self._config_binder = config_binder
         self._adapters: dict[str, HarnessAdapter] = {}
         for adapter in adapters:
             self.register_adapter(adapter)
@@ -88,6 +93,49 @@ class HarnessService:
             "DESTRUCTIVE_GUARD_REQUIRED",
             "Destructive harness operation requires destructive/external action enforcement.",
             data={"operation": operation, "event": event.value},
+            retry=RetryDisposition.UNSAFE,
+        )
+
+    def _bind_config(
+        self,
+        operation: str,
+        adapter_id: str,
+        binding: ExecutionBinding,
+    ) -> OperationResult | None:
+        """Bind the effective config to the exact run before an operation uses it.
+
+        Runs after guards pass and before the adapter mutates anything. Same
+        config is idempotent; a differing config for the same run is refused.
+        """
+
+        if self._config_binder is None:
+            return None
+        ref = harness_config_ref(self)
+        declared = binding.harness_config_hash
+        if declared is not None and declared.split(":")[-1].lower() != ref.sha256:
+            return OperationResult.failure(
+                "HARNESS_CONFIG_MISMATCH",
+                "Execution binding declares a different harness configuration than the service.",
+                data={"operation": operation, "run_id": binding.run_id},
+                retry=RetryDisposition.UNSAFE,
+            )
+        result = self._config_binder.bind_run_harness_config(
+            binding.run_id,
+            config=ref.to_dict(),
+            operation=operation,
+            adapter_id=adapter_id,
+            bound_by="harness-service",
+        )
+        if result.ok:
+            return None
+        return OperationResult.failure(
+            "HARNESS_CONFIG_BINDING_REFUSED",
+            "Harness configuration could not be bound to the run.",
+            data={
+                "operation": operation,
+                "run_id": binding.run_id,
+                "reason": result.code,
+            },
             retry=RetryDisposition.UNSAFE,
         )
 
@@ -212,6 +260,10 @@ class HarnessService:
         if not before.permitted:
             return self._hook_block("start", before)
 
+        bind_error = self._bind_config("start", canonical_adapter_id, binding)
+        if bind_error is not None:
+            return bind_error
+
         adapter_result = adapter.start(binding, launch_spec)
         if not adapter_result.ok:
             return adapter_result
@@ -284,6 +336,9 @@ class HarnessService:
         )
         if not before.permitted:
             return self._hook_block("send", before)
+        bind_error = self._bind_config("send", session_ref.adapter, binding)
+        if bind_error is not None:
+            return bind_error
         return adapter.send(binding, payload)
 
     def heartbeat(
@@ -330,6 +385,9 @@ class HarnessService:
         )
         if not before.permitted:
             return self._hook_block("resume", before)
+        bind_error = self._bind_config("resume", session_ref.adapter, binding)
+        if bind_error is not None:
+            return bind_error
         return adapter.resume(binding)
 
     def stop(
@@ -390,6 +448,9 @@ class HarnessService:
         )
         if not before.permitted:
             return self._hook_block("stop", before)
+        bind_error = self._bind_config("stop", session_ref.adapter, binding)
+        if bind_error is not None:
+            return bind_error
         return adapter.stop(binding, reason)
 
     def collect(

@@ -8,6 +8,7 @@ from .common import MutationResult, ValidationResult
 from .environment_contract import EnvironmentContractMixin
 from .environment import EnvironmentEvidenceMixin
 from .execution import ExecutionMixin
+from .harness_config import HarnessConfigBindingMixin
 from .helper_recovery_lineage import HelperRecoveryLineageMixin
 from .integrity import ExecutionIntegrityMixin
 from .integrity_scope import ExecutionScopeHardeningMixin
@@ -26,6 +27,7 @@ from .submission_lineage import SubmissionRunLineageMixin
 
 
 class TaskStore(
+    HarnessConfigBindingMixin,
     RunSessionTraceMixin,
     ExecutionScopeHardeningMixin,
     AuthorizedOperatorStorageMixin,
