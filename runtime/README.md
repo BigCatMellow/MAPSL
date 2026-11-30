@@ -56,7 +56,11 @@ Implemented components:
 - `runtime/operational_learning.py` — lesson record validation and
   guidance-only projection; `runtime/outcome_lesson_candidate.py` builds
   CANDIDATE snapshots from task outcomes. Promotion/retirement is
-  operator-only (`runtime/state/operational_learning_storage.py`).
+  operator-only (`runtime/state/operational_learning_storage.py`). The
+  supported route is `maps lesson list|show|promote|retire`; decisions need a
+  seeded authorized-operator registry and a currently authorized `--actor`,
+  checked inside the decision transaction. That proves the claimed id is
+  authorized, not who ran the command.
 - `runtime/context_retrieval_eval.py` — frozen Stage 2 retrieval evaluator;
   `context_retrieval_semantic.py` is one evaluation-only candidate
   (fastembed-based), not a production path.

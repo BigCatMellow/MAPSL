@@ -75,10 +75,19 @@ opt-in-by-data compatibility design: before genesis, `maps skill` transitions
 retain the earlier behavior. Once seeded, all Skill transition verbs—approve,
 activate, retire, and supersede—require an authorized `--actor`.
 
+Operational-lesson decisions use the same registry differently:
+`maps lesson promote|retire` refuses with `OPERATOR_REGISTRY_REQUIRED` until
+genesis, then requires an authorized `--actor`. The check runs inside the
+decision transaction, so a concurrent revocation either commits first and
+refuses the decision or waits for it. Once seeded, direct store callers are
+gated too. Decisions recorded before genesis stay effective; they are not
+revalidated.
+
 The registry checks the supplied operator ID against local state. It does not
 authenticate the OS user, provider session, cryptographic identity, or external
-identity provider. It also does not automatically gate every other
-operator-shaped action in the runtime.
+identity provider: anyone able to run the CLI can claim a registered ID, and
+anyone able to write the SQLite file can bypass it. It also does not
+automatically gate every other operator-shaped action in the runtime.
 
 ## Repository merge authority
 
