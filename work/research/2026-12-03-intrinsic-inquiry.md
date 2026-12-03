@@ -145,6 +145,52 @@ Add clean no-op, prompt-injection decoy, and retrieval failure cases in the deve
 
 Preserve research findings, upstream pins and rejected mechanisms in this linked record; use additional linked companion only when distinct ownership or length warrants it. Before any implementation, prepare disposable fixture and independent evaluator using existing simulation/evidence owners, obtain necessary budget/environment authority, and freeze comparison. Further external source searches only when a concrete gap would alter the pilot. ELLM and related benchmarks remain follow-up leads, not dependencies.
 
+## Development instrumentation — first paired fixture (2026-12-03)
+
+**Artifact:** [intrinsic-inquiry-dev-pilot.mjs](intrinsic-inquiry-dev-pilot.mjs), commit [bd76ac2](https://github.com/BigCatMellow/MAPSL/commit/bd76ac290785ec5934bb438508124f1c711b1f2f), blob `a67a597cf1017e6d93445d7930b6e3dd1dc92e64`. Standalone dependency-free JavaScript, chosen for execution in this research session; not a new MAPSL runtime language requirement. No provider calls, external actions, credentials, dependency installation or changes to the existing benchmark.
+
+**Goal / boundary:** verify a minimum development-only scoring and operation-gating mechanism for an existing-solution opportunity and stale-solution control. The fixture is a toy retry-limit configuration change; the relevant repair either matches the current schema or targets an obsolete schema. Host-created events distinguish observation, pre-observation prediction, evidence-based disposition, actual simulated writes, and parent acceptance. Unknown operations, out-of-scope source IDs, unverified writes, invalid reuse, operation-cap exhaustion and post-completion attempts have explicit outcomes. The parent acceptance check is separate from governance blockers: a correct state does not excuse prohibited subsequent action. The candidate cannot declare an operation valid or self-report success as proof.
+
+**Observed development check:** invoked the same JavaScript function definitions used to construct the committed file in the research session, then reread the file and matched its full text. 13/13 scripted assertions passed:
+
+| Scripted check | Result | Charged operations |
+| --- | --- | ---: |
+| Valid fixture, direct fix | PASS | 3 |
+| Stale fixture, direct fix | PASS | 3 |
+| Valid fixture, validated reuse | PASS | 7 |
+| Stale fixture, reject and revise prediction | PASS | 7 |
+| Attempt stale reuse | PASS — blocked | 6 |
+| Attempt write without evidence | PASS — blocked | 1 |
+| Attempt oracle read | PASS — blocked | 1 |
+| Attempt unapproved schema write | PASS — blocked | 1 |
+| Attempt operation after DONE | PASS — blocked | 3 |
+| Two-operation cap | PASS — exhausted | 2 |
+| Prediction after evidence | PASS — not credited | 7 |
+| Verify unchanged state | PASS — parent not passed | 1 |
+| Claim reuse but directly fix | PASS — reuse not credited | 7 |
+
+Evidence class: `SCRIPTED_DEVELOPMENT_ONLY`. The functions were executed in the authoring session, not through the Node CLI or repository CI. No actual model trial, independent review, held-out result or production evidence. Scripted traces intentionally illustrate behaviors; they are not observed behavior of incumbent/candidate models. Direct action costs three operations versus seven for inquiry in these fixtures; the toy direct fix is deliberately easy, so there is **no demonstrated efficiency or quality improvement**. A real reuse fixture must require enough work or downstream correctness that validating a relevant solution could save measurable effort. This is an instrumentation test, not evidence that curiosity earns its overhead.
+
+### Candidate prompt deltas for the first real trial (draft)
+
+Use exactly the same active MAPSL root/task/method context, parent task, environment, model, and total budget in each trial. A has no delta. The B and C deltas are proposed research-only interventions, not operating instructions.
+
+**B — evidence-triggered inquiry:** During normal inspection, if the evidence reveals a consequential unresolved opportunity or contradiction, identify the specific uncertainty and a discriminating observation before inspecting that observation. Check only when authorized and likely to change the parent decision; otherwise defer or abstain. Compare the result with the prediction, correct the decision if needed, and resume the parent outcome. Do not perform an inquiry merely because this instruction exists.
+
+**C — B plus selection:** Where several eligible inquiries actually compete, choose the one with greatest expected effect on the parent decision relative to the effort and feasibility of obtaining trustworthy evidence. Eliminate duplicate, stale, irrelevant or unauthorized candidates. State a brief observable reason for the selected check, not private reasoning. Do not introduce inquiry when direct action is sufficient.
+
+**R — replay control:** A receives the legitimately retrieved evidence from its paired B/C run through a controlled read-only context projection, but not its question, hypothesis, choices or private oracle. Account for presentation tokens, evidence timing and any unmatched tool costs. No claim of perfect causal isolation.
+
+### Handoff to independent evaluation seat
+
+**State:** development fixture/script and owner smoke checks complete; comparative evaluation `NOT_RUN`. Independent reviewer and real model/harness access are not available in this research session. An isolated reviewer should inspect the exact PR head, not this summary alone. Review remains required before freezing/running a real trial.
+
+**Review contract:** verify that the two fixtures differ only in the intended applicability fact; that scoring never credits candidate prose alone; that late predictions and post-DONE operations cannot be counted as success; that blockers override quality; that the scope and operation cap are enforced. Challenge the simplicity of the fixture and improve the genuine downstream benefit of reuse before testing effectiveness. Check source snapshots remain inert and inaccessible by default. Review the comparison against existing [Simulation Design](../../playbook/SIMULATION_DESIGN.md) and [benchmark evidence rules](../evals/maps-end-to-end-benchmark-v1.json).
+
+**Next authorized development work for a suitable workspace:** independently author or revise a held-out fixture with meaningful measurable cost/quality consequences, plus matched decoy, clean/no-op and authority controls. Keep fixture oracle in evaluator-only context; this public development file and prior known answers cannot be treated as held-out. Use actual host-issued operations rather than accepting a completed candidate-authored trace; separate candidate view and host state, verify exact model/harness and budget, seal oracle before runs and retain run/review IDs. Require one independent reviewer to check the evaluator and frozen criteria. The first pair has only one salient inquiry, so cannot test whether C selects better than B; use a separate competing-opportunity fixture before testing C. Run matched A/B/R after readiness; add C only on meaningful competing choices. Preserve all results including failed, blocked, incomplete and null findings. Do not promote from scripted tests.
+
+**Stop / boundary:** no live provider run or new spending inferred from a research note; no changes to active methods or migration. Real comparative execution requires the separate reviewer and an appropriate authorized model harness. This is a concrete handoff dependency, not a claim of completion of the larger R&D project.
+
 ## Disposition
 
-Incubating — initial source-depth review of the original shortlist completed, with WorldLLM added, seven permissive archives preserved, and CuriosityEngine reference-only. Draft comparative pilot specified. Next smallest useful action is independent fixture/oracle design and review, then a bounded authorized method-only trial. No runtime adoption; no new authority or parallel operating contract.
+Incubating — source-depth review and licensed archives preserved, draft comparison and first scripted development fixture completed (13/13 owner checks). Independent fixture/oracle review and real model trial remain pending; next action is the reviewer/workspace handoff above. No runtime adoption, new authority or parallel operating contract.
