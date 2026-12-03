@@ -6,6 +6,7 @@
 - [First Task Walkthrough](First-Task-Walkthrough.md)
 - [THINK and PLAN](Methods-and-Protocols.md#think-and-plan)
 - [Methods and Protocols](Methods-and-Protocols.md)
+- [Spiderweb and Information Architecture](Spiderweb-and-Information-Architecture.md)
 
 **How it works**
 - [Task, Run and Flow Lifecycle](Task,-Run-and-Flow-Lifecycle.md)

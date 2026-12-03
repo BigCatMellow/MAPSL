@@ -18,6 +18,7 @@ GitHub evidence take precedence.
 ## Start here
 
 - New to the system: [What MAPS_L Is](What-MAPS_L-Is.md)
+- Keeping project knowledge connected: [Spiderweb and Information Architecture](Spiderweb-and-Information-Architecture.md)
 - Reasoning and planning: [THINK and PLAN](Methods-and-Protocols.md#think-and-plan)
 - Implementation: [Runtime component map](../../runtime/README.md#how-the-framework-connects)
 - Need to understand the method/protocol structure: [Methods and Protocols](Methods-and-Protocols.md)
@@ -84,13 +85,14 @@ verification failure mode.
   release checks, and the mandatory merge route
 - [Emergence, Triage and Learning](Emergence,-Triage-and-Learning.md) — cross-root synthesis, improvement
   capture, recurrence handling, and frozen regression cases
-- [Operator and Developer Tools](Operator-and-Developer-Tools.md) — installation, tests, housekeeping,
-  Spiderweb, and common operator surfaces
+- [Spiderweb and Information Architecture](Spiderweb-and-Information-Architecture.md) — meaningful relationships, lifecycle, provenance, and retrieval cost
+- [Operator and Developer Tools](Operator-and-Developer-Tools.md) — installation, tests, housekeeping and common operator surfaces
 
 ## Rules that prevent common failures
 
 - Capability is not permission.
 - Evidence outranks prose, summaries, and confidence.
+- Forward-relevant knowledge should have meaningful relationships, not become isolated or duplicated. See [Spiderweb](Spiderweb-and-Information-Architecture.md).
 - SQLite owns mutable task truth; Markdown records human-readable intent and
   evidence. Do not maintain a second hand-edited task database.
 - LangGraph recommends routes; it does not create scope or authority.

@@ -54,7 +54,9 @@ Start with the concern, then use the one trigger row in the
 [playbook index](../../playbook/INDEX.md)
 that matches it.
 
-Typical examples:
+### Method map
+
+The following routes cover the candidate's 24 playbook owners. THINK and PLAN are native sections in existing owners, not extra files.
 
 | Situation | Canonical method |
 | --- | --- |
@@ -68,9 +70,24 @@ Typical examples:
 | Recheck the roadmap itself | [Roadmap Trajectory Check](../../playbook/ROADMAP_TRAJECTORY_CHECK.md) |
 | Handle failure, friction, drift, or recurrence | [Repair and Learning](../../playbook/REPAIR_AND_LEARNING.md) |
 | Test consequential consensus with formal dissent | [10th Seat Review](../../playbook/TENTH_SEAT_REVIEW.md) |
+| Find disconnected or misleading records | [Spiderweb Audit](../../playbook/SPIDERWEB_AUDIT.md) |
+| Keep active knowledge and history navigable | [Information Lifecycle](../../playbook/INFORMATION_LIFECYCLE.md) |
+| Distinguish authority, facts, Skills and context | [Information Classes](../../playbook/INFORMATION_CLASSES.md) |
+| Surface new ideas and cross-root insights | [Emergence](../../playbook/EMERGENCE.md) |
+| Gather evidence or evaluate alternatives | [Research](../../playbook/RESEARCH.md) |
+| Make consequential or safety-sensitive decisions | [Decisions and Safety](../../playbook/DECISIONS_AND_SAFETY.md) |
+| Assess blast radius and reversibility | [Risk and Change](../../playbook/RISK_AND_CHANGE.md) |
+| Match work to model/harness capability | [Model Capability Routing](../../playbook/MODEL_CAPABILITY_ROUTING.md) |
+| Adapt to provider-specific tools | [Provider and Tool Guidance](../../playbook/PROVIDER_AND_TOOL_GUIDANCE.md) |
+| Locate runtime/control-plane responsibilities | [Control Plane](../../playbook/CONTROL_PLANE.md) |
+| Isolate concurrent writable work | [Worktree Isolation](../../playbook/WORKTREE_ISOLATION.md) |
+| Test a workflow in a bounded simulation | [Simulation Design](../../playbook/SIMULATION_DESIGN.md) |
+| Represent a project in ProjectUpdater | [Roadmap and ProjectUpdater](../../playbook/ROADMAP_AND_PROJECTUPDATER.md) |
+| Recover retained historical provenance | [Source Catalog](../../playbook/SOURCE_CATALOG.md) |
 
-This table is illustrative, not exhaustive. The playbook index owns the complete
-trigger/boundary map.
+The playbook index remains the canonical trigger/boundary map. For the
+relationships between Spiderweb, information lifecycle and route-cost
+analysis, see [Spiderweb and Information Architecture](Spiderweb-and-Information-Architecture.md).
 
 Do not invoke a method merely because it exists. Capability, tools, diagnostics,
 review, and historical precedent do not create permission.

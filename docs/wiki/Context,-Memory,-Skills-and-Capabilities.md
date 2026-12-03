@@ -4,7 +4,7 @@ MAPS_L treats context selection, memory trust, Skill loading, and actual
 delivery as separate decisions. That separation prevents a useful-looking
 record from becoming authority merely because it was retrieved or remembered.
 
-Back to [Home](Home.md).
+Back to [Home](Home.md). For durable record relationships and knowledge retrieval across sessions, see [Spiderweb and Information Architecture](Spiderweb-and-Information-Architecture.md).
 
 ## Context plans
 

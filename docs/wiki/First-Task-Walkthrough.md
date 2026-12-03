@@ -91,6 +91,8 @@ Use [THINK](Methods-and-Protocols.md#think-and-plan) if the frame is uncertain;
 use PLAN only to the useful horizon. A broken report may need reproduction,
 a bounded fix and an output check rather than a multi-agent project.
 
+Before durable work proceeds, connect the task to its parent outcome, relevant decisions and evidence. At a meaningful handoff or work-arc boundary, [Spiderweb](Spiderweb-and-Information-Architecture.md) helps recover missing relationships without inventing dependencies.
+
 ## Step 3 — Choose the smallest useful operating depth
 
 ### Method-only

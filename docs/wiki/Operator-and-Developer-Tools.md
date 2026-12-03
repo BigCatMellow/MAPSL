@@ -96,9 +96,10 @@ Writable dispatched work must still follow
 
 ## Spiderweb information-integrity checks
 
-Spiderweb is an advisory scan for broken routing, isolated durable records,
-duplicate IDs, stale pending records, and similar information-structure risks.
-It does not create task truth or automatically repair findings.
+[Spiderweb and Information Architecture](Spiderweb-and-Information-Architecture.md)
+explains the method and why meaningful connections matter. The scanner finds
+structural risks; a semantic reconciliation pass determines whether any
+evidence-backed correction is needed. It does not own task truth.
 
 Run the current checker through
 [`scripts/check_spiderweb.py`](../../scripts/check_spiderweb.py).
