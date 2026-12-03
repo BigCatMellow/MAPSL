@@ -1,0 +1,1127 @@
+RESEARCH SOURCE SNAPSHOT — INERT REFERENCE ONLY
+Upstream: https://github.com/flowersteam/MAGELLAN/tree/37fda3efbe429520f21af7a489841aa72bcd98cb
+Retrieved: 2026-12-03
+License: MIT (full upstream license below).
+Selected original text files, unmodified within each delimited section. No dependency installation, runtime import, or instruction authority. Not a complete runnable package.
+
+===== BEGIN LICENSE | upstream git blob 2fb8fa54c7cb6eb31ec622fff0eb2f79ae46e03c =====
+MIT License
+
+Copyright (c) 2025 Loris Gaven
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+===== END LICENSE =====
+
+===== BEGIN magellan/goal_sampler.py | upstream git blob 62f23230cdecac8f8f14cb51f58924dec8500058 =====
+'''
+    
+'''
+
+import numpy as np
+import pickle
+import torch
+import torch.nn.functional as F
+from collections import deque
+
+class GoalSampler:
+    
+    def __init__(self, goals):
+        self.goals = goals
+        
+    def sample(self):
+        pass
+    
+    def update(self, **kwargs):
+        pass
+    
+    def load(self, path):
+        pass
+
+    
+class RandomGoalSampler(GoalSampler):
+    
+    def __init__(self, goals):
+        super().__init__(goals)
+        
+    def sample(self):
+        return list(self.goals.values())[np.random.randint(0, len(self.goals))]
+    
+    def update(self, **kwargs):
+        return None
+    
+    def load(self, path):
+        pass
+
+            
+class OnlineGoalSampler(GoalSampler):
+    
+    def __init__(self, goals, srdiff_args):
+        super().__init__(goals)
+        
+        self.keys = list(self.goals.keys())
+        self.keys2idx = {'\n'.join(k.split('\n')[:2]): i for i, k in enumerate(self.keys)}
+        self.values = list(self.goals.values())
+        self.epsilon_start = srdiff_args.epsilon_start
+        self.epsilon_end = srdiff_args.epsilon_end
+        self.epsilon_decay = srdiff_args.epsilon_decay
+        self.epsilon = self.epsilon_start
+        self.step = 0
+        
+        self.lp, self.sr, self.sr_delayed = np.zeros(len(self.goals)), np.zeros(len(self.goals)), np.zeros(len(self.goals))
+        self.goals_success = [deque(maxlen=srdiff_args.buffer_size) for _ in range(len(self.goals))]
+        
+    def sample(self):
+        
+        sum_lp = np.sum(self.lp)       
+        
+        if np.random.rand() < self.epsilon or sum_lp == 0:
+            return self.values[np.random.randint(0, len(self.goals))]
+        else:
+            p = self.lp / sum_lp
+            return self.goals[np.random.choice(self.keys, p=p)]
+    
+    def update(self, **kwargs):
+
+        self.epsilon = self.epsilon_end + (self.epsilon_start - self.epsilon_end) * np.exp(-1. * self.step / self.epsilon_decay)
+        self.step += 1
+        
+        for g, r in zip(kwargs['goals'], kwargs['returns']):
+            i = self.keys2idx['\n'.join(g.split('\n')[:2])]
+            self.goals_success[i].append(r)
+        
+        self.compute_lp()
+        
+        return {'sr': self.sr, 'sr_delayed': self.sr_delayed, 'lp': self.lp}
+    
+    def load(self, path):
+        
+        with open(path, "rb") as f:
+            data = pickle.load(f)
+        
+        self.epsilon = data['epsilon']
+        self.step = data['step']
+        
+        if 'lp' in data:
+            self.lp = data['lp']
+            self.sr = data['sr']
+            self.sr_delayed = data['sr_delayed']
+            
+        if 'goals_success' in data:
+            self.goals_success = data['goals_success']
+            
+    def compute_lp(self):
+        for i, buffer in enumerate(self.goals_success):
+            if len(buffer) < 2:
+                self.sr[i] = 0
+                self.sr_delayed[i] = 0
+            else:
+                buffer_array = np.array(buffer)
+                midpoint = len(buffer_array) // 2
+                self.sr[i] = np.mean(buffer_array[midpoint:])
+                self.sr_delayed[i] = np.mean(buffer_array[:midpoint])
+
+        self.lp = np.abs(self.sr - self.sr_delayed)
+        
+class EKOnlineGoalSampler(GoalSampler):
+    
+    def __init__(self, goals, srdiff_args):
+        super().__init__(goals)
+        
+        self.goals = goals['goals']
+        self.keys = list(self.goals.keys())
+        self.values = list(self.goals.values())
+        self.epsilon_start = srdiff_args.epsilon_start
+        self.epsilon_end = srdiff_args.epsilon_end
+        self.epsilon_decay = srdiff_args.epsilon_decay
+        self.epsilon = self.epsilon_start
+        self.step = 0
+        
+        self.impossibles = goals['impossibles']
+        self.grasp_goals = goals['grasp']
+        self.grow_plants_goals = goals['grow_plants']
+        self.grow_herbivores_goals = goals['grow_herbivores']
+        self.grow_carnivores_goals = goals['grow_carnivores']
+        
+        self.lp, self.sr, self.sr_delayed = np.zeros(len(self.goals)), np.zeros(len(self.goals)), np.zeros(len(self.goals))
+        self.lp_bucket = np.zeros(len(self.goals))
+        self.goals_success = [deque(maxlen=srdiff_args.buffer_size) for _ in range(4)]
+        
+    def sample(self):
+        
+        sum_lp = np.sum(self.lp_bucket)  
+        
+        if np.random.rand() < self.epsilon or sum_lp == 0:
+            bucket_idx = np.random.randint(0, 5)
+        else:
+            p = self.lp_bucket / sum_lp
+            bucket_idx = np.random.choice(np.arange(len(self.goals_success)), p=p)
+            
+        if bucket_idx == 0:
+            goal = self.grasp_goals[np.random.randint(0, len(self.grasp_goals))]
+        elif bucket_idx == 1:
+            goal = self.grow_plants_goals[np.random.randint(0, len(self.grow_plants_goals))]
+        elif bucket_idx == 2:
+            goal = self.grow_herbivores_goals[np.random.randint(0, len(self.grow_herbivores_goals))]
+        elif bucket_idx == 3:
+            goal = self.grow_carnivores_goals[np.random.randint(0, len(self.grow_carnivores_goals))]
+        else:
+            goal = self.impossibles[np.random.randint(0, len(self.impossibles))]
+        
+        return self.goals[goal]
+        
+    def update(self, **kwargs):
+            
+            self.epsilon = self.epsilon_end + (self.epsilon_start - self.epsilon_end) * np.exp(-1. * self.step / self.epsilon_decay)
+            self.step += 1
+            
+            for g, r in zip(kwargs['goals'], kwargs['returns']):
+                if g in self.grasp_goals:
+                    self.goals_success[0].append(r)
+                elif g in self.grow_plants_goals:
+                    self.goals_success[1].append(r)
+                elif g in self.grow_herbivores_goals:
+                    self.goals_success[2].append(r)
+                elif g in self.grow_carnivores_goals:
+                    self.goals_success[3].append(r)
+            
+            self.compute_lp()
+            
+            return {'sr': self.sr, 'sr_delayed': self.sr_delayed, 'lp': self.lp}
+        
+    def load(self, path):
+        
+        with open(path, "rb") as f:
+            data = pickle.load(f)
+        
+        self.epsilon = data['epsilon']
+        self.step = data['step']
+        
+        if 'lp' in data:
+            self.lp = data['lp']
+            self.sr = data['sr']
+            self.sr_delayed = data['sr_delayed']
+            self.lp_bucket = data['lp_bucket']
+            
+        if 'goals_success' in data:
+            self.goals_success = data['goals_success']
+        
+    def compute_lp(self):
+        
+        sr_bucket = np.zeros(4)
+        sr_delayed_bucket = np.zeros(4)
+        self.lp_bucket = np.zeros(4)
+        for i, buffer in enumerate(self.goals_success):
+            if len(buffer) >= 2:
+                buffer_array = np.array(buffer)
+                midpoint = len(buffer_array) // 2
+                sr_bucket[i] = np.mean(buffer_array[midpoint:])
+                sr_delayed_bucket[i] = np.mean(buffer_array[:midpoint])
+
+        self.lp_bucket = np.abs(sr_bucket - sr_delayed_bucket)
+        
+        sr, sr_delayed, lp = [], [], []
+        for g in self.keys:
+            if g in self.grasp_goals:
+                sr.append(sr_bucket[0])
+                sr_delayed.append(sr_delayed_bucket[0])
+                lp.append(self.lp_bucket[0])
+            elif g in self.grow_plants_goals:
+                sr.append(sr_bucket[1])
+                sr_delayed.append(sr_delayed_bucket[1])
+                lp.append(self.lp_bucket[1])
+            elif g in self.grow_herbivores_goals:
+                sr.append(sr_bucket[2])
+                sr_delayed.append(sr_delayed_bucket[2])
+                lp.append(self.lp_bucket[2])
+            elif g in self.grow_carnivores_goals:
+                sr.append(sr_bucket[3])
+                sr_delayed.append(sr_delayed_bucket[3])
+                lp.append(self.lp_bucket[3])
+            else:
+                sr.append(0.0)
+                sr_delayed.append(0.0)
+                lp.append(0.0)
+                
+        self.lp = np.array(lp)
+        self.sr = np.array(sr)
+        self.sr_delayed = np.array(sr_delayed)
+        
+
+class MAGELLANGoalSampler(GoalSampler):
+    
+    def __init__(self, goals, agent, magellan_args):
+        super().__init__(goals)
+        
+        self.agent = agent
+        self.N = magellan_args.N
+        self.epsilon_start = magellan_args.epsilon_start
+        self.epsilon_end = magellan_args.epsilon_end
+        self.epsilon_decay = magellan_args.epsilon_decay
+        self.epsilon = self.epsilon_start
+        self.step = 0
+        self.keys = list(self.goals.keys())
+        self.values = list(self.goals.values())
+        self.current_estimator_name = 'value' if magellan_args.use_value else 'sr'
+        self.sr_adapters = magellan_args.sr_adapters
+        
+        self.recompute_freq = magellan_args.recompute_freq
+        
+        self.agent.update([""] * 8, [[""]] * 8, func='update_buffer', buff_size=int(self.N / self.recompute_freq + 1))
+        self.sr, self.sr_delayed, self.lp = self.compute_lp(self.keys)
+                
+    def sample(self):
+        
+        sum_lp = np.sum(self.lp)       
+        
+        if np.random.rand() < self.epsilon or sum_lp == 0:
+            return self.values[np.random.randint(0, len(self.goals))]
+        else:
+            p = self.lp / sum_lp
+            return self.goals[np.random.choice(self.keys, p=p)]
+        
+    def update(self, **kwargs):
+        
+        self.epsilon = self.epsilon_end + (self.epsilon_start - self.epsilon_end) * np.exp(-1. * self.step / self.epsilon_decay)
+        self.step += 1
+        
+        if self.step % self.recompute_freq == 0:
+            self.agent.update([""] * 8, [[""]] * 8, func='update_buffer', buff_size=int(self.N / self.recompute_freq + 1))
+            self.sr, self.sr_delayed, self.lp = self.compute_lp(self.keys)
+        
+        return {'sr': self.sr, 'sr_delayed': self.sr_delayed, 'lp': self.lp}
+    
+    def load(self, path):
+        
+        with open(path, "rb") as f:
+            data = pickle.load(f)
+        
+        self.epsilon = data['epsilon']
+        self.step = data['step']
+        
+    def compute_lp(self, goals):
+        
+        # Compute delayed sr
+        self.agent.update([""] * 8, [[""]] * 8, func='set_weights', idx=0)
+        output = self.agent.custom_module_fns(['delayed'], contexts=goals, require_grad=False, peft_adapter='delayed_adapters')
+        sr_delayed = F.sigmoid(torch.stack([_o['delayed'][0] for _o in output]).squeeze()).numpy()
+        
+        # Compute current sr
+        output = self.agent.custom_module_fns([self.current_estimator_name], contexts=goals, require_grad=False, peft_adapter=self.sr_adapters)
+        sr = F.sigmoid(torch.stack([_o[self.current_estimator_name][0] for _o in output]).squeeze()).numpy()
+        
+        # Compute absolute lp
+        lp = np.abs(sr - sr_delayed)
+        
+        # For numerical stability
+        lp[lp < 0.01] = 0.0
+        
+        return sr, sr_delayed, lp
+===== END magellan/goal_sampler.py =====
+
+===== BEGIN magellan/main.py | upstream git blob 62d18cb7266758789e30a3658e68d808f5848e91 =====
+'''
+
+'''
+
+import hydra
+import numpy as np
+import os
+import pickle
+import random
+import torch
+
+from collections import deque
+from lamorel import Caller, lamorel_init
+from tqdm import tqdm
+from transformers import set_seed
+
+from environment import VectorizedEnv, generate_goals, list_to_dict
+from goal_sampler import RandomGoalSampler, OnlineGoalSampler, EKOnlineGoalSampler, MAGELLANGoalSampler
+from initializer import SequentialInitializer, WeightsLoaderInitializer, PeftInitializer
+from models import LogScoringModuleFn, ValueHeadModuleFn, SRHeadModuleFn
+from updater import SACUpdater
+from utils.generate_prompt import generate_prompt
+from utils.logs_utils import save_logs, save_goal_sampler
+from utils.replay_buffer import NStepReplayBuffer
+from utils.scoring_utils import scores_stacking
+from utils.tests import test_policy, test_lp
+
+# Initialize Lamorel
+lamorel_init()
+
+def collect_trajectories(train_envs, agent, goal_sampler, buffer, nb_steps, nb_envs, state=None):
+    
+    data = {
+        "ep_len": [],
+        "ep_ret": [],
+        "goals": [],
+        "possible_actions": [],
+        "actions": [],
+        "prompts": [],
+        "ep_done": 0
+    }
+    
+    if state is None:
+        results = [train_envs.reset_at(i, goal_sampler.sample()) for i in range(nb_envs)]
+        observations, infos = zip(*results)
+        infos = list_to_dict(infos)
+        observations = list(observations)
+        
+        # For SR training and logs
+        initial_states = [generate_prompt(_o, _g) for _o, _g in zip(observations, infos['goal'])]
+        
+        ep_ret, ep_len = np.zeros(nb_envs), np.zeros(nb_envs)
+    else:
+        observations, infos = state['observations'], state['infos']
+        ep_ret, ep_len = state['ep_ret'], state['ep_len']
+        initial_states = state['initial_states']
+    
+    for _ in tqdm(range(nb_steps // nb_envs), ascii=" " * 9 + ">", ncols=100):
+            
+        possible_actions = infos["possible_actions"]
+        prompts = [generate_prompt(_o, _g) for _o, _g in zip(observations, infos['goal'])]
+        output = agent.custom_module_fns(['score'],
+                                          contexts=prompts,
+                                          candidates=possible_actions,
+                                          require_grad=False,
+                                          peft_adapter='default')
+        scores = scores_stacking([_o['score'] for _o in output])
+        proba_dist = torch.distributions.Categorical(logits=scores)
+        sampled_actions = proba_dist.sample()
+        actions_id = sampled_actions.cpu().numpy()
+        
+        actions_command = []
+        for j in range(len(actions_id)):
+            command = possible_actions[j][int(actions_id[j])]
+            actions_command.append(command)
+            
+        data["possible_actions"].append(possible_actions)
+        data["actions"].append(actions_command)
+        data["prompts"].append(prompts)
+            
+        observations, rewards, dones, _, infos = train_envs.step(actions_command)
+
+        for i in range(nb_envs):
+            buffer.add(prompts[i], actions_command[i], rewards[i], generate_prompt(observations[i], infos['goal'][i]), dones[i], possible_actions[i])
+            ep_ret[i] += rewards[i]
+            ep_len[i] += 1
+            if dones[i]:
+                data["ep_len"].append(ep_len[i])
+                data["ep_ret"].append(ep_ret[i])
+                data["ep_done"] += 1
+                ep_len[i], ep_ret[i] = 0, 0
+                data["goals"].append(initial_states[i])
+                    
+                # Reset the environment
+                observation, info = train_envs.reset_at(i, goal_sampler.sample())
+                observations[i] = observation
+                initial_states[i] = generate_prompt(observations[i], info['goal'])
+
+                for key, value in info.items():
+                    infos[key][i] = value
+                
+    state = {
+        "observations": observations,
+        "infos": infos,
+        "ep_ret": ep_ret,
+        "ep_len": ep_len,
+        "initial_states": initial_states
+    }
+        
+    return data, state
+
+def reset_history():
+    return {
+        "ep_len": [],
+        "ep_ret": [],
+        "goals": [],
+        "policy_loss": [],
+        "value_loss": [],
+        "alpha_loss": [],
+        "alpha": [],
+        "entropy": [],
+        "possible_actions": [],
+        "actions": [],
+        "prompts": [],
+        "sr": [],
+        "sr_delayed": [],
+        "lp": [],
+        "update_ep": [],
+        "keys": []
+    }
+    
+
+@hydra.main(config_path='config', config_name='config')
+def main(config_args):
+    
+    ##################
+    # INITIALIZATION #
+    ##################
+        
+    # Set random seed
+    seed = config_args.rl_script_args.seed
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+    random.seed(seed)
+    set_seed(seed)
+    
+    loading_path = config_args.rl_script_args.loading_path
+    if loading_path is not None and loading_path.split("/")[-1].startswith("seed"):
+        subdirs = [int(folder) for folder in os.listdir(loading_path) if os.path.isdir(os.path.join(loading_path, folder)) and folder.isdigit()]
+        loading_path = os.path.join(loading_path, str(max(subdirs)))
+        
+    # Load environment
+    train_envs = VectorizedEnv(config_args.rl_script_args.number_envs,
+                               not config_args.rl_script_args.adaptation_test, seed)
+    nb_test_envs = 256
+    test_envs = VectorizedEnv(nb_test_envs, False, seed)
+    eval_envs = VectorizedEnv(nb_test_envs, not config_args.rl_script_args.adaptation_test, seed)
+    
+    train_goals = generate_goals(train_envs.envs[0], seed, config_args.rl_script_args.goals_distribution,
+                                 config_args.rl_script_args.adaptation_test)
+    test_goals = generate_goals(test_envs.envs[0], seed, config_args.rl_script_args.goals_distribution, False)
+    eval_goals = train_goals
+        
+    # Load agent
+    use_magellan = config_args.rl_script_args.goal_sampler == "magellan"
+    if use_magellan:
+        module_functions = {
+            'score': LogScoringModuleFn(config_args.lamorel_args.llm_args.model_type,
+                                        config_args.lamorel_args.llm_args.pre_encode_inputs),
+            'critic': ValueHeadModuleFn(config_args.lamorel_args.llm_args.model_type,
+                                        config_args.lamorel_args.llm_args.pre_encode_inputs,
+                                        name='critic'),
+            'critic_target': ValueHeadModuleFn(config_args.lamorel_args.llm_args.model_type,
+                                               config_args.lamorel_args.llm_args.pre_encode_inputs,
+                                               name='critic_target'),
+            'sr': SRHeadModuleFn(config_args.lamorel_args.llm_args.model_type,
+                                 config_args.lamorel_args.llm_args.pre_encode_inputs,
+                                 name='sr', adapters=config_args.magellan_args.sr_adapters,
+                                 train_llm=config_args.magellan_args.train_llm),
+            'delayed': SRHeadModuleFn(config_args.lamorel_args.llm_args.model_type,
+                                      config_args.lamorel_args.llm_args.pre_encode_inputs,
+                                      name='delayed', adapters='delayed',
+                                      train_llm=config_args.magellan_args.train_llm)
+        }
+    else:
+        module_functions = {
+            'score': LogScoringModuleFn(config_args.lamorel_args.llm_args.model_type,
+                                        config_args.lamorel_args.llm_args.pre_encode_inputs),
+            'critic': ValueHeadModuleFn(config_args.lamorel_args.llm_args.model_type,
+                                        config_args.lamorel_args.llm_args.pre_encode_inputs,
+                                        name='critic'),
+            'critic_target': ValueHeadModuleFn(config_args.lamorel_args.llm_args.model_type,
+                                               config_args.lamorel_args.llm_args.pre_encode_inputs,
+                                               name='critic_target'),
+        }
+    
+    agent = Caller(config_args.lamorel_args,
+                   custom_updater=SACUpdater(config_args.lamorel_args.llm_args.model_type,
+                                             config_args.rl_script_args.minibatch_size,
+                                             config_args.rl_script_args.gradient_batch_size,
+                                             config_args.rl_script_args.goal_sampler,
+                                             use_magellan,
+                                             loading_path),
+                   custom_model_initializer=SequentialInitializer([
+                        PeftInitializer(config_args.lamorel_args.llm_args.model_type,
+                                        config_args.lamorel_args.llm_args.model_path,
+                                        config_args.rl_script_args.use_lora,
+                                        config_args.lamorel_args.llm_args.load_in_4bit,
+                                        config_args.rl_script_args.lora_r,
+                                        config_args.rl_script_args.lora_alpha,
+                                        config_args.lamorel_args.llm_args.pre_encode_inputs),
+                        WeightsLoaderInitializer(loading_path)
+                    ]),
+                    custom_module_functions=module_functions
+            )
+    
+    # Load goal sampler
+    if config_args.rl_script_args.goal_sampler == "random":
+        print("Using random goal sampler.")
+        goal_sampler = RandomGoalSampler(train_goals['goals'])
+    elif config_args.rl_script_args.goal_sampler == "online":
+        print("Using Online-ALP goal sampler.")
+        goal_sampler = OnlineGoalSampler(train_goals['goals'], config_args.srdiff_args)
+    elif config_args.rl_script_args.goal_sampler == "ek_online":
+        print("Using EK-Online-ALP bucket goal sampler.")
+        goal_sampler = EKOnlineGoalSampler(train_goals, config_args.srdiff_args)
+    elif use_magellan:
+        print("Using MAGELLAN goal sampler.")
+        goal_sampler = MAGELLANGoalSampler(train_goals['goals'], agent, config_args.magellan_args)
+    else:
+        raise ValueError(f"Goal sampler {config_args.rl_script_args.goal_sampler} not recognized.")
+    
+    if loading_path is not None:
+        goal_sampler.load(loading_path + "/goal_sampler.pkl")
+
+    # Initialize buffers
+    if loading_path is not None:
+        with open(loading_path + "/replay_buffer.pkl", "rb") as f:
+            rb = pickle.load(f)
+    else:
+        rb = NStepReplayBuffer(config_args.rl_script_args.buffer_size, config_args.rl_script_args.minibatch_size,
+                               config_args.rl_script_args.n_steps, config_args.rl_script_args.gamma, 
+                               config_args.rl_script_args.number_envs)
+    
+    if use_magellan:
+        if loading_path is not None:
+            with open(loading_path + "/goal_buffer.pkl", "rb") as f:
+                goal_buffer = pickle.load(f)
+            with open(loading_path + "/success_buffer.pkl", "rb") as f:
+                success_buffer = pickle.load(f)
+        else:
+            goal_buffer = deque(maxlen=config_args.magellan_args.buffer_size)
+            success_buffer = deque(maxlen=config_args.magellan_args.buffer_size)
+        
+    
+    #################
+    # TRAINING LOOP #
+    #################
+    
+    history = reset_history()
+    goal_sampler_update_results = None
+    
+    # Load experiment variables
+    if loading_path is not None:
+        with open(loading_path + "/test_results.pkl", "rb") as f:
+            test_results = pickle.load(f)
+        with open(loading_path + "/eval_results.pkl", "rb") as f:
+            eval_results = pickle.load(f)
+        ep = int(loading_path.split("/")[-1])
+        nb_test = len(test_results)
+    else:
+        ep = 0
+        nb_test = 0
+        test_results = []
+        eval_results = []
+    
+    state = None
+    nb_updates = 0
+    while ep < config_args.rl_script_args.num_episodes:
+        
+        # Test the agent
+        if ep >= config_args.rl_script_args.test_freq * nb_test:
+            result = test_policy(test_envs, test_goals, agent)
+            if not config_args.rl_script_args.adaptation_test:
+                eval_result = test_policy(eval_envs, eval_goals, agent)
+            if config_args.rl_script_args.goal_sampler == "magellan":
+                result.update(test_lp(test_goals, goal_sampler, config_args))
+                if not config_args.rl_script_args.adaptation_test:
+                    eval_result.update(test_lp(eval_goals, goal_sampler, config_args))
+            nb_test += 1
+            test_results.append((ep, result))
+            if not config_args.rl_script_args.adaptation_test:
+                eval_results.append((ep, eval_result))
+            
+                    
+        # Collect trajectories
+        data, state = collect_trajectories(train_envs, agent, goal_sampler, rb, 
+                                    config_args.rl_script_args.update_freq,
+                                    config_args.rl_script_args.number_envs, 
+                                    state)
+        ep += data['ep_done']
+        
+        # Update history
+        history['ep_len'].extend(data['ep_len'])
+        history['ep_ret'].extend(data['ep_ret'])
+        history['goals'].extend(data['goals'])
+        history['possible_actions'].extend(data['possible_actions'])
+        history['actions'].extend(data['actions'])
+        history['prompts'].extend(data['prompts'])
+        
+        if config_args.rl_script_args.goal_sampler == "magellan":
+            goal_buffer.extend(data['goals'])
+            success_buffer.extend(data['ep_ret'])
+        
+        save_model_and_history = (nb_updates % config_args.rl_script_args.save_freq == 1 or ep >= config_args.rl_script_args.num_episodes)
+        saving_path = config_args.rl_script_args.output_dir + f"/{ep}"
+        
+        
+        if len(rb) >= config_args.rl_script_args.minibatch_size:
+            
+            for _ in range(config_args.rl_script_args.nb_updates):
+                
+                collected_trajectories = rb.sample()
+                    
+                # Update the agent
+                update_policy = config_args.rl_script_args.warmup_updates < nb_updates or loading_path is not None
+                policy_update_results = agent.update(collected_trajectories['states'],
+                                            collected_trajectories['possible_actions'],
+                                            actions=collected_trajectories['actions'],
+                                            rewards=collected_trajectories['rewards'],
+                                            dones=collected_trajectories['dones'],
+                                            next_states=collected_trajectories['next_states'],
+                                            update_policy=update_policy,
+                                            lr=config_args.rl_script_args.lr,
+                                            a_lr=config_args.rl_script_args.a_lr,
+                                            alpha=config_args.rl_script_args.alpha,
+                                            gammas=collected_trajectories['gammas'],
+                                            save_after_update=save_model_and_history,
+                                            saving_path=saving_path,
+                                            loading_path=loading_path,
+                                            func='sac_update'
+                                            )
+                
+                history['policy_loss'].append(np.mean([_r['policy_loss'] for _r in policy_update_results]))
+                history['value_loss'].append(np.mean([_r['value_loss'] for _r in policy_update_results]))
+                history['alpha_loss'].append(np.mean([_r['alpha_loss'] for _r in policy_update_results]))
+                history['entropy'].append(np.mean([_r['entropy'] for _r in policy_update_results]))
+                history['alpha'].append(policy_update_results[0]['alpha'])
+                                                
+                if use_magellan and len(goal_buffer) > 0:
+                    # Update the SR estimator
+                    p = np.arange(1, len(goal_buffer) + 1)
+                    p = p / p.sum()
+                    idx = np.random.choice(len(goal_buffer), size=config_args.magellan_args.batch_size, p=p)
+                    goals = [goal_buffer[i] for i in idx]
+                    success = [success_buffer[i] for i in idx]
+                    agent.update([""] * len(goals),
+                                [[""]] * len(success),
+                                goals=goals,
+                                success=success,
+                                lr=config_args.rl_script_args.lr,
+                                save_after_update=save_model_and_history,
+                                saving_path=saving_path,
+                                loading_path=loading_path,
+                                func='sr_update',
+                                adapters=config_args.magellan_args.sr_adapters
+                            )
+                
+            # Update goal sampler state
+            goal_sampler_update_results = goal_sampler.update(goals=data['goals'], returns=data['ep_ret'])
+            nb_updates += 1
+                
+        print(f"{ep}/{config_args.rl_script_args.num_episodes} episodes done.")
+            
+        history['update_ep'].append(ep)
+        if goal_sampler_update_results is not None:
+            history['sr'].append(goal_sampler_update_results['sr'])
+            history['sr_delayed'].append(goal_sampler_update_results['sr_delayed'])
+            history['lp'].append(goal_sampler_update_results['lp'])
+            history['keys'] = goal_sampler.keys
+        
+        # Save the logs  
+        if save_model_and_history:
+            if not os.path.exists(saving_path):
+                os.makedirs(saving_path)
+                
+            save_goal_sampler(saving_path, goal_sampler, 
+                              config_args.rl_script_args.goal_sampler)
+                
+            save_logs(saving_path, {
+                "/history.pkl": history,
+                "/test_results.pkl": test_results,
+                "/eval_results.pkl": eval_results,
+                "/replay_buffer.pkl": rb
+            })
+            
+            if use_magellan:
+                save_logs(saving_path, {
+                    "/goal_buffer.pkl": goal_buffer,
+                    "/success_buffer.pkl": success_buffer
+                })
+            
+            history = reset_history()
+    
+    print("Training done.")
+    agent.close()
+                
+if __name__ == "__main__":
+    main()
+===== END magellan/main.py =====
+
+===== BEGIN magellan/updater.py | upstream git blob 3a9b8ecbdf161404b3729aad33b468387c6ee7bc =====
+'''
+
+'''
+
+import math
+import os
+import pickle
+import torch
+import torch.nn.functional as F
+from accelerate import Accelerator
+from collections import OrderedDict, deque
+from lamorel import BaseUpdater
+from tqdm import tqdm
+from utils.scoring_utils import scores_stacking
+
+class SACUpdater(BaseUpdater):
+    
+    def __init__(self, model_type, minibatch_size, gradient_batch_size, goal_sampler, magellan, 
+                 loading_path, gradient_minibatch_size=None):
+        super(SACUpdater, self).__init__()
+        self._model_type = model_type
+        self._minibatch_size = minibatch_size
+        self._gradient_batch_size = gradient_batch_size
+        self._gradient_minibatch_size = gradient_minibatch_size
+        self._goal_sampler = goal_sampler
+        self.magellan = magellan
+        self.loading_path = loading_path
+
+    def _get_trainable_params(self, model, return_with_names=False):
+        if return_with_names:
+            return filter(lambda p: p[1].requires_grad, model.named_parameters())
+        else:
+            return filter(lambda p: p.requires_grad, model.parameters())
+    
+    def _get_filtered_params(self, model, name_filter, return_with_names=False):
+        if return_with_names:
+            return filter(lambda p: name_filter(p[0]), model.named_parameters())
+        else:
+            return filter(lambda p: name_filter(p[0]), model.parameters())
+        
+    def _print_trainable_parameters(self, model_parameters, name):
+        """
+        Prints the number of trainable parameters in the model.
+        """
+        trainable_params = 0
+        all_param = 0
+        for n, param in model_parameters:
+            print(n, param.requires_grad)
+            all_param += param.numel()
+            if param.requires_grad:
+                trainable_params += param.numel()
+        print(
+            f"({name}) trainable params: {trainable_params} || all params: {all_param} || trainable%: {100 * trainable_params / all_param}"
+        )
+
+    def perform_update(self, contexts, candidates, _current_batch_ids, **kwargs):
+        if not hasattr(self, '_accelerator'):
+            self._accelerator = Accelerator()
+        
+        self._iterator_named_filtered_params = lambda name_filter: self._get_filtered_params(self._llm_module, name_filter, True)
+        
+        self._policy_parameters_filter = self._llm_module.module._module_functions['score'].get_parameters_name_filter()
+        self._critic_parameters_filter = self._llm_module.module._module_functions['critic'].get_parameters_name_filter()
+        self._critic_target_parameters_filter = self._llm_module.module._module_functions['critic_target'].get_parameters_name_filter()
+        self._iterator_policy_params = (p for n, p in self._iterator_named_filtered_params(self._policy_parameters_filter))
+        self._iterator_critic_params = (p for n, p in self._iterator_named_filtered_params(self._critic_parameters_filter))
+        
+        if self.magellan:
+            self._sr_delayed_parameters_filter = self._llm_module.module._module_functions['delayed'].get_parameters_name_filter()
+            self._sr_parameters_filter = self._llm_module.module._module_functions['sr'].get_parameters_name_filter()
+            self._sr_trainable_params = lambda n: self._sr_parameters_filter(n) and \
+                (self._llm_module.module._module_functions['sr']._adapters not in n or self._llm_module.module._module_functions['sr']._train_llm)
+            self._iterator_sr_params = (p for n, p in self._iterator_named_filtered_params(self._sr_trainable_params))
+        
+        if self.magellan:
+            self._all_params_filter = lambda n: self._policy_parameters_filter(n) or self._critic_parameters_filter(n) or self._critic_target_parameters_filter(n) or self._sr_parameters_filter(n) or self._sr_delayed_parameters_filter(n)
+        else:
+            self._all_params_filter = lambda n: self._policy_parameters_filter(n) or self._critic_parameters_filter(n) or self._critic_target_parameters_filter(n)
+            
+        if kwargs['func'] == 'update_buffer':
+            self.update_buffer(kwargs['buff_size'])
+            return
+        
+        elif kwargs['func'] == 'set_weights':
+            self.set_weights(kwargs['idx'])
+            return
+        
+        elif kwargs['func'] == 'sr_update':
+            
+            self._llm_module.module._modules['_LLM_model'].set_adapter(kwargs['adapters'])
+            
+            if not hasattr(self, 'optimizer_sr'):
+                self.optimizer_sr = torch.optim.Adam(self._iterator_sr_params, lr=kwargs["lr"])
+                
+                if self.loading_path is not None and os.path.exists(self.loading_path + "/optimizer_sr.checkpoint"):
+                    self.optimizer_sr.load_state_dict(torch.load(self.loading_path + "/optimizer_sr.checkpoint"))
+                    
+                self._print_trainable_parameters(self._iterator_named_filtered_params(self._sr_parameters_filter), "SR")
+                self._print_trainable_parameters(self._iterator_named_filtered_params(self._sr_trainable_params), "SR Trainable")
+                self._print_trainable_parameters(self._iterator_named_filtered_params(self._sr_delayed_parameters_filter), "Delayed SR")
+            
+            goals = kwargs['goals']
+            success = torch.tensor(kwargs['success'], dtype=torch.float32)
+                    
+            self.optimizer_sr.zero_grad()
+            
+            gradient_accumulation_steps = math.ceil(self._minibatch_size / self._gradient_batch_size)
+                        
+            for accumulated_batch in tqdm(range(gradient_accumulation_steps)):
+                _start_idx = accumulated_batch * self._gradient_batch_size
+                _stop_idx = (accumulated_batch + 1) * self._gradient_batch_size
+                
+                _goals = goals[_start_idx:_stop_idx]
+                _success = success[_start_idx:_stop_idx]
+                
+                _batch_size = len(_goals)
+                
+                if _batch_size <= 1:
+                    continue
+                
+                # Use LLM to compute again action probabilities and value
+                output = self._llm_module(['sr'], contexts=_goals,
+                                        require_grad=True, minibatch_size=_batch_size,
+                                        peft_adapter=kwargs['adapters'])
+                sr = scores_stacking([_o['sr'] for _o in output]).squeeze()
+                                        
+                # Compute sr loss
+                sr_loss = F.binary_cross_entropy_with_logits(sr, _success)
+                
+                # Compute final loss
+                loss = sr_loss / gradient_accumulation_steps
+                
+                # Backward
+                loss.backward()
+    
+            self.optimizer_sr.step()
+                    
+            if kwargs["save_after_update"] and self._accelerator.process_index == 1:
+                torch.save(self.optimizer_sr.state_dict(), kwargs["saving_path"] + "/optimizer_sr.checkpoint")
+            
+        else: # sac_update
+                        
+            # Set default LoRA adapters
+            self._llm_module.module._modules['_LLM_model'].set_adapter('default')
+                        
+            if not hasattr(self, 'policy_optimizer'):
+                self.policy_optimizer = torch.optim.Adam(self._iterator_policy_params, lr=kwargs["lr"])
+                self.critic_optimizer = torch.optim.Adam(self._iterator_critic_params, lr=kwargs["lr"])
+                
+                if self.loading_path is not None and os.path.exists(self.loading_path + "/policy_optimizer.checkpoint"):
+                    self.policy_optimizer.load_state_dict(torch.load(self.loading_path + "/policy_optimizer.checkpoint"))
+                    self.critic_optimizer.load_state_dict(torch.load(self.loading_path + "/critic_optimizer.checkpoint"))
+                self._print_trainable_parameters(self._iterator_named_filtered_params(self._policy_parameters_filter), "Policy")
+                self._print_trainable_parameters(self._iterator_named_filtered_params(self._critic_parameters_filter), "Critic")
+                self._print_trainable_parameters(self._iterator_named_filtered_params(self._critic_target_parameters_filter), "Critic Target")
+                
+            if not hasattr(self, 'log_alpha'):
+                self.target_entropy = lambda n: torch.log(torch.FloatTensor(1.0 / n)).unsqueeze(-1)
+                if self.loading_path is not None and os.path.exists(self.loading_path + "/log_alpha.checkpoint") and os.path.exists(self.loading_path + "/a_optimizer.checkpoint"):
+                    self.log_alpha = torch.load(self.loading_path + "/log_alpha.checkpoint")
+                    if kwargs['alpha'] == 'auto':
+                        self.a_optimizer = torch.optim.Adam([self.log_alpha], lr=kwargs["lr"])
+                        self.a_optimizer.load_state_dict(torch.load(self.loading_path + "/a_optimizer.checkpoint"))
+                else:
+                    if kwargs['alpha'] == 'auto':
+                        self.log_alpha = torch.tensor(-3.0, requires_grad=True)
+                        self.a_optimizer = torch.optim.Adam([self.log_alpha], lr=kwargs["a_lr"])
+                    else:
+                        self.log_alpha = torch.log(torch.tensor(kwargs['alpha'], requires_grad=False))
+
+            self.alpha = self.log_alpha.detach().exp()
+                
+            value_loss_log = 0
+            policy_loss_log = 0
+            alpha_loss_log = 0
+            entropy_log = []
+            
+            current_process_buffer = {}
+            for k in ["actions", "rewards", "next_states", "dones"]:
+                if isinstance(kwargs[k], torch.Tensor):
+                    current_process_buffer[k] = kwargs[k][_current_batch_ids]
+                else:
+                    current_process_buffer[k] = [kwargs[k][i] for i in _current_batch_ids]
+            
+            # CRITIC UPDATE
+            
+            self.critic_optimizer.zero_grad()
+
+            gradient_accumulation_steps = math.ceil(self._minibatch_size / self._gradient_batch_size)
+            
+            for accumulated_batch in tqdm(range(gradient_accumulation_steps)):
+                _start_idx = accumulated_batch * self._gradient_batch_size
+                _stop_idx = (accumulated_batch + 1) * self._gradient_batch_size
+
+                _states = contexts[_start_idx:_stop_idx]
+                _possibles_actions = candidates[_start_idx:_stop_idx]
+                _next_states = current_process_buffer['next_states'][_start_idx:_stop_idx]
+                _actions = current_process_buffer['actions'][_start_idx:_stop_idx]
+                _rewards = current_process_buffer['rewards'][_start_idx:_stop_idx]
+                _dones = current_process_buffer['dones'][_start_idx:_stop_idx]
+                _gammas = kwargs["gammas"][_start_idx:_stop_idx]
+                
+                if len(_states) <= 1:
+                    continue
+                                
+                _batch_size = sum([len(pa) for pa in _possibles_actions])
+                    
+                # Compute current Q values
+                prompts = [s + a for s, a in zip(_states, _actions)]
+                output = self._llm_module(['critic'], contexts=prompts, require_grad=True, 
+                                          minibatch_size=_batch_size, peft_adapter='default')
+                q_values = scores_stacking([_o['critic'] for _o in output]).squeeze()
+                
+                with torch.no_grad():
+                    # Compute actions probabilities and log probabilities for the next states
+                    output = self._llm_module(['score'], contexts=_next_states, candidates=_possibles_actions,
+                                              require_grad=False, minibatch_size=_batch_size, peft_adapter='default')
+                    scores = scores_stacking([_o['score'] for _o in output]).squeeze()
+                    action_log_probs = F.log_softmax(scores, dim=-1)
+                    action_probs = F.softmax(scores, dim=-1)
+                    mask = ~torch.isinf(scores)
+                    
+                    # Compute target Q values
+                    max_len = max([len(pa) for pa in _possibles_actions])
+                    possible_actions_padding = [pa if len(pa) == max_len else pa + [""] * (max_len - len(pa)) for pa in _possibles_actions]
+                    prompts = [obs + possible_action for obs, possible_actions in zip(_next_states, possible_actions_padding) for possible_action in possible_actions]
+                    output = self._llm_module(['critic_target'], contexts=prompts, require_grad=False, minibatch_size=_batch_size, peft_adapter='critic_target')
+                    q_target_values = torch.stack([_o['critic_target'].squeeze() for _o in output]).view(-1, max_len)
+                    q_target_values = action_probs * (q_target_values - self.alpha * action_log_probs.masked_fill(~mask, 0.0))
+                    q_target_values = q_target_values.sum(-1)
+                    next_q_values = _rewards + (1 - _dones) * _gammas * q_target_values
+                                    
+                value_loss = F.mse_loss(q_values, next_q_values)
+                value_loss = value_loss / gradient_accumulation_steps
+                
+                value_loss_log += value_loss.item()
+                entropy_log.append(torch.mean(-torch.sum(action_probs * action_log_probs, dim=-1)))
+                
+                # Backward
+                value_loss.backward()
+                
+                # Free unused memory
+                del value_loss, q_values, scores, action_log_probs, action_probs, next_q_values
+                torch.cuda.empty_cache()
+            
+            self.critic_optimizer.step()            
+                       
+            # Update target networks with polyak averaging
+            with (torch.no_grad()):
+                for (n, p), (_, p_targ) in zip(
+                        ((n, p) for n, p in self._iterator_named_filtered_params(self._critic_parameters_filter)),
+                        ((n, p) for n, p in self._iterator_named_filtered_params(self._critic_target_parameters_filter))):
+                    # NB: We use an in-place operations "mul_", "add_" to update target
+                    # params, as opposed to "mul" and "add", which would make new tensors.
+                    if self._critic_parameters_filter(n):
+                        p_targ.data.mul_(0.995)
+                        p_targ.data.add_(0.005 * p.data)
+            
+            # POLICY UPDATE
+            
+            if kwargs["update_policy"]:
+            
+                self.policy_optimizer.zero_grad()
+                if kwargs['alpha'] == 'auto':
+                    self.a_optimizer.zero_grad()
+                
+                gradient_accumulation_steps = math.ceil(self._minibatch_size / self._gradient_batch_size)
+                
+                for accumulated_batch in tqdm(range(gradient_accumulation_steps)):
+                    _start_idx = accumulated_batch * self._gradient_batch_size
+                    _stop_idx = (accumulated_batch + 1) * self._gradient_batch_size
+
+                    _states = contexts[_start_idx:_stop_idx]
+                    _possibles_actions = candidates[_start_idx:_stop_idx]
+                    _next_states = current_process_buffer['next_states'][_start_idx:_stop_idx]
+                    _actions = current_process_buffer['actions'][_start_idx:_stop_idx]
+                    _rewards = current_process_buffer['rewards'][_start_idx:_stop_idx]
+                    _dones = current_process_buffer['dones'][_start_idx:_stop_idx]
+                    
+                    if len(_states) <= 1:
+                        continue
+                    
+                    _batch_size = sum([len(pa) for pa in _possibles_actions])
+                    
+                    # Compute current Q values
+                    with torch.no_grad():
+                        max_len = max([len(pa) for pa in _possibles_actions])
+                        possible_actions_padding = [pa if len(pa) == max_len else pa + [""] * (max_len - len(pa)) for pa in _possibles_actions]
+                        prompts = [obs + possible_action for obs, possible_actions in zip(_states, possible_actions_padding) for possible_action in possible_actions]
+                        output = self._llm_module(['critic'], contexts=prompts, require_grad=False, minibatch_size=_batch_size, peft_adapter='default')
+                        q_values = torch.stack([_o['critic'].squeeze() for _o in output]).view(-1, max_len)
+
+                    # Compute probs and log probs for the current states
+                    output = self._llm_module(['score'], contexts=_states, candidates=_possibles_actions,
+                                            require_grad=True, minibatch_size=_batch_size, peft_adapter='default')
+                    scores = scores_stacking([_o['score'] for _o in output]).squeeze()
+                    mask = ~torch.isinf(scores)
+                    action_log_probs = F.log_softmax(scores, dim=-1)
+                    action_probs = F.softmax(scores, dim=-1)
+                    
+                    valid_count = torch.sum(mask, dim=-1)
+                    
+                    policy_loss = torch.sum(action_probs * (self.alpha * action_log_probs.masked_fill(~mask, 0.0) - q_values), dim=-1)
+                    policy_loss = torch.mean(policy_loss)
+                    policy_loss = policy_loss / gradient_accumulation_steps
+                    
+                    if kwargs['alpha'] == 'auto':           
+                        alpha_loss = torch.sum(action_probs.detach() * (-self.log_alpha.exp() * (action_log_probs.masked_fill(~mask, 0.0) + self.target_entropy(valid_count)).detach()), dim=-1)
+                        alpha_loss = torch.mean(alpha_loss)
+                        alpha_loss = alpha_loss / gradient_accumulation_steps
+                    else:
+                        alpha_loss = torch.tensor(0.0)
+                    
+                    policy_loss_log += policy_loss.item()
+                    alpha_loss_log += alpha_loss.item()
+                        
+                    # Backward and cleanup
+                    policy_loss.backward()
+                    del policy_loss, action_log_probs, action_probs, mask
+
+                    if kwargs['alpha'] == 'auto': 
+                        alpha_loss.backward()
+                        del alpha_loss
+
+                    del scores, q_values, possible_actions_padding, prompts
+                    torch.cuda.empty_cache()
+        
+                self.policy_optimizer.step()
+                if kwargs['alpha'] == 'auto':
+                    self.a_optimizer.step()
+                
+                    
+            if kwargs["save_after_update"] and self._accelerator.process_index == 1:
+                print("Saving model...")
+                model_state_dict = OrderedDict({
+                        k: v for k, v in self._iterator_named_filtered_params(self._all_params_filter)
+                    })
+                
+                if not os.path.exists(kwargs["saving_path"]):
+                    os.makedirs(kwargs["saving_path"])
+                
+                torch.save(model_state_dict, kwargs["saving_path"] + "/model.checkpoint")
+                torch.save(self.policy_optimizer.state_dict(), kwargs["saving_path"] + "/policy_optimizer.checkpoint")
+                torch.save(self.critic_optimizer.state_dict(), kwargs["saving_path"] + "/critic_optimizer.checkpoint")
+                torch.save(self.log_alpha, kwargs["saving_path"] + "/log_alpha.checkpoint")
+                if kwargs['alpha'] == 'auto':
+                    torch.save(self.a_optimizer.state_dict(), kwargs["saving_path"] + "/a_optimizer.checkpoint")
+                
+                if hasattr(self, 'weights_buffer'):
+                    with open(kwargs["saving_path"] + "/weights_buffer.pkl", 'wb') as f:
+                        pickle.dump(self.weights_buffer, f)
+                
+                print("Model saved")
+            
+            return {'value_loss': value_loss_log, 'policy_loss': policy_loss_log, 'alpha_loss': alpha_loss_log,
+                    'alpha': self.alpha.item(), 'entropy': torch.mean(torch.stack(entropy_log)).item()}
+        
+        self._llm_module.module._modules['_LLM_model'].set_adapter('default')
+
+    
+    def update_buffer(self, buff_size):
+        if not hasattr(self, 'weights_buffer'):
+            if self.loading_path is not None and os.path.exists(self.loading_path + "/weights_buffer.pkl"):
+                with open(self.loading_path + "/weights_buffer.pkl", 'rb') as f:
+                    self.weights_buffer = pickle.load(f)
+            else:
+                self.weights_buffer = deque(maxlen=buff_size)
+
+        weights = [p.data.detach().clone() for n, p in self._iterator_named_filtered_params(self._sr_parameters_filter)]
+        
+        self.weights_buffer.append(weights)
+        
+    def set_weights(self, idx):
+        for (n, p), w in zip(self._iterator_named_filtered_params(self._sr_delayed_parameters_filter), self.weights_buffer[idx]):
+            p.data.copy_(w)
+    
+    
+===== END magellan/updater.py =====
