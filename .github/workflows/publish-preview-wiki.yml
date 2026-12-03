@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      WIKI_SOURCE_REVISION: '2ba3f76fc11095119387547d3fbc6ba270206544'
+      WIKI_SOURCE_REVISION: '23aa55db5560f5806922ff89ae0fcea0a46c5a2f'
     steps:
       - name: Check out exact authorized documentation revision
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -33,11 +33,26 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$WIKI_SOURCE_REVISION"
           grep -Fq 'still a migration candidate' docs/wiki/Home.md
+          python3 - <<'PY'
+          from pathlib import Path
+          wiki = Path("docs/wiki")
+          methods = (wiki / "Methods-and-Protocols.md").read_text()
+          sidebar = (wiki / "_Sidebar.md").read_text()
+          home = (wiki / "Home.md").read_text()
+          owners = sorted(p for p in Path("playbook").glob("*.md") if p.name != "INDEX.md")
+          pages = sorted(p for p in wiki.glob("*.md") if p.name != "_Sidebar.md")
+          missing_methods = [p.name for p in owners if "../../" + p.as_posix() not in methods]
+          missing_pages = [p.name for p in pages if "(" + p.name + ")" not in sidebar]
+          missing_home = [name for name in ("Spiderweb-and-Information-Architecture.md", "Work-System-and-Research.md", "Orchestration-and-Worker-Routing.md", "Runtime-Architecture-and-Controls.md") if "(" + name + ")" not in home]
+          if missing_methods or missing_pages or missing_home:
+              raise SystemExit(f"Coverage missing: methods={missing_methods}; sidebar={missing_pages}; home={missing_home}")
+          print(f"Coverage verified: {len(owners)} playbook owners; {len(pages)} content pages in sidebar; four architecture routes on Home.")
+          PY
           mkdir projected-wiki
           python3 tools/project_wiki_links.py projected-wiki "$GITHUB_REPOSITORY" "$WIKI_SOURCE_REVISION"
           test -f projected-wiki/Home.md
           test -f projected-wiki/_Sidebar.md
-          test "$(find projected-wiki -maxdepth 1 -type f -name '*.md' | wc -l)" -eq 14
+          test "$(find projected-wiki -maxdepth 1 -type f -name '*.md' | wc -l)" -eq 17
           printf '\n---\nDevelopment preview from [documentation revision %s](https://github.com/%s/tree/%s). Publication does not authorize runtime cutover.\n' "$WIKI_SOURCE_REVISION" "$GITHUB_REPOSITORY" "$WIKI_SOURCE_REVISION" >> projected-wiki/Home.md
 
       - name: Publish wiki only, preserve unrelated pages
