@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      WIKI_SOURCE_REVISION: 'f980c04457652abbaccd98a44c833fef7fac8358'
+      WIKI_SOURCE_REVISION: '985148e86fcdf605166fe75977923d9316d5da1d'
     steps:
       - name: Check out exact authorized documentation revision
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -61,7 +61,7 @@ jobs:
           python3 tools/project_wiki_links.py projected-wiki "$GITHUB_REPOSITORY" "$WIKI_SOURCE_REVISION"
           test -f projected-wiki/Home.md
           test -f projected-wiki/_Sidebar.md
-          test "$(find projected-wiki -maxdepth 1 -type f -name '*.md' | wc -l)" -eq 18
+          test "$(find projected-wiki -maxdepth 1 -type f -name '*.md' | wc -l)" -eq 19
           printf '\n---\nDevelopment preview from [documentation revision %s](https://github.com/%s/tree/%s). Publication does not authorize runtime cutover.\n' "$WIKI_SOURCE_REVISION" "$GITHUB_REPOSITORY" "$WIKI_SOURCE_REVISION" >> projected-wiki/Home.md
 
       - name: Publish wiki only, preserve unrelated pages
