@@ -139,6 +139,14 @@ reviews. Severe or recurring failures may justify a frozen case and a reviewed
 lesson candidate. See [runtime outcome feedback](../../runtime/README.md#outcome-feedback)
 and [Work System and Research](Work-System-and-Research.md).
 
+The [incident taxonomy](../../runtime/incident_taxonomy.py) names 19
+failure categories including tool failure, missing/poisoned context, routing,
+environment drift, review misses, authority-violation attempts, friction and
+UNKNOWN. Its classifier is a read-only exact-match vocabulary, not a
+mandatory incident gate or a semantic root-cause oracle. The broader
+[evaluation guide](Evaluation-and-Controlled-Improvement.md) describes how
+observations become comparable evidence.
+
 ## Frozen regression cases
 
 A severe or repeated real incident can be converted into a deterministic

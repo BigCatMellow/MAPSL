@@ -40,6 +40,12 @@ does not transfer MAPSL authority. Apply currently requires Linux/macOS;
 the runtime itself has a manual Windows setup route. Disposable target proof
 is not an authorized external-project pilot.
 
+Stack-specific onboarding packs, cross-project review/CI portability and
+fleet management are conditional extensions (D4–D6). A sibling-clone design
+(D2b) does not establish arbitrary cross-repository control. The
+[portability checklist](../../work/roadmaps/CAPABILITY_CHECKLIST.md#usability-and-portability)
+owns the trigger and finish proof for each.
+
 ## CLI discovery
 
 The current top-level runtime CLI is:
@@ -136,32 +142,14 @@ successor main and MAPS_WIKI_PUBLISH=ON. The owner separately authorized
 [labeled development-preview publication](../../migration/PLAN.md#wiki-publication-before-cutover-owner-decision-2026-12-03)
 before runtime cutover. No runtime merge or automation activation is necessary.
 
-For an authorized one-time preview, use an authenticated local Git checkout
-of the exact reviewed documentation revision. Clone the separate wiki into
-a new directory, preserving any existing pages. From the MAPSL checkout:
-
-```bash
-git clone https://github.com/BigCatMellow/MAPSL.wiki.git wiki-out
-```
-
-```bash
-python3 tools/project_wiki_links.py wiki-out BigCatMellow/MAPSL "$(git rev-parse HEAD)"
-```
-
-```bash
-git -C wiki-out add -- '*.md'
-```
-
-```bash
-git -C wiki-out diff --cached --stat
-```
-
-Inspect the staged diff, confirm only the intended projection changed, then
-commit and push normally from the wiki checkout. Do not force-push or delete
-unrelated pages. If the wiki has never been initialized, the owner must first
-create its Home page in the GitHub wiki UI. If clone or push is denied, stop
-and resolve access rather than bypassing permissions. Verify the public wiki
-Home and its navigation after pushing.
+For a separately authorized development preview, use the
+[dedicated publisher branch](https://github.com/BigCatMellow/MAPSL/tree/docs/wiki-publish).
+Update its workflow's pinned documentation revision only after checking scope,
+content and applicable review. The publisher validates navigation and links,
+projects the pages, preserves unrelated wiki files and verifies remote Git
+HEAD. It does not merge the source branch or activate the runtime. An
+authenticated local Git projection remains a fallback; use the same source,
+preserve existing pages and never force-push.
 
 ## Merge gate
 

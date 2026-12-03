@@ -22,5 +22,6 @@
 **Project status**
 - [Development and research](Development.md)
 - [Capability Status](Capability-Status.md)
+- [Evaluation and Controlled Improvement](Evaluation-and-Controlled-Improvement.md)
 
 [Contract](../../AGENTS.md) · [Current state](../../state/CURRENT.md) · [Roadmap](../../work/roadmaps/00-MASTER-MAPS-CAPABILITY-ROADMAP.md)

@@ -28,6 +28,18 @@ wired into ordinary operation. Back to [Home](Home.md).
 own details and the connected workflow. State, recommendations, evidence and
 transport must remain distinct.
 
+## ACI: normalized agent-computer interaction results
+
+The [typed result envelope](../../runtime/harness/types.py) separates operation
+success from task completion, side effects from reads, and final from partial
+responses. It includes a machine-readable code, operation ID, evidence
+references and explicit SAFE, UNSAFE or UNKNOWN retry disposition. Session
+state also includes UNKNOWN. A timeout or ambiguous provider response is not
+permission to repeat a potentially mutating operation. HCOM currently has
+explicit unsupported start/collect results; supported full lifecycle proof
+is still open. See H1–H6 and 6.2/6.3 in the
+[execution checklist](../../work/roadmaps/CAPABILITY_CHECKLIST.md#execution-and-reliability).
+
 ## Execution identity and environment
 
 An immutable run manifest binds stable task definition, exact context hashes,

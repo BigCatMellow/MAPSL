@@ -6,6 +6,16 @@ record from becoming authority merely because it was retrieved or remembered.
 
 Back to [Home](Home.md). For durable record relationships and knowledge retrieval across sessions, see [Spiderweb and Information Architecture](Spiderweb-and-Information-Architecture.md).
 
+## Seven kinds of information
+
+The [Information Classes](../../playbook/INFORMATION_CLASSES.md) method
+distinguishes authority/invariants, task context, fact/knowledge, reusable
+Skills/procedures, deterministic flows, tools/capabilities and examples.
+These differ from lifecycle status (active, retired, archived) and from trust
+admission (LOAD, WITHHOLD, DENY). A tool is an ability; a Skill explains how
+to use it; neither grants permission. A flow is a mature routine sequence
+rather than a new authority class. An example is evidence or illustration.
+
 ## Context plans
 
 `maps context TASK --repo-root PATH` builds a disposable, read-only plan. It
@@ -185,3 +195,16 @@ Sources: current
 [`runtime/skills/`](../../runtime/skills),
 and the
 [`capability checklist`](../../work/roadmaps/CAPABILITY_CHECKLIST.md).
+
+## Context budgets and Capability Packs
+
+Progressive loading saves context only if required authority, inputs and
+evidence remain available. The context-budget capability 6.11 is FINISH in
+the inspected checklist; do not infer a universal token-budget guard from
+existing selection and run-budget code.
+
+Capability Packs (S7 / 6.12) would bundle existing Skill, tool, Hook and
+environment definitions under a versioned reference. They are conditional,
+not an implemented requirement. Reopen only for observed repeated setup
+friction and demonstrate advantage over separate definitions without new
+authority. See the [reasoning/context checklist](../../work/roadmaps/CAPABILITY_CHECKLIST.md#reasoning-and-context).

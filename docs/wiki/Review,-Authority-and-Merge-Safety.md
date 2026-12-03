@@ -120,6 +120,20 @@ so GitHub account identity alone cannot prove reviewer independence. The
 committed evidence binds a named independent reviewer and exact reviewed head;
 the operating process must still ensure the reviewer is genuinely separate.
 
+## Risk and change control
+
+The [Risk and Change](../../playbook/RISK_AND_CHANGE.md) method identifies
+risk class, severity, owner, mitigation, evidence and rollback before
+consequential work. The [risk register](../../templates/risk-register.md)
+records material risks; release-path evidence and independent review scale
+with risk. Readiness or review does not substitute for the operator's actual
+permission to perform destructive, external or paid work.
+
+Credential brokering (SEC6 / 6.25) is an evidence-gated experiment, not a
+current credential service. A concrete exposure or scoping problem would
+justify a separately approved trial of narrow lifetime, revocation and
+sanitized evidence. See the [safety checklist](../../work/roadmaps/CAPABILITY_CHECKLIST.md#safety-and-evidence).
+
 ## Agentic security
 
 The [threat model](../../work/security/AGENTIC_THREAT_MODEL.md) identifies

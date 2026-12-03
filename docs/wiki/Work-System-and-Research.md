@@ -55,6 +55,12 @@ accumulated evidence changes the whole roadmap; it is not routine task selection
 [Simulation Design](../../playbook/SIMULATION_DESIGN.md) provides bounded
 scenario tests rather than assuming plausible output is production proof.
 
+A separate mission/multi-task goal object (6.34) is conditional on real loss
+of parent intent despite existing project/task references. Use the existing
+roadmap, decisions and task dependencies first. The
+[direction checklist](../../work/roadmaps/CAPABILITY_CHECKLIST.md#direction-and-continuity)
+owns the trigger; do not create a duplicate lifecycle.
+
 ## Research program
 
 The [comparative work-system study](../../work/research/2026-11-26-work-system-research.md)
@@ -78,13 +84,21 @@ historical routes, not this summary.
 
 ### Emerging research, not operating policy
 
-The separate [Intrinsic Inquiry research candidate](https://github.com/BigCatMellow/MAPSL/blob/3c3c89f969617402fb5d550acbab7bb5348c7bd6/work/research/2026-12-03-intrinsic-inquiry.md)
+The separate [Intrinsic Inquiry research candidate](https://github.com/BigCatMellow/MAPSL/blob/7ce91f3e81581419668f0997da7322459b973962/work/research/2026-12-03-intrinsic-inquiry.md)
 explores evidence-triggered curiosity and selection of worthwhile questions
-under an approved objective. It is not adopted, consciousness, independent
-terminal goals or continuous autonomous activity. The existing THINK, PLAN,
+under an approved objective. It is not adopted and does not imply consciousness, independent
+terminal goals or continuous autonomous activity. The December 3 research
+branch records scripted development fixtures, not actual agent performance.
+The batch-edit sensitivity check shows that apparent inquiry savings can vanish
+when the direct baseline has realistic tools. Independent held-out fixture
+review and a real model trial remain pending. The existing THINK, PLAN,
 Emergence and Research methods are its incumbent control. Prime, competitor
 mechanisms and proposed GROW remain research inputs; do not introduce another
 operating stage without evidence and review.
+
+See [Evaluation and Controlled Improvement](Evaluation-and-Controlled-Improvement.md)
+for the distinction between deterministic tests, controlled agent work and
+production outcomes, and the conditions for promoting a tested change.
 
 ## Historical names and provenance
 
