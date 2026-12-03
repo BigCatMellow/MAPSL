@@ -120,6 +120,15 @@ so GitHub account identity alone cannot prove reviewer independence. The
 committed evidence binds a named independent reviewer and exact reviewed head;
 the operating process must still ensure the reviewer is genuinely separate.
 
+### Risk-specific review lenses
+
+Use the risks of the actual change to choose functional, security,
+data-loss, privacy, release or visual verification questions. A single
+independent reviewer may cover several lenses; another reviewer must earn
+its cost. Review the actual user-visible acquisition/install/run path when
+release artifacts can differ from the source. Historical evidence for these
+principles is routed in [Design History and Recovered Ideas](Design-History-and-Recovered-Ideas.md).
+
 ## Risk and change control
 
 The [Risk and Change](../../playbook/RISK_AND_CHANGE.md) method identifies

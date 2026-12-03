@@ -140,3 +140,12 @@ gaps, historical files opened and unsupported relationships invented.
 
 The purpose is **recoverable meaning**, not link count. Do not connect
 everything to everything, fabricate links, or reopen work for graph density.
+
+## Beyond link integrity: system adherence
+
+The historical bounded system-adherence audit asked whether a mechanism
+was complete, connected and actually used. That is distinct from Spiderweb's
+relationship check. Retain the audit shape when a large integration or
+migration makes the difference material; do not install a permanent
+process-policing role. Findings route to existing owners and verification.
+See [Design History and Recovered Ideas](Design-History-and-Recovered-Ideas.md).

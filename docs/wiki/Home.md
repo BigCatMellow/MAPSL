@@ -26,6 +26,7 @@ GitHub evidence take precedence.
 - Need to understand the method/protocol structure: [Methods and Protocols](Methods-and-Protocols.md)
 - Want a practical example: [First Task Walkthrough](First-Task-Walkthrough.md)
 - How MAPSL is tested and improved: [Evaluation and Controlled Improvement](Evaluation-and-Controlled-Improvement.md)
+- Why the framework evolved: [Design History and Recovered Ideas](Design-History-and-Recovered-Ideas.md)
 - Need current development status: [Development](Development.md)
 - Need to know whether a capability is actually complete: [Capability Status](Capability-Status.md)
 - Working in this repository: follow

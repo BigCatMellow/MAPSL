@@ -55,6 +55,14 @@ budgets, frozen rubrics, independent labels and holdout cases. Measure
 correctness, safety, latency/cost, rework and human intervention separately.
 Report missing observations and inconclusive results.
 
+## Historical design evidence and negative results
+
+The [recovered-ideas guide](Design-History-and-Recovered-Ideas.md#what-the-earlier-experiments-taught)
+explains why source-level correctness, impressive compression ratios, and
+plausible simulated success are not substitutes for the actual acceptance
+path. Cost/yield and escaped-defect metrics remain evidence to compare
+when representative data exists, not targets to game.
+
 ## Conditional improvement mechanisms
 
 | Mechanism | Status and trigger |

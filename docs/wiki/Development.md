@@ -47,6 +47,12 @@ The [source catalog](../../playbook/SOURCE_CATALOG.md) and
 [history audit](../../migration/history-evidence.md) preserve older mechanisms
 without implying they are current dependencies.
 
+The [design history and recovered ideas](Design-History-and-Recovered-Ideas.md)
+guide connects the historical architecture, source audit, future-ideas
+backlog and competitor research to their current owners. It also identifies
+unresolved historical evidence rather than silently converting it into
+finished capability claims.
+
 ## Where to verify
 
 | Question | Source |

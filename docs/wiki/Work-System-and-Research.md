@@ -102,6 +102,8 @@ production outcomes, and the conditions for promoting a tested change.
 
 ## Historical names and provenance
 
+For original names, their rationale and successor routes, see [Design History and Recovered Ideas](Design-History-and-Recovered-Ideas.md).
+
 The [source catalog](../../playbook/SOURCE_CATALOG.md),
 [history evidence](../../migration/history-evidence.md) and
 [branch evidence](../../migration/branch-evidence.md) map prior mechanisms to

@@ -14,7 +14,7 @@ appropriate for durable concurrent ownership/recovery, not every request.
 [Model Capability Routing](../../playbook/MODEL_CAPABILITY_ROUTING.md) separates
 model, harness and runtime: a model reasons, a harness supplies interaction
 and tool behavior, and a runtime provides execution. Competence belongs to
-the actual combination plus context and tools. The retained historical HPOM
+the actual combination plus context and tools. The retained historical Human-Paced Orchestration Model (HPOM)
 heuristic was consolidated into this method, not a required standalone system.
 [Source catalog](../../playbook/SOURCE_CATALOG.md) preserves provenance.
 
@@ -85,3 +85,13 @@ canonical ownership and dependency, approval and review waits. The
 signal feed is not wired; capability 6.20 is conditional. Do not treat a
 message, silent session or advisory as proof that a worker is stuck. Inspect
 actual state and use the bounded recovery or reassignment route.
+
+## Human-paced design and historical browser roles
+
+The [design history](Design-History-and-Recovered-Ideas.md) explains why the
+old fixed model tiers, Command Center cockpit and browser roles
+(TOWER, ANVIL/FOUNDRY, SENTINEL, SWITCHYARD) are not universal MAPSL
+requirements. Their useful principles survive in bounded worker routing,
+explicit role binding, separate feature/integrated review and dependency-first
+coordination. Current authority and the actual target project determine the
+applicable roles, not a historical label.
