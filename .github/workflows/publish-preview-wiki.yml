@@ -1,0 +1,62 @@
+name: Publish MAPSL development-preview wiki
+
+on:
+  push:
+    branches:
+      - docs/wiki-publish
+    paths:
+      - .github/workflows/publish-preview-wiki.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mapsl-preview-wiki
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: ${{ github.repository == 'BigCatMellow/MAPSL' && github.ref == 'refs/heads/docs/wiki-publish' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      WIKI_SOURCE_REVISION: 'e910287d0d2e10ca8299ab0bb9dbc6098daa499e'
+    steps:
+      - name: Check out exact authorized documentation revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ env.WIKI_SOURCE_REVISION }}
+          persist-credentials: false
+
+      - name: Validate and project development-preview pages
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$WIKI_SOURCE_REVISION"
+          grep -Fq 'still a migration candidate' docs/wiki/Home.md
+          mkdir projected-wiki
+          python3 tools/project_wiki_links.py projected-wiki "$GITHUB_REPOSITORY" "$WIKI_SOURCE_REVISION"
+          test -f projected-wiki/Home.md
+          test -f projected-wiki/_Sidebar.md
+          test "$(find projected-wiki -maxdepth 1 -type f -name '*.md' | wc -l)" -eq 13
+          printf '\n---\nDevelopment preview from [documentation revision %s](https://github.com/%s/tree/%s). Publication does not authorize runtime cutover.\n' "$WIKI_SOURCE_REVISION" "$GITHUB_REPOSITORY" "$WIKI_SOURCE_REVISION" >> projected-wiki/Home.md
+
+      - name: Publish wiki only, preserve unrelated pages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git clone "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" wiki-out
+          cp projected-wiki/*.md wiki-out/
+          cd wiki-out
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- '*.md'
+          git diff --cached --stat
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish MAPSL development preview from $WIKI_SOURCE_REVISION"
+            git push origin HEAD
+          fi
+          local_head="$(git rev-parse HEAD)"
+          remote_head="$(git ls-remote origin HEAD | cut -f1)"
+          test "$local_head" = "$remote_head"
+          echo "Verified remote wiki HEAD: $remote_head"
