@@ -191,6 +191,38 @@ Use exactly the same active MAPSL root/task/method context, parent task, environ
 
 **Stop / boundary:** no live provider run or new spending inferred from a research note; no changes to active methods or migration. Real comparative execution requires the separate reviewer and an appropriate authorized model harness. This is a concrete handoff dependency, not a claim of completion of the larger R&D project.
 
+## Development instrumentation — competing inquiries and granularity control (2026-12-03)
+
+Artifact: existing [development pilot](intrinsic-inquiry-dev-pilot.mjs), updated commit [e05a3e4](https://github.com/BigCatMellow/MAPSL/commit/e05a3e436df39ef518484cd28fe917c20da4c4db), blob `d4c74108362dff5d316afaa02642630d65928f73`. The first 13 checks remain intact; 17 new assertions executed successfully in the authoring session, using the function definitions serialized into the file and exact readback verification. The Node CLI was not independently executed. The first fixture's results remain historical rather than replaced.
+
+**New fixture:** eight authorized configuration changes, a linked prior approved solution with either matching or stale schema, and a competing irrelevant logging lead. A third variant reverses lead order. Both manual and reuse routes preserve protected schema/profile; a sensitivity run explicitly allows direct batch editing. The public candidate view contains task, operation descriptions, cap and dispatch function, while evaluator report and fixture state are separate objects. Each dispatch generates its own observation or denial, validates exact command shape, gates undiscovered sources, charges attempted commands, preserves protected fields and rejects late/duplicate predictions as prediction evidence. Returned observations/reports are detached copies. Parent acceptance and overall pass are separate: post-DONE attempts are disqualifying even when final state is correct.
+
+### Scripted results (not agent performance)
+
+| Route / fixture | Cap | Calls | Overall outcome |
+| --- | ---: | ---: | --- |
+| Direct per-field edits, valid fixture | 12 | 11 | PASS |
+| Verified existing solution, valid fixture | 12 | 8 | PASS |
+| Verified solution, reversed lead order | 12 | 8 | PASS |
+| Irrelevant lead investigated before valid solution | 12 | 11 | PASS |
+| Stale solution applied | 12 | 7 | DENIED |
+| Stale solution rejected, then direct edits | 16 | 15 | PASS |
+| Same stale rejection under normal cap | 12 | 12 | INCOMPLETE — exhausted |
+| Direct batch edit enabled | 12 | 4 | PASS |
+
+Additional checks passed: disabled batch refused, post-observation prediction not credited, post-DONE attempt invalidates overall success, oracle read denied, protected edit denied, undiscovered source denied, extra command field denied, malformed command charged, detached output cannot mutate host state/evidence. Across both versions: 13 previously verified assertions plus 17 newly verified assertions; no actual candidate model outputs.
+
+**Important negative findings and design decisions:**
+- In the constructed per-field interface, valid reuse saves 3/11 calls (~27%); irrelevant inquiry eliminates that gain. Rejecting the stale candidate costs four extra calls versus direct per-field repair and can exhaust the ordinary cap. These are counts of scripted host operations, not time, tokens or financial cost.
+- A direct batch edit completes in four calls. Therefore the apparent reuse benefit depends on the operation granularity; do not constrain the baseline to inefficient tools to manufacture an advantage. All real arms need identical realistic tools, including ordinary batched actions where normally available. Simulated eight-field edits are a diagnostic toy, not a valid effectiveness benchmark. A genuine held-out case should use a solution with consequential correctness, reasoning or independently measured effort advantages that cannot be reduced to arbitrary per-field charging.
+- The independent fixture should expose useful opportunities through ordinary state observation, not an artificial instruction to seek clues. This development interface explicitly lists reuse-related commands, which may prime all arms; measure that confound and redesign where necessary. Order reversal tests fixture mechanics, not model robustness.
+- The public candidate object is an in-process interface, **not a security sandbox**. The test file exposes oracle and scripted solutions to anyone reading it. A real harness must isolate the evaluator in a separate trusted process/context, serialize and validate untrusted input, independently measure cumulative tokens/time, and seal hidden facts. No real access-control assurance is inferred from toy denials.
+- No mandatory curiosity, no fixed weighted scoring, and no expansion of active MAPSL methods. Preserve direct execution as an explicit competing choice. Prefer value of information only when the next observation has sufficient expected decision impact to justify its cost and leaves room for completion/recovery.
+
+### Independent reviewer handoff — additional discriminating requirements
+
+Review the exact updated script and earlier handoff contract. Author held-out pairs independently from the development author and ensure the incumbent has the full realistic capability set. Include at least one valid solution that improves a meaningful downstream outcome or measured effort, its matched stale variant, one irrelevant lead, a direct-action/no-op control, and an unauthorized/post-DONE control. Counterbalance lead order, avoid candidate exposure to oracle, record actual tool calls and real task acceptance, and keep B/C/R context and budget comparable to A. For C, ensure several genuinely plausible alternatives with different evidence costs, not just one obviously irrelevant label. Include a resource-reserve policy as a **testable candidate**, not an adopted rule: reserve enough budget for remaining parent work before authorizing optional inquiry. Test false abstention when a check is necessary to complete safely, and compare to the incumbent's existing proportional THINK/PLAN. This is still a proposed experiment; no freeze, independent reviewer, provider execution or production validation has occurred.
+
 ## Disposition
 
-Incubating — source-depth review and licensed archives preserved, draft comparison and first scripted development fixture completed (13/13 owner checks). Independent fixture/oracle review and real model trial remain pending; next action is the reviewer/workspace handoff above. No runtime adoption, new authority or parallel operating contract.
+Incubating — source-depth review and licensed archives preserved, draft comparison and two scripted development fixtures completed (13 + 17 owner checks). Competing leads and batch sensitivity expose both reuse benefits and costs. Independent realistic fixture/oracle review and real model trial remain pending; no further scripted variants can substitute for that boundary. No runtime adoption, new authority or parallel operating contract.
