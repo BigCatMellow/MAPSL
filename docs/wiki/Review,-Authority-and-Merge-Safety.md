@@ -35,6 +35,20 @@ receive the task contract, exact output/revision, acceptance criteria, evidence,
 and only the necessary reference material—not the author's entire reasoning
 history.
 
+## Tenth Seat Review
+
+Ordinary independent review checks correctness. The
+[Tenth Seat method](../../playbook/TENTH_SEAT_REVIEW.md) additionally asks a
+separate agent to articulate the strongest credible opposing case when either
+of two narrow triggers applies: a zero-finding review that flips a durable
+status claim to settled, or a substantively clean trajectory check after two
+passes that each found a real issue. Record the minority report whether or not
+it changes the decision. It is not a veto, a requirement to disagree, or a
+routine review stage.
+
+The source protocol is a modern constructed method inspired by historical
+ideas, not a verified industry standard or authentic historical procedure.
+
 ## Revision-bound evidence and revalidation
 
 Review evidence is bound to the code state the reviewer inspected. If a PR is
@@ -105,6 +119,16 @@ review evidence. The connected GitHub identity may be shared by several agents,
 so GitHub account identity alone cannot prove reviewer independence. The
 committed evidence binds a named independent reviewer and exact reviewed head;
 the operating process must still ensure the reviewer is genuinely separate.
+
+## Agentic security
+
+The [threat model](../../work/security/AGENTIC_THREAT_MODEL.md) identifies
+instruction hijacking, identity confusion, excessive privilege, stale
+authority, poisoned context/Skills and unsafe automation. Canonical task
+policy and operator approval outrank text from any tool, file or agent.
+The [runtime controls guide](Runtime-Architecture-and-Controls.md) distinguishes
+enforced boundaries from planned or opt-in controls; this is not a security
+certification.
 
 ## HOLD, STOP, and operator acknowledgement
 

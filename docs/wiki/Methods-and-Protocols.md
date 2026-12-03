@@ -92,6 +92,17 @@ analysis, see [Spiderweb and Information Architecture](Spiderweb-and-Information
 Do not invoke a method merely because it exists. Capability, tools, diagnostics,
 review, and historical precedent do not create permission.
 
+## Named mechanisms beyond the method map
+
+The [Work System and Research](Work-System-and-Research.md) page explains
+THINK, PLAN, DO, JUDGE and LEARN and the supporting context/research functions.
+[Orchestration and Worker Routing](Orchestration-and-Worker-Routing.md)
+explains the retained HPOM concept, bounded workers and decision providers.
+[Spiderweb and Information Architecture](Spiderweb-and-Information-Architecture.md)
+covers knowledge integrity and Digital Fungus. The [runtime map](Runtime-Architecture-and-Controls.md)
+covers deterministic control and evidence. These are orientation routes, not
+additional operating contracts.
+
 ## Important subprotocols and enforced gates
 
 Some operationally important procedures live inside broader owners rather than as

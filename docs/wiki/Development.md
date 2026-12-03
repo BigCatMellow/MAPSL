@@ -41,6 +41,12 @@ frozen tests. The comparative benchmark in
 unexecuted and gated. More tests or capabilities do not establish overall
 comparative benefit in autonomy, correctness, time or cost.
 
+For the full system loop, research areas, historical concept routes and
+unadopted inquiry work, see [Work System and Research](Work-System-and-Research.md).
+The [source catalog](../../playbook/SOURCE_CATALOG.md) and
+[history audit](../../migration/history-evidence.md) preserve older mechanisms
+without implying they are current dependencies.
+
 ## Where to verify
 
 | Question | Source |

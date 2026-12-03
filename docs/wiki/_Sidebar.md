@@ -4,11 +4,14 @@
 - [Home](Home.md)
 - [What MAPS_L Is](What-MAPS_L-Is.md)
 - [First Task Walkthrough](First-Task-Walkthrough.md)
+- [Work System and Research](Work-System-and-Research.md)
 - [THINK and PLAN](Methods-and-Protocols.md#think-and-plan)
 - [Methods and Protocols](Methods-and-Protocols.md)
 - [Spiderweb and Information Architecture](Spiderweb-and-Information-Architecture.md)
 
 **How it works**
+- [Orchestration and Worker Routing](Orchestration-and-Worker-Routing.md)
+- [Runtime Architecture and Controls](Runtime-Architecture-and-Controls.md)
 - [Task, Run and Flow Lifecycle](Task,-Run-and-Flow-Lifecycle.md)
 - [Execution, Recovery and Worktrees](Execution,-Recovery-and-Worktrees.md)
 - [Context, Memory, Skills and Capabilities](Context,-Memory,-Skills-and-Capabilities.md)

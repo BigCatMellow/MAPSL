@@ -44,6 +44,12 @@ guessing and prove success. It is different from run binding:
 - **Run binding:** what exact task revision, context, scope, worker, Git base,
   worktree, and limits did this attempt receive?
 
+AGI means **Agent-Grade Instructions**, not artificial general intelligence.
+The [AGI Standard](../../playbook/AGI_STANDARD.md) specifies ten core fields,
+conditional extensions and fresh-agent checks. A request compiler converts
+human intent and live evidence into those existing fields without expanding
+permission. See [Work System and Research](Work-System-and-Research.md#request-compilation-and-agi).
+
 ## Runs and session lineage
 
 For consequential, resumable, or drift-sensitive work, `maps flow start`

@@ -1,0 +1,98 @@
+# Work System and Research
+
+MAPSL is a coherent work system, not just a task runner. The original
+[system map and comparative study](../../work/research/2026-11-26-work-system-research.md)
+describe THINK → PLAN → DO → JUDGE → LEARN, supported throughout by research,
+context, memory and governance. These are functions, not five mandatory
+separate agents, daemons or runtime commands.
+
+Back to [Home](Home.md).
+
+## The operating cycle
+
+| Function | Purpose and existing owner |
+| --- | --- |
+| THINK | Question the frame, test alternatives, expose uncertainty. [Decisions and Safety](../../playbook/DECISIONS_AND_SAFETY.md#think--reasoning-and-judgment). |
+| PLAN | Define DONE and proof, plan backward, shape the next wave and adapt. [Project Bootstrap](../../playbook/PROJECT_BOOTSTRAP.md#plan--proportional-adaptive-planning). |
+| DO | Execute within a bounded task; recover from failure. [Task Lifecycle](../../playbook/TASK_LIFECYCLE.md) and [Execution Integrity](../../playbook/EXECUTION_INTEGRITY.md). |
+| JUDGE | Verify observable evidence, evaluate independently when required, correct blocking findings. [Checks and Balances](../../docs/CHECKS_AND_BALANCES.md). |
+| LEARN | Capture failures, derive reusable lessons, freeze regressions and evaluate candidates. [Repair and Learning](../../playbook/REPAIR_AND_LEARNING.md) and [Emergence](../../playbook/EMERGENCE.md). |
+| RESEARCH | Resolve material questions with authoritative sources, provenance, disagreements and explicit uncertainty. [Research](../../playbook/RESEARCH.md). |
+| CONTEXT / MEMORY | Deliver required inputs and trusted guidance with provenance and bounded retrieval. [Context, Memory, Skills and Capabilities](Context,-Memory,-Skills-and-Capabilities.md). |
+| GOVERNANCE | Keep every decision, action and promotion inside human-approved authority. [Review and Authority](Review,-Authority-and-Merge-Safety.md). |
+
+A local failure returns to DO; a dependency or granularity problem returns
+to PLAN; evidence against the strategy returns to THINK. JUDGE and LEARN
+do not create permission to take new actions. Clear low-risk work need not
+invoke every named method.
+
+## Request compilation and AGI
+
+[Request Compilation](../../playbook/REQUEST_COMPILATION.md) converts a
+normal-language request plus current project state into an existing bounded
+task contract. It carries forward approved authority, narrows output scope,
+identifies dependencies, acceptance and evidence, and marks real escalation
+boundaries. The rendered prompt is a view, not a competing source of truth.
+
+AGI stands for Agent-Grade Instructions. Its ten core fields are outcome,
+owner, sources, preconditions, work boundary, inherited decision authority,
+acceptance criteria, verification, review and recovery/escalation. Conditional
+extensions cover material environment, rollback, side effects and other
+constraints. The [AGI Standard](../../playbook/AGI_STANDARD.md) owns readiness
+and the [task template](../../templates/task.md) records it. Readiness is not
+authorization.
+
+## From strategy to execution
+
+[Project Bootstrap](../../playbook/PROJECT_BOOTSTRAP.md) begins with reality
+and defines the destination. [Roadmap and ProjectUpdater](../../playbook/ROADMAP_AND_PROJECTUPDATER.md)
+describes backward planning, forward phases, dependency-aware first waves and
+mission-meeting challenge for consequential projects. ProjectUpdater is a
+checklist representation/import route, not canonical mutable task truth.
+[Program Steering](../../playbook/PROGRAM_STEERING.md) chooses the next eligible
+task. [Trajectory Check](../../playbook/ROADMAP_TRAJECTORY_CHECK.md) asks whether
+accumulated evidence changes the whole roadmap; it is not routine task selection.
+[Simulation Design](../../playbook/SIMULATION_DESIGN.md) provides bounded
+scenario tests rather than assuming plausible output is production proof.
+
+## Research program
+
+The [comparative work-system study](../../work/research/2026-11-26-work-system-research.md)
+examines RESEARCH, CONTEXT/MEMORY, DO, JUDGE, LEARN and governance using
+pinned upstream evidence and matched controls. It preserves negative results.
+Examples include ReAct's evidence-driven reasoning, source-linked compaction,
+earlier failure diagnosis and scoped lessons. Adoption depends on measured
+benefit, safety and review. The original THINK/PLAN research remains provenance.
+
+| Research area | Evidence or next question |
+| --- | --- |
+| Skill routing | Explicit-first routing has measured strengths and synonym/ambiguity misses. |
+| Semantic retrieval | Failed hard-negative and temporal-source tests; evaluation only. |
+| Handoff/context | Test preservation of required authority and evidence with fewer irrelevant inputs. |
+| Runtime/evaluation | Bind actual harness configuration to real runs before comparative claims. |
+| Overall effectiveness | [Benchmark PR #341](https://github.com/BigCatMellow/MAPS_Lean/pull/341) remains gated and unexecuted. |
+
+The [R&D report](../../work/research/2026-11-26-rd-status.md) and
+[research router](../../work/research/README.md) own measured results and
+historical routes, not this summary.
+
+### Emerging research, not operating policy
+
+The separate [Intrinsic Inquiry research candidate](https://github.com/BigCatMellow/MAPSL/blob/3c3c89f969617402fb5d550acbab7bb5348c7bd6/work/research/2026-12-03-intrinsic-inquiry.md)
+explores evidence-triggered curiosity and selection of worthwhile questions
+under an approved objective. It is not adopted, consciousness, independent
+terminal goals or continuous autonomous activity. The existing THINK, PLAN,
+Emergence and Research methods are its incumbent control. Prime, competitor
+mechanisms and proposed GROW remain research inputs; do not introduce another
+operating stage without evidence and review.
+
+## Historical names and provenance
+
+The [source catalog](../../playbook/SOURCE_CATALOG.md),
+[history evidence](../../migration/history-evidence.md) and
+[branch evidence](../../migration/branch-evidence.md) map prior mechanisms to
+their current owners or retained reference. The Harada full-map candidate
+reinforces acceptance dimensions, not a parallel backlog; see the
+[master roadmap](../../work/roadmaps/00-MASTER-MAPS-CAPABILITY-ROADMAP.md#full-system-acceptance-dimensions).
+Historical HPOM routing is consolidated into model capability routing.
+Older architectures and project-specific pilots are not required dependencies.

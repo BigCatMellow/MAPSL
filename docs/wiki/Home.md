@@ -19,8 +19,10 @@ GitHub evidence take precedence.
 
 - New to the system: [What MAPS_L Is](What-MAPS_L-Is.md)
 - Keeping project knowledge connected: [Spiderweb and Information Architecture](Spiderweb-and-Information-Architecture.md)
+- Full work system: [Work System and Research](Work-System-and-Research.md)
 - Reasoning and planning: [THINK and PLAN](Methods-and-Protocols.md#think-and-plan)
-- Implementation: [Runtime component map](../../runtime/README.md#how-the-framework-connects)
+- Implementation: [Runtime Architecture and Controls](Runtime-Architecture-and-Controls.md)
+- Multi-agent work: [Orchestration and Worker Routing](Orchestration-and-Worker-Routing.md)
 - Need to understand the method/protocol structure: [Methods and Protocols](Methods-and-Protocols.md)
 - Want a practical example: [First Task Walkthrough](First-Task-Walkthrough.md)
 - Need current development status: [Development](Development.md)
@@ -87,6 +89,8 @@ verification failure mode.
   capture, recurrence handling, and frozen regression cases
 - [Spiderweb and Information Architecture](Spiderweb-and-Information-Architecture.md) — meaningful relationships, lifecycle, provenance, and retrieval cost
 - [Operator and Developer Tools](Operator-and-Developer-Tools.md) — installation, tests, housekeeping and common operator surfaces
+
+The three complementary guides cover the overall [work system](Work-System-and-Research.md), [worker orchestration](Orchestration-and-Worker-Routing.md), and [runtime architecture](Runtime-Architecture-and-Controls.md). The [method map](Methods-and-Protocols.md#method-map) routes to every canonical playbook owner.
 
 ## Rules that prevent common failures
 

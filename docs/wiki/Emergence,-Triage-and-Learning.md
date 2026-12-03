@@ -130,6 +130,15 @@ unverified, overdue, or stale entries. Closing requires a concrete
 countermeasure, live verification, disposed follow-ups, and—where the fix must
 be observed over time—three clean trajectory arcs with no recurrence.
 
+## Outcomes are not the same as completion
+
+A reviewed task reaching DONE establishes its acceptance at that time. Later
+real-world observations may show success or failure. The runtime records these
+as append-only outcomes without silently reopening tasks or changing prior
+reviews. Severe or recurring failures may justify a frozen case and a reviewed
+lesson candidate. See [runtime outcome feedback](../../runtime/README.md#outcome-feedback)
+and [Work System and Research](Work-System-and-Research.md).
+
 ## Frozen regression cases
 
 A severe or repeated real incident can be converted into a deterministic

@@ -28,6 +28,18 @@ real provider sessions.
 Windows currently uses the manual control-plane setup route rather than the
 Bash installer.
 
+## Portable use in another project
+
+The [portable deployment guide](../../docs/FRESH_INSTALL.md#external-git-project-portable-markdown-convention-candidate)
+explains the separate Markdown-only setup. The
+[preflight](../../scripts/portable_target_preflight.py) inspects distinct
+existing Git roots; [initializer](../../scripts/portable_target_init.py)
+previews by default and creates only missing project-local files on explicit
+apply. It does not install runtime state, hooks, CI or provider sessions and
+does not transfer MAPSL authority. Apply currently requires Linux/macOS;
+the runtime itself has a manual Windows setup route. Disposable target proof
+is not an authorized external-project pilot.
+
 ## CLI discovery
 
 The current top-level runtime CLI is:
