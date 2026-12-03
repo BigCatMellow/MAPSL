@@ -10,6 +10,18 @@ keeps work aligned across agents, tools, sessions, failures, and time.
 
 Back to [Home](Home.md).
 
+## Why build MAPSL?
+
+The objective is to help capable AI workers complete real work with minimal
+unnecessary intervention while preserving human authority. The framework
+targets reasoning/planning quality, reliability, continuity, efficiency,
+adaptability, controlled learning, usability and safety. It is not a claim
+of model consciousness or intrinsic motivation. Comparative performance
+against competent ordinary agent-assisted work remains unproven.
+
+MAPSL is the successor repository; MAPS_L is the retained operating method.
+See [Development](Development.md) for the migration status.
+
 ## The problem it addresses
 
 An agent can produce useful work and still fail operationally:

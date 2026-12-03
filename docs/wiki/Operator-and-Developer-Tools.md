@@ -38,7 +38,7 @@ python -m runtime.cli --help
 
 Its important surface groups include task creation/shaping/claim/submission,
 trace and status, context planning, runs and session binding, recovery, flow,
-review, outcomes, operators, Skills, and frozen regression cases.
+review, outcomes, operators, Skills, lessons, and frozen regression cases.
 
 Use the subcommand's live `--help` before executing a state-changing or
 enforcement path. The Wiki explains intent and boundaries; the CLI defines the
@@ -74,8 +74,8 @@ handles two narrow, mechanical GitHub backlog problems:
   prior branch history identifies one unambiguous new base.
 
 It never merges, approves, closes, or edits PR content. Normal invocation is a
-dry run; `--apply` performs only those bounded changes. The scheduled workflow
-is a safety floor, not a substitute for a live integration/backlog rescan.
+dry run; `--apply` performs only those bounded changes. The tool is in the candidate; do not assume a scheduled successor workflow
+is active. Inspect live GitHub state.
 
 ## Stale-worktree reporting
 
@@ -112,6 +112,14 @@ By default it excludes:
 Worktrees can be included deliberately with `--include-worktrees`. Spiderweb
 findings remain advisory evidence until current sources confirm a real defect
 and a separately authorized repair path handles it.
+
+## Wiki maintenance
+
+The canonical wiki source is [docs/wiki](../../docs/wiki). The
+[projection tool](../../tools/project_wiki_links.py) validates relative
+targets and pins repository links to the published revision. The
+[publication workflow](../../.github/workflows/sync-wiki.yml) requires
+successor main and MAPS_WIKI_PUBLISH=ON. Do not enable it before cutover.
 
 ## Merge gate
 

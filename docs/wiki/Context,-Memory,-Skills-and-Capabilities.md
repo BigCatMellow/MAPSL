@@ -91,10 +91,10 @@ The guard currently trusts the renderer's boolean claim about whether content
 was embedded; it does not independently parse the message body to prove that
 claim.
 
-**Capability 6.22 remains IN PROGRESS.** The production caller and fail-closed
-path are merged, but the checklist still requires the first real
-`BEFORE_SEND`/memory-provenance exposure. Implementation alone did not close the
-row.
+The source had not closed 6.22. The November 30 candidate records scoped
+VERIFIED evidence: the real guarded send seam is exercised with fake transport;
+the provenance-denial branch requires injected mis-assembly. This is not a
+live-provider delivery proof. See [tests](../../tests/test_sec5_learning_operator_route.py).
 
 ## Skill discovery and progressive loading
 
@@ -143,7 +143,7 @@ Once the authorized-operator registry is seeded, every lifecycle-transition
 verb requires an authorized `--actor`. With an empty registry, this identity
 gate is currently disabled; see [Review, Authority and Merge Safety](Review,-Authority-and-Merge-Safety.md).
 
-Capability 6.10 remains **IN PROGRESS** because the wider supply-chain control
+Capability 6.10 is **FINISH** in the successor checklist because the wider supply-chain control
 model is not complete, including third-party manifest/countersign behavior and
 some activation/enforcement gaps.
 
@@ -177,7 +177,7 @@ Limits that should not be overstated:
 - the capability check currently occurs at context-plan assembly rather than as
   a universal tool-call sandbox.
 
-Capability 6.24 therefore remains **IN PROGRESS**.
+Capability 6.24 therefore remains **FINISH** in the successor checklist.
 
 Sources: current
 [`runtime/context_builder.py`](../../runtime/context_builder.py),

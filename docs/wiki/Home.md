@@ -1,4 +1,4 @@
-# MAPS_L
+# MAPSL — Project Wiki
 
 MAPS_L is a provider-neutral operating system around capable AI workers. It
 combines task truth, bounded authority, orchestration, reusable methods,
@@ -13,9 +13,13 @@ in this repository, current
 approved roadmap/task scope, runtime state, merged code/tests, and current
 GitHub evidence take precedence.
 
+> **Development status:** MAPSL is the controlled successor to [MAPS_Lean](https://github.com/BigCatMellow/MAPS_Lean), still a migration candidate rather than a released or cut-over system. See [Development](Development.md) for branch status and [Capability Status](Capability-Status.md) for scoped evidence.
+
 ## Start here
 
 - New to the system: [What MAPS_L Is](What-MAPS_L-Is.md)
+- Reasoning and planning: [THINK and PLAN](Methods-and-Protocols.md#think-and-plan)
+- Implementation: [Runtime component map](../../runtime/README.md#how-the-framework-connects)
 - Need to understand the method/protocol structure: [Methods and Protocols](Methods-and-Protocols.md)
 - Want a practical example: [First Task Walkthrough](First-Task-Walkthrough.md)
 - Need current development status: [Development](Development.md)

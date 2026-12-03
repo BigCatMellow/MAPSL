@@ -68,10 +68,10 @@ It is valid to conclude that no material synthesis exists. The pass uses
 compact trustworthy summaries first and opens deeper source material only for
 promising candidates.
 
-Cross-root synthesis is current behavior from merged PR #315. It did not expand
-Capture or Promote authority.
+Cross-root synthesis was merged in MAPS_Lean PR #315 and retained in the
+successor candidate. It did not expand Capture or Promote authority.
 
-## Established-mechanism supersession authority is current behavior
+## Established-mechanism supersession
 
 [Source PR #319](https://github.com/BigCatMellow/MAPS_Lean/pull/319) is **merged**
 (commit `69d6497`, 2026-09-09). Emergence may now explicitly challenge,
@@ -146,6 +146,14 @@ An incident becomes an operational lesson only when it generalizes beyond its
 local fix. That reusable claim enters the Emergence lifecycle; it is not copied
 into startup guidance automatically. Promotion and retirement remain deliberate
 operator decisions.
+
+The integration candidate provides `maps lesson list|show|promote|retire`.
+Promotion/retirement fail closed before operator registry genesis and require
+an authorized supplied actor inside the transaction after genesis. Guidance
+is scoped and freshness-aware; it cannot override policy. The registry does
+not authenticate the process/person supplying the actor ID. See
+[learning route evidence](../../work/tasks/sec5-learning-operator-route.md) and
+[operator limits](Review,-Authority-and-Merge-Safety.md#authorized-operators).
 
 Sources:
 [`playbook/EMERGENCE.md`](../../playbook/EMERGENCE.md),

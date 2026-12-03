@@ -44,8 +44,9 @@ The verifier resolves the reviewed code commit by skipping trailing
 review-evidence-only commits. A prior review can carry across a mechanical
 rebase when its recorded full commit ID identifies the same complete tree.
 This also covers rebases that changed parentage. Any substantive change
-needs fresh review. The standing merge gate separately requires authenticated
-GitHub approval on the live PR head.
+needs fresh review. The intended standing merge gate separately requires authenticated
+GitHub approval on the live PR head. Successor bootstrap and actual branch
+protection are not established by the design alone.
 
 See [the verifier](../../scripts/check_review_evidence.py) and
 [the review method](../../playbook/MODEL_CAPABILITY_ROUTING.md).

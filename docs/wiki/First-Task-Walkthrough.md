@@ -87,6 +87,10 @@ The purpose is not longer prompts. It is removing consequential ambiguity.
 
 ---
 
+Use [THINK](Methods-and-Protocols.md#think-and-plan) if the frame is uncertain;
+use PLAN only to the useful horizon. A broken report may need reproduction,
+a bounded fix and an output check rather than a multi-agent project.
+
 ## Step 3 — Choose the smallest useful operating depth
 
 ### Method-only

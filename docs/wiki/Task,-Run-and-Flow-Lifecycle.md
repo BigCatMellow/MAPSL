@@ -63,7 +63,7 @@ route a resume through guarded `HarnessService` behavior.
 ## Current `maps flow` verbs
 
 Capability row 6.21 remains **IN PROGRESS** because the family is not a full
-end-to-end lifecycle. The following verbs are implemented on `main`.
+end-to-end lifecycle. The following verbs exist in the successor candidate, not accepted on `main`.
 
 | Verb | What it does | Intentional stop boundary |
 | --- | --- | --- |
@@ -75,6 +75,19 @@ end-to-end lifecycle. The following verbs are implemented on `main`.
 
 There is no implemented `flow recover` verb. Review/recovery lifecycle
 composition remains one reason row 6.21 is not DONE.
+
+## Connected execution and validation
+
+Startup prepares inputs, then atomically commits claim, manifest and required
+environment evidence; failed startup leaves no new claim or run. The
+disposable smoke exercises routing, handoff, lease recovery, exact-run
+submission and independent review using local fixtures.
+
+The November 30 integration batch adds opt-in submit/review-start validation
+against the recorded EnvironmentSpec. Enforced non-PASSED results refuse the
+transition; advisory results are recorded without refusal. See
+[boundary validation](../../runtime/README.md#boundary-validation) and
+[Development](Development.md) for acceptance limits.
 
 ## Review-subject freshness
 

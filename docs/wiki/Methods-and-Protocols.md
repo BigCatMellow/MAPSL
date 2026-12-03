@@ -28,6 +28,26 @@ human authority
 A method may define how its own job is performed. It does not create new project
 scope merely because it exists.
 
+## THINK and PLAN
+
+These native methods do not require another system or planning ledger.
+
+| Method | Purpose | Trigger |
+| --- | --- | --- |
+| [THINK](../../playbook/DECISIONS_AND_SAFETY.md#think--reasoning-and-judgment) | Test the frame, competing explanations, alternatives and counterexamples. | Material ambiguity, competing evidence or a failing strategy. |
+| [PLAN](../../playbook/PROJECT_BOOTSTRAP.md#plan--proportional-adaptive-planning) | Define observable DONE and near-term executable work; adapt to evidence. | Durable project, material plan change or a real dependency/readiness gap. |
+
+For example, when a migration test fails, THINK distinguishes a missing
+dependency from a regression or invalid assumption. PLAN determines what that
+evidence changes about the next eligible action. If the fix is obvious,
+direct work is sufficient. Neither method grants permission.
+
+PLAN continues through steering, task lifecycle and trajectory checks.
+[Research](../../playbook/RESEARCH.md) supplies evidence; [Emergence](Emergence,-Triage-and-Learning.md)
+surfaces improvement candidates, not authorization. The
+[native method router](../../playbook/INDEX.md#native-think-and-plan-routes)
+owns the operating routes and historical provenance.
+
 ## Choosing a method
 
 Start with the concern, then use the one trigger row in the
