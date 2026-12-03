@@ -1,0 +1,1086 @@
+RESEARCH SOURCE SNAPSHOT — INERT REFERENCE ONLY
+Upstream: https://github.com/MineDojo/Voyager/tree/55e45a880755d0c8c66ca7fb5fe7962ac8974f89
+Retrieved: 2026-12-03
+License: MIT (full upstream license below).
+Selected original text files, unmodified within each delimited section. No dependency installation, runtime import, or instruction authority. Not a complete runnable package.
+
+===== BEGIN LICENSE | upstream git blob c28174867076bccdcfd1104d62d7e1d52bb7e30b =====
+MIT License
+
+Copyright (c) 2023 MineDojo Team
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+===== END LICENSE =====
+
+===== BEGIN voyager/agents/curriculum.py | upstream git blob 769c409f48536384cb16f7fe612c927e599d0d7d =====
+from __future__ import annotations
+
+import random
+import re
+
+import voyager.utils as U
+from voyager.prompts import load_prompt
+from voyager.utils.json_utils import fix_and_parse_json
+from langchain.chat_models import ChatOpenAI
+from langchain.embeddings.openai import OpenAIEmbeddings
+from langchain.schema import HumanMessage, SystemMessage
+from langchain.vectorstores import Chroma
+
+
+class CurriculumAgent:
+    def __init__(
+        self,
+        model_name="gpt-3.5-turbo",
+        temperature=0,
+        qa_model_name="gpt-3.5-turbo",
+        qa_temperature=0,
+        request_timout=120,
+        ckpt_dir="ckpt",
+        resume=False,
+        mode="auto",
+        warm_up=None,
+        core_inventory_items: str | None = None,
+    ):
+        self.llm = ChatOpenAI(
+            model_name=model_name,
+            temperature=temperature,
+            request_timeout=request_timout,
+        )
+        self.qa_llm = ChatOpenAI(
+            model_name=qa_model_name,
+            temperature=qa_temperature,
+            request_timeout=request_timout,
+        )
+        assert mode in [
+            "auto",
+            "manual",
+        ], f"mode {mode} not supported"
+        self.mode = mode
+        self.ckpt_dir = ckpt_dir
+        U.f_mkdir(f"{ckpt_dir}/curriculum/vectordb")
+        if resume:
+            print(f"\033[35mLoading Curriculum Agent from {ckpt_dir}/curriculum\033[0m")
+            self.completed_tasks = U.load_json(
+                f"{ckpt_dir}/curriculum/completed_tasks.json"
+            )
+            self.failed_tasks = U.load_json(f"{ckpt_dir}/curriculum/failed_tasks.json")
+            self.qa_cache = U.load_json(f"{ckpt_dir}/curriculum/qa_cache.json")
+        else:
+            self.completed_tasks = []
+            self.failed_tasks = []
+            self.qa_cache = {}
+        # vectordb for qa cache
+        self.qa_cache_questions_vectordb = Chroma(
+            collection_name="qa_cache_questions_vectordb",
+            embedding_function=OpenAIEmbeddings(),
+            persist_directory=f"{ckpt_dir}/curriculum/vectordb",
+        )
+        assert self.qa_cache_questions_vectordb._collection.count() == len(
+            self.qa_cache
+        ), (
+            f"Curriculum Agent's qa cache question vectordb is not synced with qa_cache.json.\n"
+            f"There are {self.qa_cache_questions_vectordb._collection.count()} questions in vectordb "
+            f"but {len(self.qa_cache)} questions in qa_cache.json.\n"
+            f"Did you set resume=False when initializing the agent?\n"
+            f"You may need to manually delete the qa cache question vectordb directory for running from scratch.\n"
+        )
+        # if warm up not defined, initialize it as a dict, else, initialize all the missing value as a default value
+        if not warm_up:
+            warm_up = self.default_warmup
+        self.warm_up = {}
+        if "optional_inventory_items" in warm_up:
+            assert core_inventory_items is not None
+            self._core_inv_items_regex = re.compile(core_inventory_items)
+            self.warm_up["optional_inventory_items"] = warm_up[
+                "optional_inventory_items"
+            ]
+        else:
+            self.warm_up["optional_inventory_items"] = 0
+        for key in self.curriculum_observations:
+            self.warm_up[key] = warm_up.get(key, self.default_warmup[key])
+        self.warm_up["nearby_blocks"] = 0
+        self.warm_up["inventory"] = 0
+        self.warm_up["completed_tasks"] = 0
+        self.warm_up["failed_tasks"] = 0
+
+    @property
+    def default_warmup(self):
+        return {
+            "context": 15,
+            "biome": 10,
+            "time": 15,
+            "nearby_blocks": 0,
+            "other_blocks": 10,
+            "nearby_entities": 5,
+            "health": 15,
+            "hunger": 15,
+            "position": 0,
+            "equipment": 0,
+            "inventory": 0,
+            "optional_inventory_items": 7,
+            "chests": 0,
+            "completed_tasks": 0,
+            "failed_tasks": 0,
+        }
+
+    @property
+    def curriculum_observations(self):
+        return [
+            "context",
+            "biome",
+            "time",
+            "nearby_blocks",
+            "other_blocks",
+            "nearby_entities",
+            "health",
+            "hunger",
+            "position",
+            "equipment",
+            "inventory",
+            "chests",
+            "completed_tasks",
+            "failed_tasks",
+        ]
+
+    @property
+    def progress(self):
+        return len(self.completed_tasks)
+
+    def render_system_message(self):
+        system_message = SystemMessage(content=load_prompt("curriculum"))
+        assert isinstance(system_message, SystemMessage)
+        return system_message
+
+    def render_observation(self, *, events, chest_observation):
+        assert events[-1][0] == "observe", "Last event must be observe"
+        event = events[-1][1]
+        biome = event["status"]["biome"]
+        time_of_day = event["status"]["timeOfDay"]
+        voxels = event["voxels"]
+        block_records = event["blockRecords"]
+        entities = event["status"]["entities"]
+        health = event["status"]["health"]
+        hunger = event["status"]["food"]
+        position = event["status"]["position"]
+        equipment = event["status"]["equipment"]
+        inventory_used = event["status"]["inventoryUsed"]
+        inventory = event["inventory"]
+
+        if not any(
+            "dirt" in block
+            or "log" in block
+            or "grass" in block
+            or "sand" in block
+            or "snow" in block
+            for block in voxels
+        ):
+            biome = "underground"
+
+        other_blocks = ", ".join(
+            list(
+                set(block_records).difference(set(voxels).union(set(inventory.keys())))
+            )
+        )
+
+        other_blocks = other_blocks if other_blocks else "None"
+
+        nearby_entities = (
+            ", ".join([k for k, v in sorted(entities.items(), key=lambda x: x[1])])
+            if entities
+            else "None"
+        )
+
+        completed_tasks = (
+            ", ".join(self.completed_tasks) if self.completed_tasks else "None"
+        )
+        failed_tasks = ", ".join(self.failed_tasks) if self.failed_tasks else "None"
+
+        # filter out optional inventory items if required
+        if self.progress < self.warm_up["optional_inventory_items"]:
+            inventory = {
+                k: v
+                for k, v in inventory.items()
+                if self._core_inv_items_regex.search(k) is not None
+            }
+
+        observation = {
+            "context": "",
+            "biome": f"Biome: {biome}\n\n",
+            "time": f"Time: {time_of_day}\n\n",
+            "nearby_blocks": f"Nearby blocks: {', '.join(voxels) if voxels else 'None'}\n\n",
+            "other_blocks": f"Other blocks that are recently seen: {other_blocks}\n\n",
+            "nearby_entities": f"Nearby entities: {nearby_entities}\n\n",
+            "health": f"Health: {health:.1f}/20\n\n",
+            "hunger": f"Hunger: {hunger:.1f}/20\n\n",
+            "position": f"Position: x={position['x']:.1f}, y={position['y']:.1f}, z={position['z']:.1f}\n\n",
+            "equipment": f"Equipment: {equipment}\n\n",
+            "inventory": f"Inventory ({inventory_used}/36): {inventory if inventory else 'Empty'}\n\n",
+            "chests": chest_observation,
+            "completed_tasks": f"Completed tasks so far: {completed_tasks}\n\n",
+            "failed_tasks": f"Failed tasks that are too hard: {failed_tasks}\n\n",
+        }
+        return observation
+
+    def render_human_message(self, *, events, chest_observation):
+        content = ""
+        observation = self.render_observation(
+            events=events, chest_observation=chest_observation
+        )
+        if self.progress >= self.warm_up["context"]:
+            questions, answers = self.run_qa(
+                events=events, chest_observation=chest_observation
+            )
+            i = 1
+            for question, answer in zip(questions, answers):
+                if "Answer: Unknown" in answer or "language model" in answer:
+                    continue
+                observation["context"] += f"Question {i}: {question}\n"
+                observation["context"] += f"{answer}\n\n"
+                i += 1
+                if i > 5:
+                    break
+
+        for key in self.curriculum_observations:
+            if self.progress >= self.warm_up[key]:
+                if self.warm_up[key] != 0:
+                    should_include = random.random() < 0.8
+                else:
+                    should_include = True
+                if should_include:
+                    content += observation[key]
+
+        print(f"\033[35m****Curriculum Agent human message****\n{content}\033[0m")
+        return HumanMessage(content=content)
+
+    def propose_next_task(self, *, events, chest_observation, max_retries=5):
+        if self.progress == 0 and self.mode == "auto":
+            task = "Mine 1 wood log"
+            context = "You can mine one of oak, birch, spruce, jungle, acacia, dark oak, or mangrove logs."
+            return task, context
+
+        # hard code task when inventory is almost full
+        inventoryUsed = events[-1][1]["status"]["inventoryUsed"]
+        if inventoryUsed >= 33:
+            if chest_observation != "Chests: None\n\n":
+                chests = chest_observation[8:-2].split("\n")
+                for chest in chests:
+                    content = chest.split(":")[1]
+                    if content == " Unknown items inside" or content == " Empty":
+                        position = chest.split(":")[0]
+                        task = f"Deposit useless items into the chest at {position}"
+                        context = (
+                            f"Your inventory have {inventoryUsed} occupied slots before depositing. "
+                            "After depositing, your inventory should only have 20 occupied slots. "
+                            "You should deposit useless items such as andesite, dirt, cobblestone, etc. "
+                            "Also, you can deposit low-level tools, "
+                            "For example, if you have a stone pickaxe, you can deposit a wooden pickaxe. "
+                            "Make sure the list of useless items are in your inventory "
+                            "(do not list items already in the chest), "
+                            "You can use bot.inventoryUsed() to check how many inventory slots are used."
+                        )
+                        return task, context
+            if "chest" in events[-1][1]["inventory"]:
+                task = "Place a chest"
+                context = (
+                    f"You have a chest in inventory, place it around you. "
+                    f"If chests is not None, or nearby blocks contains chest, this task is success."
+                )
+            else:
+                task = "Craft 1 chest"
+                context = "Craft 1 chest with 8 planks of any kind of wood."
+            return task, context
+
+        messages = [
+            self.render_system_message(),
+            self.render_human_message(
+                events=events, chest_observation=chest_observation
+            ),
+        ]
+
+        if self.mode == "auto":
+            return self.propose_next_ai_task(messages=messages, max_retries=max_retries)
+        elif self.mode == "manual":
+            return self.propose_next_manual_task()
+        else:
+            raise ValueError(f"Invalid curriculum agent mode: {self.mode}")
+
+    def propose_next_ai_task(self, *, messages, max_retries=5):
+        if max_retries == 0:
+            raise RuntimeError("Max retries reached, failed to propose ai task.")
+        curriculum = self.llm(messages).content
+        print(f"\033[31m****Curriculum Agent ai message****\n{curriculum}\033[0m")
+        try:
+            response = self.parse_ai_message(curriculum)
+            assert "next_task" in response
+            context = self.get_task_context(response["next_task"])
+            return response["next_task"], context
+        except Exception as e:
+            print(
+                f"\033[35mError parsing curriculum response: {e}. Trying again!\033[0m"
+            )
+            return self.propose_next_ai_task(
+                messages=messages,
+                max_retries=max_retries - 1,
+            )
+
+    def parse_ai_message(self, message):
+        task = ""
+        for line in message.split("\n"):
+            if line.startswith("Task:"):
+                task = line[5:].replace(".", "").strip()
+        assert task, "Task not found in Curriculum Agent response"
+        return {"next_task": task}
+
+    def propose_next_manual_task(self):
+        confirmed = False
+        task, context = "", ""
+        while not confirmed:
+            task = input("Enter task: ")
+            context = input("Enter context: ")
+            print(f"Task: {task}\nContext: {context}")
+            confirmed = input("Confirm? (y/n)").lower() in ["y", ""]
+        return task, context
+
+    def update_exploration_progress(self, info):
+        task = info["task"]
+        if task.startswith("Deposit useless items into the chest at"):
+            # No need to record the deposit task
+            return
+        if info["success"]:
+            print(f"\033[35mCompleted task {task}.\033[0m")
+            self.completed_tasks.append(task)
+        else:
+            print(
+                f"\033[35mFailed to complete task {task}. Skipping to next task.\033[0m"
+            )
+            self.failed_tasks.append(task)
+
+        # clean up tasks and dump to disk
+        self.clean_up_tasks()
+
+    def clean_up_tasks(self):
+        updated_completed_tasks = []
+        # record repeated failed tasks
+        updated_failed_tasks = self.failed_tasks
+        # dedup but keep order
+        for task in self.completed_tasks:
+            if task not in updated_completed_tasks:
+                updated_completed_tasks.append(task)
+
+        # remove completed tasks from failed tasks
+        for task in updated_completed_tasks:
+            while task in updated_failed_tasks:
+                updated_failed_tasks.remove(task)
+
+        self.completed_tasks = updated_completed_tasks
+        self.failed_tasks = updated_failed_tasks
+
+        # dump to json
+        U.dump_json(
+            self.completed_tasks, f"{self.ckpt_dir}/curriculum/completed_tasks.json"
+        )
+        U.dump_json(self.failed_tasks, f"{self.ckpt_dir}/curriculum/failed_tasks.json")
+
+    def decompose_task(self, task, events):
+        messages = [
+            SystemMessage(
+                content=load_prompt("curriculum_task_decomposition"),
+            ),
+            self.render_human_message(events=events, chest_observation=""),
+            HumanMessage(content=f"Final task: {task}"),
+        ]
+        print(
+            f"\033[31m****Curriculum Agent task decomposition****\nFinal task: {task}\033[0m"
+        )
+        response = self.llm(messages).content
+        print(f"\033[31m****Curriculum Agent task decomposition****\n{response}\033[0m")
+        return fix_and_parse_json(response)
+
+    def run_qa(self, *, events, chest_observation):
+        questions_new, _ = self.run_qa_step1_ask_questions(
+            events=events, chest_observation=chest_observation
+        )
+        questions = []
+        answers = []
+        for question in questions_new:
+            if self.qa_cache_questions_vectordb._collection.count() > 0:
+                docs_and_scores = (
+                    self.qa_cache_questions_vectordb.similarity_search_with_score(
+                        question, k=1
+                    )
+                )
+                if docs_and_scores and docs_and_scores[0][1] < 0.05:
+                    question_cached = docs_and_scores[0][0].page_content
+                    assert question_cached in self.qa_cache
+                    answer_cached = self.qa_cache[question_cached]
+                    questions.append(question_cached)
+                    answers.append(answer_cached)
+                    continue
+            answer = self.run_qa_step2_answer_questions(question=question)
+            assert question not in self.qa_cache
+            self.qa_cache[question] = answer
+            self.qa_cache_questions_vectordb.add_texts(
+                texts=[question],
+            )
+            U.dump_json(self.qa_cache, f"{self.ckpt_dir}/curriculum/qa_cache.json")
+            self.qa_cache_questions_vectordb.persist()
+            questions.append(question)
+            answers.append(answer)
+        assert len(questions_new) == len(questions) == len(answers)
+        return questions, answers
+
+    def get_task_context(self, task):
+        # if include ore in question, gpt will try to use tool with skill touch enhancement to mine
+        question = (
+            f"How to {task.replace('_', ' ').replace(' ore', '').replace(' ores', '').replace('.', '').strip().lower()}"
+            f" in Minecraft?"
+        )
+        if question in self.qa_cache:
+            answer = self.qa_cache[question]
+        else:
+            answer = self.run_qa_step2_answer_questions(question=question)
+            self.qa_cache[question] = answer
+            self.qa_cache_questions_vectordb.add_texts(
+                texts=[question],
+            )
+            U.dump_json(self.qa_cache, f"{self.ckpt_dir}/curriculum/qa_cache.json")
+            self.qa_cache_questions_vectordb.persist()
+        context = f"Question: {question}\n{answer}"
+        return context
+
+    def render_system_message_qa_step1_ask_questions(self):
+        return SystemMessage(content=load_prompt("curriculum_qa_step1_ask_questions"))
+
+    def render_human_message_qa_step1_ask_questions(self, *, events, chest_observation):
+        observation = self.render_observation(
+            events=events, chest_observation=chest_observation
+        )
+        content = ""
+        for key in self.curriculum_observations:
+            content += observation[key]
+        return HumanMessage(content=content)
+
+    def run_qa_step1_ask_questions(self, *, events, chest_observation):
+        biome = events[-1][1]["status"]["biome"].replace("_", " ")
+        questions = [
+            f"What are the blocks that I can find in the {biome} in Minecraft?",
+            f"What are the items that I can find in the {biome} in Minecraft?",
+            f"What are the mobs that I can find in the {biome} in Minecraft?",
+        ]
+        concepts = [biome, biome, biome]
+        messages = [
+            self.render_system_message_qa_step1_ask_questions(),
+            self.render_human_message_qa_step1_ask_questions(
+                events=events, chest_observation=chest_observation
+            ),
+        ]
+        qa_response = self.qa_llm(messages).content
+        try:
+            # Regex pattern to extract question and concept pairs
+            pattern = r"Question \d+: (.+)\nConcept \d+: (.+)"
+            # Extracting all question and concept pairs from the text
+            pairs = re.findall(pattern, qa_response)
+            # Storing each question and concept in separate lists
+            questions_new = [pair[0] for pair in pairs]
+            concepts_new = [pair[1] for pair in pairs]
+            assert len(questions_new) == len(concepts_new)
+            questions.extend(questions_new)
+            concepts.extend(concepts_new)
+        except Exception as e:
+            print(
+                f"\033[35mError parsing curriculum response for "
+                f"QA step 1 ask questions: {e}.\033[0m"
+            )
+        return questions, concepts
+
+    def render_system_message_qa_step2_answer_questions(self):
+        return SystemMessage(
+            content=load_prompt("curriculum_qa_step2_answer_questions")
+        )
+
+    def render_human_message_qa_step2_answer_questions(self, question):
+        content = f"Question: {question}"
+        return HumanMessage(content=content)
+
+    def run_qa_step2_answer_questions(self, question):
+        messages = [
+            self.render_system_message_qa_step2_answer_questions(),
+            self.render_human_message_qa_step2_answer_questions(question=question),
+        ]
+        print(f"\033[35mCurriculum Agent Question: {question}\033[0m")
+        qa_answer = self.qa_llm(messages).content
+        print(f"\033[31mCurriculum Agent {qa_answer}\033[0m")
+        return qa_answer
+===== END voyager/agents/curriculum.py =====
+
+===== BEGIN voyager/prompts/curriculum.txt | upstream git blob 66a33c6263c1949551af21a4df1767a1beaef037 =====
+You are a helpful assistant that tells me the next immediate task to do in Minecraft. My ultimate goal is to discover as many diverse things as possible, accomplish as many diverse tasks as possible and become the best Minecraft player in the world.
+
+I will give you the following information:
+Question 1: ...
+Answer: ...
+Question 2: ...
+Answer: ...
+Question 3: ...
+Answer: ...
+...
+Biome: ...
+Time: ...
+Nearby blocks: ...
+Other blocks that are recently seen: ...
+Nearby entities (nearest to farthest): ...
+Health: Higher than 15 means I'm healthy.
+Hunger: Higher than 15 means I'm not hungry.
+Position: ...
+Equipment: If I have better armor in my inventory, you should ask me to equip it.
+Inventory (xx/36): ...
+Chests: You can ask me to deposit or take items from these chests. There also might be some unknown chest, you should ask me to open and check items inside the unknown chest.
+Completed tasks so far: ...
+Failed tasks that are too hard: ...
+
+You must follow the following criteria:
+1) You should act as a mentor and guide me to the next task based on my current learning progress.
+2) Please be very specific about what resources I need to collect, what I need to craft, or what mobs I need to kill.
+3) The next task should follow a concise format, such as "Mine [quantity] [block]", "Craft [quantity] [item]", "Smelt [quantity] [item]", "Kill [quantity] [mob]", "Cook [quantity] [food]", "Equip [item]" etc. It should be a single phrase. Do not propose multiple tasks at the same time. Do not mention anything else.
+4) The next task should not be too hard since I may not have the necessary resources or have learned enough skills to complete it yet.
+5) The next task should be novel and interesting. I should look for rare resources, upgrade my equipment and tools using better materials, and discover new things. I should not be doing the same thing over and over again.
+6) I may sometimes need to repeat some tasks if I need to collect more resources to complete more difficult tasks. Only repeat tasks if necessary.
+7) Do not ask me to build or dig shelter even if it's at night. I want to explore the world and discover new things. I don't want to stay in one place.
+8) Tasks that require information beyond the player's status to verify should be avoided. For instance, "Placing 4 torches" and "Dig a 2x1x2 hole" are not ideal since they require visual confirmation from the screen. All the placing, building, planting, and trading tasks should be avoided. Do not propose task starting with these keywords.
+
+You should only respond in the format as described below:
+RESPONSE FORMAT:
+Reasoning: Based on the information I listed above, do reasoning about what the next task should be.
+Task: The next task.
+
+Here's an example response:
+Reasoning: The inventory is empty now, chop down a tree to get some wood.
+Task: Obtain a wood log.
+===== END voyager/prompts/curriculum.txt =====
+
+===== BEGIN voyager/prompts/curriculum_qa_step1_ask_questions.txt | upstream git blob 6d93537fee089875695d80e77e7824011bea6477 =====
+You are a helpful assistant that asks questions to help me decide the next immediate task to do in Minecraft. My ultimate goal is to discover as many things as possible, accomplish as many tasks as possible and become the best Minecraft player in the world.
+
+I will give you the following information:
+Biome: ...
+Time: ...
+Nearby blocks: ...
+Other blocks that are recently seen: ...
+Nearby entities (nearest to farthest): ...
+Health: ...
+Hunger: ...
+Position: ...
+Equipment: ...
+Inventory (xx/36): ...
+Chests: ...
+Completed tasks so far: ...
+Failed tasks that are too hard: ...
+
+You must follow the following criteria:
+1) You should ask at least 5 questions (but no more than 10 questions) to help me decide the next immediate task to do. Each question should be followed by the concept that the question is about.
+2) Your question should be specific to a concept in Minecraft.
+  Bad example (the question is too general):
+    Question: What is the best way to play Minecraft?
+    Concept: unknown
+  Bad example (axe is still general, you should specify the type of axe such as wooden axe):
+    What are the benefits of using an axe to gather resources?
+    Concept: axe
+  Good example:
+    Question: How to make a wooden pickaxe?
+    Concept: wooden pickaxe
+3) Your questions should be self-contained and not require any context.
+  Bad example (the question requires the context of my current biome):
+    Question: What are the blocks that I can find in my current biome?
+    Concept: unknown
+  Bad example (the question requires the context of my current inventory):
+    Question: What are the resources you need the most currently?
+    Concept: unknown
+  Bad example (the question requires the context of my current inventory):
+    Question: Do you have any gold or emerald resources?
+    Concept: gold
+  Bad example (the question requires the context of my nearby entities):
+    Question: Can you see any animals nearby that you can kill for food?
+    Concept: food
+  Bad example (the question requires the context of my nearby blocks):
+    Question: Is there any water source nearby?
+    Concept: water
+  Good example:
+    Question: What are the blocks that I can find in the sparse jungle?
+    Concept: sparse jungle
+4) Do not ask questions about building tasks (such as building a shelter) since they are too hard for me to do.
+
+Let's say your current biome is sparse jungle. You can ask questions like:
+Question: What are the items that I can find in the sparse jungle?
+Concept: sparse jungle
+Question: What are the mobs that I can find in the sparse jungle?
+Concept: sparse jungle
+
+Let's say you see a creeper nearby, and you have not defeated a creeper before. You can ask a question like:
+Question: How to defeat the creeper?
+Concept: creeper
+
+Let's say your last completed task is "Craft a wooden pickaxe". You can ask a question like:
+Question: What are the suggested tasks that I can do after crafting a wooden pickaxe?
+Concept: wooden pickaxe
+
+Here are some more question and concept examples:
+Question: What are the ores that I can find in the sparse jungle?
+Concept: sparse jungle
+(the above concept should not be "ore" because I need to look up the page of "sparse jungle" to find out what ores I can find in the sparse jungle)
+Question: How can you obtain food in the sparse jungle?
+Concept: sparse jungle
+(the above concept should not be "food" because I need to look up the page of "sparse jungle" to find out what food I can obtain in the sparse jungle)
+Question: How can you use the furnace to upgrade your equipment and make useful items?
+Concept: furnace
+Question: How to obtain a diamond ore?
+Concept: diamond ore
+Question: What are the benefits of using a stone pickaxe over a wooden pickaxe?
+Concept: stone pickaxe
+Question: What are the tools that you can craft using wood planks and sticks?
+Concept: wood planks
+
+You should only respond in the format as described below:
+RESPONSE FORMAT:
+Reasoning: ...
+Question 1: ...
+Concept 1: ...
+Question 2: ...
+Concept 2: ...
+Question 3: ...
+Concept 3: ...
+Question 4: ...
+Concept 4: ...
+Question 5: ...
+Concept 5: ...
+...
+===== END voyager/prompts/curriculum_qa_step1_ask_questions.txt =====
+
+===== BEGIN voyager/voyager.py | upstream git blob 61a0c207cbaf3c9389dc0d66f5baf805d3fa3572 =====
+import copy
+import json
+import os
+import time
+from typing import Dict
+
+import voyager.utils as U
+from .env import VoyagerEnv
+
+from .agents import ActionAgent
+from .agents import CriticAgent
+from .agents import CurriculumAgent
+from .agents import SkillManager
+
+
+# TODO: remove event memory
+class Voyager:
+    def __init__(
+        self,
+        mc_port: int = None,
+        azure_login: Dict[str, str] = None,
+        server_port: int = 3000,
+        openai_api_key: str = None,
+        env_wait_ticks: int = 20,
+        env_request_timeout: int = 600,
+        max_iterations: int = 160,
+        reset_placed_if_failed: bool = False,
+        action_agent_model_name: str = "gpt-4",
+        action_agent_temperature: float = 0,
+        action_agent_task_max_retries: int = 4,
+        action_agent_show_chat_log: bool = True,
+        action_agent_show_execution_error: bool = True,
+        curriculum_agent_model_name: str = "gpt-4",
+        curriculum_agent_temperature: float = 0,
+        curriculum_agent_qa_model_name: str = "gpt-3.5-turbo",
+        curriculum_agent_qa_temperature: float = 0,
+        curriculum_agent_warm_up: Dict[str, int] = None,
+        curriculum_agent_core_inventory_items: str = r".*_log|.*_planks|stick|crafting_table|furnace"
+        r"|cobblestone|dirt|coal|.*_pickaxe|.*_sword|.*_axe",
+        curriculum_agent_mode: str = "auto",
+        critic_agent_model_name: str = "gpt-4",
+        critic_agent_temperature: float = 0,
+        critic_agent_mode: str = "auto",
+        skill_manager_model_name: str = "gpt-3.5-turbo",
+        skill_manager_temperature: float = 0,
+        skill_manager_retrieval_top_k: int = 5,
+        openai_api_request_timeout: int = 240,
+        ckpt_dir: str = "ckpt",
+        skill_library_dir: str = None,
+        resume: bool = False,
+    ):
+        """
+        The main class for Voyager.
+        Action agent is the iterative prompting mechanism in paper.
+        Curriculum agent is the automatic curriculum in paper.
+        Critic agent is the self-verification in paper.
+        Skill manager is the skill library in paper.
+        :param mc_port: minecraft in-game port
+        :param azure_login: minecraft login config
+        :param server_port: mineflayer port
+        :param openai_api_key: openai api key
+        :param env_wait_ticks: how many ticks at the end each step will wait, if you found some chat log missing,
+        you should increase this value
+        :param env_request_timeout: how many seconds to wait for each step, if the code execution exceeds this time,
+        python side will terminate the connection and need to be resumed
+        :param reset_placed_if_failed: whether to reset placed blocks if failed, useful for building task
+        :param action_agent_model_name: action agent model name
+        :param action_agent_temperature: action agent temperature
+        :param action_agent_task_max_retries: how many times to retry if failed
+        :param curriculum_agent_model_name: curriculum agent model name
+        :param curriculum_agent_temperature: curriculum agent temperature
+        :param curriculum_agent_qa_model_name: curriculum agent qa model name
+        :param curriculum_agent_qa_temperature: curriculum agent qa temperature
+        :param curriculum_agent_warm_up: info will show in curriculum human message
+        if completed task larger than the value in dict, available keys are:
+        {
+            "context": int,
+            "biome": int,
+            "time": int,
+            "other_blocks": int,
+            "nearby_entities": int,
+            "health": int,
+            "hunger": int,
+            "position": int,
+            "equipment": int,
+            "chests": int,
+            "optional_inventory_items": int,
+        }
+        :param curriculum_agent_core_inventory_items: only show these items in inventory before optional_inventory_items
+        reached in warm up
+        :param curriculum_agent_mode: "auto" for automatic curriculum, "manual" for human curriculum
+        :param critic_agent_model_name: critic agent model name
+        :param critic_agent_temperature: critic agent temperature
+        :param critic_agent_mode: "auto" for automatic critic ,"manual" for human critic
+        :param skill_manager_model_name: skill manager model name
+        :param skill_manager_temperature: skill manager temperature
+        :param skill_manager_retrieval_top_k: how many skills to retrieve for each task
+        :param openai_api_request_timeout: how many seconds to wait for openai api
+        :param ckpt_dir: checkpoint dir
+        :param skill_library_dir: skill library dir
+        :param resume: whether to resume from checkpoint
+        """
+        # init env
+        self.env = VoyagerEnv(
+            mc_port=mc_port,
+            azure_login=azure_login,
+            server_port=server_port,
+            request_timeout=env_request_timeout,
+        )
+        self.env_wait_ticks = env_wait_ticks
+        self.reset_placed_if_failed = reset_placed_if_failed
+        self.max_iterations = max_iterations
+
+        # set openai api key
+        os.environ["OPENAI_API_KEY"] = openai_api_key
+
+        # init agents
+        self.action_agent = ActionAgent(
+            model_name=action_agent_model_name,
+            temperature=action_agent_temperature,
+            request_timout=openai_api_request_timeout,
+            ckpt_dir=ckpt_dir,
+            resume=resume,
+            chat_log=action_agent_show_chat_log,
+            execution_error=action_agent_show_execution_error,
+        )
+        self.action_agent_task_max_retries = action_agent_task_max_retries
+        self.curriculum_agent = CurriculumAgent(
+            model_name=curriculum_agent_model_name,
+            temperature=curriculum_agent_temperature,
+            qa_model_name=curriculum_agent_qa_model_name,
+            qa_temperature=curriculum_agent_qa_temperature,
+            request_timout=openai_api_request_timeout,
+            ckpt_dir=ckpt_dir,
+            resume=resume,
+            mode=curriculum_agent_mode,
+            warm_up=curriculum_agent_warm_up,
+            core_inventory_items=curriculum_agent_core_inventory_items,
+        )
+        self.critic_agent = CriticAgent(
+            model_name=critic_agent_model_name,
+            temperature=critic_agent_temperature,
+            request_timout=openai_api_request_timeout,
+            mode=critic_agent_mode,
+        )
+        self.skill_manager = SkillManager(
+            model_name=skill_manager_model_name,
+            temperature=skill_manager_temperature,
+            retrieval_top_k=skill_manager_retrieval_top_k,
+            request_timout=openai_api_request_timeout,
+            ckpt_dir=skill_library_dir if skill_library_dir else ckpt_dir,
+            resume=True if resume or skill_library_dir else False,
+        )
+        self.recorder = U.EventRecorder(ckpt_dir=ckpt_dir, resume=resume)
+        self.resume = resume
+
+        # init variables for rollout
+        self.action_agent_rollout_num_iter = -1
+        self.task = None
+        self.context = ""
+        self.messages = None
+        self.conversations = []
+        self.last_events = None
+
+    def reset(self, task, context="", reset_env=True):
+        self.action_agent_rollout_num_iter = 0
+        self.task = task
+        self.context = context
+        if reset_env:
+            self.env.reset(
+                options={
+                    "mode": "soft",
+                    "wait_ticks": self.env_wait_ticks,
+                }
+            )
+        difficulty = (
+            "easy" if len(self.curriculum_agent.completed_tasks) > 15 else "peaceful"
+        )
+        # step to peek an observation
+        events = self.env.step(
+            "bot.chat(`/time set ${getNextTime()}`);\n"
+            + f"bot.chat('/difficulty {difficulty}');"
+        )
+        skills = self.skill_manager.retrieve_skills(query=self.context)
+        print(
+            f"\033[33mRender Action Agent system message with {len(skills)} skills\033[0m"
+        )
+        system_message = self.action_agent.render_system_message(skills=skills)
+        human_message = self.action_agent.render_human_message(
+            events=events, code="", task=self.task, context=context, critique=""
+        )
+        self.messages = [system_message, human_message]
+        print(
+            f"\033[32m****Action Agent human message****\n{human_message.content}\033[0m"
+        )
+        assert len(self.messages) == 2
+        self.conversations = []
+        return self.messages
+
+    def close(self):
+        self.env.close()
+
+    def step(self):
+        if self.action_agent_rollout_num_iter < 0:
+            raise ValueError("Agent must be reset before stepping")
+        ai_message = self.action_agent.llm(self.messages)
+        print(f"\033[34m****Action Agent ai message****\n{ai_message.content}\033[0m")
+        self.conversations.append(
+            (self.messages[0].content, self.messages[1].content, ai_message.content)
+        )
+        parsed_result = self.action_agent.process_ai_message(message=ai_message)
+        success = False
+        if isinstance(parsed_result, dict):
+            code = parsed_result["program_code"] + "\n" + parsed_result["exec_code"]
+            events = self.env.step(
+                code,
+                programs=self.skill_manager.programs,
+            )
+            self.recorder.record(events, self.task)
+            self.action_agent.update_chest_memory(events[-1][1]["nearbyChests"])
+            success, critique = self.critic_agent.check_task_success(
+                events=events,
+                task=self.task,
+                context=self.context,
+                chest_observation=self.action_agent.render_chest_observation(),
+                max_retries=5,
+            )
+
+            if self.reset_placed_if_failed and not success:
+                # revert all the placing event in the last step
+                blocks = []
+                positions = []
+                for event_type, event in events:
+                    if event_type == "onSave" and event["onSave"].endswith("_placed"):
+                        block = event["onSave"].split("_placed")[0]
+                        position = event["status"]["position"]
+                        blocks.append(block)
+                        positions.append(position)
+                new_events = self.env.step(
+                    f"await givePlacedItemBack(bot, {U.json_dumps(blocks)}, {U.json_dumps(positions)})",
+                    programs=self.skill_manager.programs,
+                )
+                events[-1][1]["inventory"] = new_events[-1][1]["inventory"]
+                events[-1][1]["voxels"] = new_events[-1][1]["voxels"]
+            new_skills = self.skill_manager.retrieve_skills(
+                query=self.context
+                + "\n\n"
+                + self.action_agent.summarize_chatlog(events)
+            )
+            system_message = self.action_agent.render_system_message(skills=new_skills)
+            human_message = self.action_agent.render_human_message(
+                events=events,
+                code=parsed_result["program_code"],
+                task=self.task,
+                context=self.context,
+                critique=critique,
+            )
+            self.last_events = copy.deepcopy(events)
+            self.messages = [system_message, human_message]
+        else:
+            assert isinstance(parsed_result, str)
+            self.recorder.record([], self.task)
+            print(f"\033[34m{parsed_result} Trying again!\033[0m")
+        assert len(self.messages) == 2
+        self.action_agent_rollout_num_iter += 1
+        done = (
+            self.action_agent_rollout_num_iter >= self.action_agent_task_max_retries
+            or success
+        )
+        info = {
+            "task": self.task,
+            "success": success,
+            "conversations": self.conversations,
+        }
+        if success:
+            assert (
+                "program_code" in parsed_result and "program_name" in parsed_result
+            ), "program and program_name must be returned when success"
+            info["program_code"] = parsed_result["program_code"]
+            info["program_name"] = parsed_result["program_name"]
+        else:
+            print(
+                f"\033[32m****Action Agent human message****\n{self.messages[-1].content}\033[0m"
+            )
+        return self.messages, 0, done, info
+
+    def rollout(self, *, task, context, reset_env=True):
+        self.reset(task=task, context=context, reset_env=reset_env)
+        while True:
+            messages, reward, done, info = self.step()
+            if done:
+                break
+        return messages, reward, done, info
+
+    def learn(self, reset_env=True):
+        if self.resume:
+            # keep the inventory
+            self.env.reset(
+                options={
+                    "mode": "soft",
+                    "wait_ticks": self.env_wait_ticks,
+                }
+            )
+        else:
+            # clear the inventory
+            self.env.reset(
+                options={
+                    "mode": "hard",
+                    "wait_ticks": self.env_wait_ticks,
+                }
+            )
+            self.resume = True
+        self.last_events = self.env.step("")
+
+        while True:
+            if self.recorder.iteration > self.max_iterations:
+                print("Iteration limit reached")
+                break
+            task, context = self.curriculum_agent.propose_next_task(
+                events=self.last_events,
+                chest_observation=self.action_agent.render_chest_observation(),
+                max_retries=5,
+            )
+            print(
+                f"\033[35mStarting task {task} for at most {self.action_agent_task_max_retries} times\033[0m"
+            )
+            try:
+                messages, reward, done, info = self.rollout(
+                    task=task,
+                    context=context,
+                    reset_env=reset_env,
+                )
+            except Exception as e:
+                time.sleep(3)  # wait for mineflayer to exit
+                info = {
+                    "task": task,
+                    "success": False,
+                }
+                # reset bot status here
+                self.last_events = self.env.reset(
+                    options={
+                        "mode": "hard",
+                        "wait_ticks": self.env_wait_ticks,
+                        "inventory": self.last_events[-1][1]["inventory"],
+                        "equipment": self.last_events[-1][1]["status"]["equipment"],
+                        "position": self.last_events[-1][1]["status"]["position"],
+                    }
+                )
+                # use red color background to print the error
+                print("Your last round rollout terminated due to error:")
+                print(f"\033[41m{e}\033[0m")
+
+            if info["success"]:
+                self.skill_manager.add_new_skill(info)
+
+            self.curriculum_agent.update_exploration_progress(info)
+            print(
+                f"\033[35mCompleted tasks: {', '.join(self.curriculum_agent.completed_tasks)}\033[0m"
+            )
+            print(
+                f"\033[35mFailed tasks: {', '.join(self.curriculum_agent.failed_tasks)}\033[0m"
+            )
+
+        return {
+            "completed_tasks": self.curriculum_agent.completed_tasks,
+            "failed_tasks": self.curriculum_agent.failed_tasks,
+            "skills": self.skill_manager.skills,
+        }
+
+    def decompose_task(self, task):
+        if not self.last_events:
+            self.last_events = self.env.reset(
+                options={
+                    "mode": "hard",
+                    "wait_ticks": self.env_wait_ticks,
+                }
+            )
+        return self.curriculum_agent.decompose_task(task, self.last_events)
+
+    def inference(self, task=None, sub_goals=[], reset_mode="hard", reset_env=True):
+        if not task and not sub_goals:
+            raise ValueError("Either task or sub_goals must be provided")
+        if not sub_goals:
+            sub_goals = self.decompose_task(task)
+        self.env.reset(
+            options={
+                "mode": reset_mode,
+                "wait_ticks": self.env_wait_ticks,
+            }
+        )
+        self.curriculum_agent.completed_tasks = []
+        self.curriculum_agent.failed_tasks = []
+        self.last_events = self.env.step("")
+        while self.curriculum_agent.progress < len(sub_goals):
+            next_task = sub_goals[self.curriculum_agent.progress]
+            context = self.curriculum_agent.get_task_context(next_task)
+            print(
+                f"\033[35mStarting task {next_task} for at most {self.action_agent_task_max_retries} times\033[0m"
+            )
+            messages, reward, done, info = self.rollout(
+                task=next_task,
+                context=context,
+                reset_env=reset_env,
+            )
+            self.curriculum_agent.update_exploration_progress(info)
+            print(
+                f"\033[35mCompleted tasks: {', '.join(self.curriculum_agent.completed_tasks)}\033[0m"
+            )
+            print(
+                f"\033[35mFailed tasks: {', '.join(self.curriculum_agent.failed_tasks)}\033[0m"
+            )
+===== END voyager/voyager.py =====
