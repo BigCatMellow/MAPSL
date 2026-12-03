@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      WIKI_SOURCE_REVISION: '23aa55db5560f5806922ff89ae0fcea0a46c5a2f'
+      WIKI_SOURCE_REVISION: 'f980c04457652abbaccd98a44c833fef7fac8358'
     steps:
       - name: Check out exact authorized documentation revision
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -47,12 +47,21 @@ jobs:
           if missing_methods or missing_pages or missing_home:
               raise SystemExit(f"Coverage missing: methods={missing_methods}; sidebar={missing_pages}; home={missing_home}")
           print(f"Coverage verified: {len(owners)} playbook owners; {len(pages)} content pages in sidebar; four architecture routes on Home.")
+          import re
+          from collections import Counter
+          checklist = Path("work/roadmaps/CAPABILITY_CHECKLIST.md").read_text()
+          expected = re.findall(r"^\| \[([A-Za-z0-9.]+)\]", checklist, re.M)
+          status = (wiki / "Capability-Status.md").read_text().split("## Complete capability navigation", 1)[1]
+          mapped = [identifier for row in status.splitlines() if row.startswith("| `") for identifier in re.findall(r"`([A-Za-z0-9.]+)`", row.split("|")[1])]
+          if not expected or len(expected) != len(set(expected)) or Counter(expected) != Counter(mapped):
+              raise SystemExit(f"Capability navigation mismatch: missing={list((Counter(expected)-Counter(mapped)).elements())}; extra={list((Counter(mapped)-Counter(expected)).elements())}")
+          print(f"Capability navigation verified: {len(expected)} checklist IDs, each mapped exactly once.")
           PY
           mkdir projected-wiki
           python3 tools/project_wiki_links.py projected-wiki "$GITHUB_REPOSITORY" "$WIKI_SOURCE_REVISION"
           test -f projected-wiki/Home.md
           test -f projected-wiki/_Sidebar.md
-          test "$(find projected-wiki -maxdepth 1 -type f -name '*.md' | wc -l)" -eq 17
+          test "$(find projected-wiki -maxdepth 1 -type f -name '*.md' | wc -l)" -eq 18
           printf '\n---\nDevelopment preview from [documentation revision %s](https://github.com/%s/tree/%s). Publication does not authorize runtime cutover.\n' "$WIKI_SOURCE_REVISION" "$GITHUB_REPOSITORY" "$WIKI_SOURCE_REVISION" >> projected-wiki/Home.md
 
       - name: Publish wiki only, preserve unrelated pages
