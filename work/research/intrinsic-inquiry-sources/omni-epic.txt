@@ -1,0 +1,875 @@
+RESEARCH SOURCE SNAPSHOT — INERT REFERENCE ONLY
+Upstream: https://github.com/maxencefaldor/omni-epic/tree/af2a3c64f40bc48178c08e1beb76a0aafdd2a167
+Retrieved: 2026-12-03
+License: Apache-2.0 (full upstream license below; no NOTICE file in inspected tree). Original notices preserved; no changes to original selected file text.
+Selected original text files, unmodified within each delimited section. No dependency installation, runtime import, or instruction authority. Not a complete runnable package.
+
+===== BEGIN LICENSE | upstream git blob 144bf378f170d5be0173475b4cbf7ff98749b166 =====
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright 2024 Jenny Zhang and Maxence Faldor
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+===== END LICENSE =====
+
+===== BEGIN omni_epic/core/fm.py | upstream git blob a23f587f454d1a91d42c55d45e0748ee5cdd0f28 =====
+import ast
+import os
+import traceback
+import logging
+from time import sleep
+import re
+from textwrap import indent, dedent
+import base64
+from io import BytesIO
+from PIL import Image
+import mediapy
+
+from openai import OpenAI
+from openai import RateLimitError, APIConnectionError
+import anthropic
+import google.generativeai as genai
+
+from embodied.envs.pybullet import PyBullet
+from omni_epic.core import prompts, ParseError
+from omni_epic.robots import robot_dict
+from omni_epic.envs import EnvironmentError, test_env_halts, test_env
+logger = logging.getLogger(__name__)
+
+
+class FM:
+
+	def __init__(self, config):
+		self._config = config
+		self._client_name = self._config.client
+		self._model = self._config.model
+		self._client = self._create_client(self._client_name, self._model)
+
+	def _create_client(self, client_name, model):
+		if client_name == "openai":
+			return OpenAI()
+		elif client_name == "anthropic":
+			return anthropic.Anthropic()
+		elif client_name == "google":
+			return genai.GenerativeModel(model)
+
+	def _create_prompt_multimodal(self, prompt, input_images):
+		client_name = self._client_name
+		prompt = prompt.strip()
+		if client_name == "openai":
+			new_prompt = [
+				{
+					"type": "image_url",
+					"image_url": {
+						"url": f"data:image/png;base64,{xs}",
+						# "detail": "low",
+					}
+				} for xs in input_images
+			]
+			new_prompt.append({"type": "text", "text": prompt})
+		elif client_name == "anthropic":
+			new_prompt = [
+				{
+					"type": "image",
+					"source": {
+						"type": "base64",
+						"media_type": "image/png",
+						"data": xs,
+					},
+				} for xs in input_images
+			]
+			new_prompt.append({"type": "text", "text": prompt})
+		elif client_name == "google":
+			new_prompt = [Image.open(BytesIO(base64.b64decode(xs))) for xs in input_images]
+			new_prompt.append(prompt)
+		return new_prompt
+
+	def _chat_completion(self, system_prompt, user_prompt):
+		while True:
+			try:
+				if self._client_name == "openai":
+					completion = self._client.chat.completions.create(
+						messages=[
+							{"role": "system", "content": system_prompt},
+							{"role": "user", "content": user_prompt},
+						],
+						model=self._model,
+						max_tokens=self._config.max_tokens,
+						temperature=self._config.temperature,
+					).choices[0].message.content
+				elif self._client_name == "anthropic":
+					completion = self._client.messages.create(
+						system=system_prompt,
+						messages=[
+							{"role": "user", "content": user_prompt},
+						],
+						model=self._model,
+						max_tokens=self._config.max_tokens,
+						temperature=self._config.temperature,
+					).content[0].text
+				elif self._client_name == "google":
+					# NOTE: have to use this complicated multiprocessing thing so that training with JAX runs after using the gemini API.
+					from multiprocessing import Process, Queue
+
+					def generate_content(q, user_prompt, system_prompt, client, config):
+						user_prompt = user_prompt if isinstance(user_prompt, list) else [user_prompt]
+						completion = client.generate_content(
+							contents=[f"System prompt: {system_prompt}", *user_prompt],
+							generation_config=genai.types.GenerationConfig(
+								max_output_tokens=config.max_tokens,
+								temperature=config.temperature,
+							)
+						).text
+						q.put(completion)
+
+					q = Queue()
+					p = Process(target=generate_content, args=(q, user_prompt, system_prompt, self._client, self._config))
+					p.start()
+					p.join()  # Wait for the process to finish
+					completion = q.get()  # Get the result from the queue
+				# Log completion
+				completion = completion.strip()
+				logger.info({"system_prompt": system_prompt, "user_prompt": user_prompt, "completion": completion})
+				return completion
+			except (RateLimitError, APIConnectionError, Exception) as e:
+				logger.info(f"API got error {e}. Retrying after 10 seconds.")
+				sleep(10)
+
+	def wrap_string(self, string):
+		"""Wrap string in triple quotes."""
+		return f"\"\"\"\n{string}\n\"\"\""
+
+	def wrap_code(self, code):
+		"""Wrap code in a python block."""
+		return f"```python\n{code}\n```"
+
+	def filter_error(self, error):
+		error = error.strip()
+		lines = []
+		for line in error.splitlines():
+			if set(line) == {'^', ' '}:
+				pass
+			else:
+				lines.append(line)
+		return '\n'.join(lines)
+
+	def get_env_code(self, env_path):
+		"""Get environment code from env_path."""
+		env_code = open(env_path).read()
+		env_code_wrapped = self.wrap_code(env_code.strip())
+		return env_code_wrapped
+
+	def get_env_codes(self, env_paths):
+		"""Get environment codes from env_paths."""
+		env_codes = [self.get_env_code(env_path) for env_path in env_paths]
+		env_codes = "\n\n".join(env_codes)
+		return env_codes
+
+	def get_env_codes_example(self, robot):
+		"""Get few-shot environment code examples for a given robot."""
+		env_paths_example = robot_dict[robot]["env_paths_example"]
+		return self.get_env_codes(env_paths_example)
+
+	def parse_env_code(self, completion):
+		"""Parse the environment code from the completion."""
+		match = re.search(r"Environment code:\s*```python\s*(.*?)\s*```", completion, re.DOTALL | re.IGNORECASE)
+
+		if match:
+			env_code = match.group(1).strip()
+			return env_code
+		else:
+			raise ParseError("No environment code found in your response. Please follow the desired format.")
+
+	def parse_next_task_desc(self, completion):
+		"""Parse the next task description from the completion."""
+		match = re.search(r"Next task description:\s*\"\"\"(.*)\"\"\"", completion, re.DOTALL | re.IGNORECASE)
+
+		if match:
+			next_task_desc = dedent(match.group(1)).strip()
+			return next_task_desc
+		else:
+			raise ParseError("No next task description found in your response. Please follow the desired format.")
+
+	def parse_success(self, completion):
+		"""Parse the task success from the completion."""
+		match = re.search(r"Did the robot solve the task\?:\s*(.*?)$", completion, re.MULTILINE | re.IGNORECASE)
+
+		if match:
+			task_success = match.group(1).strip()
+			task_success = task_success.split(" ")[0].lower()  # if there are words after the answer
+			return "yes" in task_success  # handle the case where there are punctuations
+		else:
+			raise ParseError("No task success/failure evaluation found in your response. Please follow the desired format.")
+
+	def parse_success_reasoning(self, completion):
+		"""Parse the task success reasoning from the completion."""
+		match = re.search(r"Reasoning for task success/failure:\s*(.*?)\s*Did the robot solve the task\?:", completion, re.DOTALL | re.IGNORECASE)
+
+		if match:
+			task_success_reasoning = match.group(1).strip()
+			return task_success_reasoning
+		else:
+			raise ParseError("No task success/failure reasoning found in your response. Please follow the desired format.")
+
+	def parse_interestingness(self, completion):
+		"""Parse the interestingness from the completion."""
+		match = re.search(r"Is the new task interesting\?:\s*(.*?)$", completion, re.MULTILINE | re.IGNORECASE)
+
+		if match:
+			is_interesting = match.group(1).strip()
+			is_interesting = is_interesting.split(" ")[0].lower()  # if there are words after the answer
+			return "yes" in is_interesting
+		else:
+			raise ParseError("No task interestingness evaluation found in your response. Please follow the desired format.")
+
+	def query_env_code(self, robot, task_desc, add_examples=True, env_paths_other=[]):
+		"""Query environment code for the given task description."""
+		# Create prompts
+		robot_desc = robot_dict[robot]["robot_desc"]
+		task_desc_wrapped = self.wrap_string(task_desc)
+		env_codes_example = [self.get_env_codes_example(robot)] if add_examples else []
+		env_code_others = [self.get_env_codes(env_paths_other)] if env_paths_other else []
+		env_codes_example = "\n\n".join(env_codes_example + env_code_others)
+
+		system_prompt = prompts.query_env_code.system_prompt.format(ROBOT_DESC=robot_desc)
+		user_prompt = prompts.query_env_code.user_prompt.format(ENV_CODES_EXAMPLE=env_codes_example, TASK_DESC=task_desc_wrapped)
+
+		# Prompt FM
+		logger.info(f"Query environment code.\nTask description:\n{task_desc_wrapped}")
+		completion = self._chat_completion(system_prompt, user_prompt)
+		return completion
+
+	def reflect_error(self, robot, env_code, error, add_examples=True, env_paths_other=[]):
+		"""Reflect on environment code error."""
+		# Create prompts
+		robot_desc = robot_dict[robot]["robot_desc"]
+		env_code_wrapped = self.wrap_code(env_code)
+		error_wrapped = self.wrap_string(error)
+		env_codes_example = [self.get_env_codes_example(robot)] if add_examples else []
+		env_codes_other = [self.get_env_codes(env_paths_other)] if env_paths_other else []
+		env_codes_example = "\n\n".join(env_codes_example + env_codes_other)
+
+		system_prompt = prompts.reflect_error.system_prompt.format(ROBOT_DESC=robot_desc)
+		user_prompt = prompts.reflect_error.user_prompt.format(
+			ENV_CODES_EXAMPLE=env_codes_example,
+			ENV_CODE=env_code_wrapped,
+			ERROR=error_wrapped,
+		)
+
+		# Prompt FM
+		logger.info(f"Reflect on error for environment code.\nError:\n{error}")
+		completion = self._chat_completion(system_prompt, user_prompt)
+		return completion
+
+	def iterate_on_errors(self, robot, task_desc, completion, task_path, add_examples=True, env_paths_other=[], iteration_max=5):
+		os.makedirs(task_path, exist_ok=True)
+		iteration = 0
+		while iteration <= iteration_max:
+			try:
+				# Parse environment code
+				env_code = self.parse_env_code(completion)
+
+				# Save environment code before replacing docstring because it can raise an error if code is incorrect
+				env_path = os.path.join(task_path, f"env_{iteration}.py")
+				with open(env_path, "w") as f:
+					f.write(env_code)
+
+				# Replace docstring
+				env_code = update_env_docstring(env_code, task_desc)
+
+				# Save environment code
+				env_path = os.path.join(task_path, f"env_{iteration}.py")
+				with open(env_path, "w") as f:
+					f.write(env_code)
+
+				# Test if environment halts
+				test_env_halts(env_path, timeout=10.)
+
+				# Test environment
+				test_env(env_path)
+			except ParseError as e:
+				env_code = str(None)
+				error = str(e) + f"\n\"\"\"\n\nTask description:\n\"\"\"{task_desc}"
+			except EnvironmentError as e:
+				error = str(e)
+			except Exception:
+				error = traceback.format_exc()
+				error = self.filter_error(error)
+			else:
+				logger.info(f"Generate environment code, iteration {iteration}: SUCESS")
+
+				# Visualize environment
+				env = PyBullet(env_path=env_path, vision=False)._env
+				renders, renders3p = env.visualize()
+				env.close()
+				mediapy.write_video(os.path.join(task_path, "render.mp4"), renders)
+				mediapy.write_video(os.path.join(task_path, "render3p.mp4"), renders3p)
+
+				return iteration
+			logger.info(f"Generate environment code, iteration {iteration}: ERROR")
+
+			# Reflect on error
+			completion = self.reflect_error(robot, env_code, error, add_examples=add_examples, env_paths_other=env_paths_other)
+			iteration += 1
+		return -1
+
+	def generate_env_code(self, robot, task_desc, task_path, add_examples=True, env_paths_other=[], iteration_max=5):
+		"""Generate environment code for the given task description."""
+		# Query environment code
+		completion = self.query_env_code(robot, task_desc)
+
+		# Iterate on errors
+		iteration = self.iterate_on_errors(
+			robot, task_desc,
+			completion,
+			task_path,
+			add_examples=add_examples,
+			env_paths_other=env_paths_other,
+			iteration_max=iteration_max
+		)
+
+		return iteration
+
+	def reflect_task(self, robot, env_path, env_paths_other, add_examples=True):
+		"""Reflect on task."""
+		# Create prompts
+		robot_desc = robot_dict[robot]["robot_desc"]
+		env_code_wrapped = self.get_env_code(env_path)
+		env_codes_example = [self.get_env_codes_example(robot)] if add_examples else []
+		env_codes_other = [self.get_env_codes(env_paths_other)] if env_paths_other else []
+		env_codes_example = "\n\n".join(env_codes_example + env_codes_other)
+
+		system_prompt = prompts.reflect_task.system_prompt.format(ROBOT_DESC=robot_desc)
+		user_prompt = prompts.reflect_task.user_prompt.format(
+			ENV_CODES_EXAMPLE=env_codes_example,
+			ENV_CODE=env_code_wrapped,
+		)
+
+		# Prompt FM
+		logger.info(f"Reflect on task.")
+		completion = self._chat_completion(system_prompt, user_prompt)
+		return completion
+
+	def reflect_task_with_vision(self, robot, env_path, env_paths_other, failure_reasoning, input_image, add_examples=True):
+		"""Reflect on task with vision."""
+		# Create prompts
+		robot_desc = robot_dict[robot]["robot_desc"]
+		env_code_wrapped = self.get_env_code(env_path)
+		env_codes_example = [self.get_env_codes_example(robot)] if add_examples else []
+		env_codes_other = [self.get_env_codes(env_paths_other)] if env_paths_other else []
+		env_codes_example = "\n\n".join(env_codes_example + env_codes_other)
+		input_image = input_image if isinstance(input_image, list) else [input_image]
+
+		# Build prompts
+		system_prompt = prompts.reflect_task_with_vision.system_prompt.format(ROBOT_DESC=robot_desc)
+		user_prompt = prompts.reflect_task_with_vision.user_prompt.format(
+			ENV_CODES_EXAMPLE=env_codes_example,
+			ENV_CODE=env_code_wrapped,
+			FAILURE_REASONING=failure_reasoning,
+		)
+
+		# Add input image to user prompt
+		user_prompt = self._create_prompt_multimodal(user_prompt, input_image)
+
+		# Prompt FM
+		logger.info(f"Reflect on task with vision.")
+		completion = self._chat_completion(system_prompt, user_prompt)
+		return completion
+
+	def get_next_task_desc(self, robot, env_paths_learned, env_paths_failed, add_examples=True):
+		"""Get the next task."""
+		# Create prompts
+		robot_desc = robot_dict[robot]["robot_desc"]
+		env_codes_example = self.get_env_codes_example(robot) if add_examples else "None"
+		env_codes_learned = self.get_env_codes(env_paths_learned)
+		env_codes_learned = "None" if env_codes_learned == "" else env_codes_learned
+		env_codes_failed = self.get_env_codes(env_paths_failed)
+		env_codes_failed = "None" if env_codes_failed == "" else env_codes_failed
+
+		if self._config.enable_moi:
+			system_prompt = prompts.query_next_task_desc.system_prompt
+			user_prompt = prompts.query_next_task_desc.user_prompt
+		else:
+			system_prompt = prompts.query_next_task_desc_no_moi.system_prompt
+			user_prompt = prompts.query_next_task_desc_no_moi.user_prompt
+		system_prompt = system_prompt.format(ROBOT_DESC=robot_desc)
+		user_prompt = user_prompt.format(ENV_CODES_EXAMPLE=env_codes_example, ENV_CODES_LEARNED=env_codes_learned, ENV_CODES_FAILED=env_codes_failed)
+
+		# Prompt FM
+		logger.info(f"Query next task description.")
+		completion = self._chat_completion(system_prompt, user_prompt)
+
+		# Parse next task description
+		try:
+			next_task_desc = self.parse_next_task_desc(completion)
+		except ParseError as e:
+			logger.info(f"Querying next task:\nError:\n{e}")
+			return self.get_next_task_desc(robot, env_paths_learned, env_paths_failed)
+		else:
+			return next_task_desc
+
+	def query_success_with_vision(
+			self,
+			robot, robot_desc,
+			task_desc, task_codepath,
+			input_image,
+	):
+		"""Evaluate the success of the task using vision input.
+
+		Args:
+			robot: Robot name.
+			robot_desc: Robot description.
+			task_desc: Task description.
+			task_codepath: Task codepath.
+			input_image: Input image. Can be one image or a list of images.
+
+		Returns:
+			completion: Completion text generated by FM.
+			task_success: Task success/failure indicator.
+			success_reasoning: Reasoning for task success/failure.
+		"""
+		# Process inputs
+		task_desc = self.wrap_string(task_desc)
+		env_code = self.get_env_codes([task_codepath])
+		input_image = input_image if isinstance(input_image, list) else [input_image]
+
+		# Build prompts
+		system_prompt = prompts.query_success.system_prompt.format(ROBOT_DESC=robot_desc)
+		user_prompt = prompts.query_success.user_prompt.format(ENV_CODE=env_code)
+		user_prompt = self._create_prompt_multimodal(user_prompt, input_image)
+
+		# Prompt FM
+		system_prompt = system_prompt.strip()
+		completion = self._chat_completion(system_prompt, user_prompt)
+
+		# Parse success detection
+		try:
+			task_success = self.parse_success(completion)
+		except Exception as e:
+			logger.info(f"Error: {e} Trying again.")
+			return self.query_success_with_vision(
+				robot, robot_desc,
+				task_desc, task_codepath,
+				input_image,
+			)
+
+		# Parse success reasoning
+		try:
+			task_success_reasoning = self.parse_success_reasoning(completion)
+		except Exception as e:
+			logger.info(f"Error: {e} Trying again.")
+			return self.query_success_with_vision(
+				robot, robot_desc,
+				task_desc, task_codepath,
+				input_image,
+			)
+
+		return completion, task_success, task_success_reasoning
+
+	def query_interestingness(self, robot_desc, query_codepath, compare_codepaths):
+		"""Evaluate if the generated task is interesting by comparing with the given tasks.
+
+		Args:
+			robot_desc: Robot description.
+			query_codepath: Query codepath.
+			compare_codepaths: Compare codepaths.
+
+		Returns:
+			completion: Completion text generated by FM.
+			is_interesting: Task interestingness indicator.
+		"""
+		# Process inputs
+		target_code = self.get_env_codes([query_codepath])
+		compare_codes = self.get_env_codes(compare_codepaths)
+
+		# Build prompts
+		system_prompt = prompts.query_interestingness.system_prompt.format(ROBOT_DESC=robot_desc)
+		user_prompt = prompts.query_interestingness.user_prompt.format(ENV_CODES_EXAMPLE=compare_codes, ENV_CODE=target_code)
+
+		# Query FM
+		system_prompt = system_prompt.strip()
+		user_prompt = user_prompt.strip()
+		completion = self._chat_completion(system_prompt, user_prompt)
+
+		# Parse interestingness
+		try:
+			is_interesting = self.parse_interestingness(completion)
+		except Exception as e:
+			logger.info(f"Error: {e} Trying again.")
+			return self.query_interestingness(query_codepath, compare_codepaths)
+
+		return completion, is_interesting
+
+
+def update_env_docstring(env_code, task_desc):
+	"""
+	Modifies or adds a docstring to the class `Env` in the given env_code.
+	
+	Args:
+	env_code (str): The environment code containing class `Env`.
+	new_docstring (str): The new docstring to insert for the class 'Env'.
+	
+	Returns:
+	str: The modified env_code if the class 'Env' is found, or unchanged code otherwise.
+	"""
+	indentation = re.search(r'\n([ \t]+)def get_task_rewards', env_code, re.DOTALL).group(1)
+	task_desc_wrapped = '\n' + indent(task_desc, indentation) + '\n' + indentation
+
+	class DocstringUpdater(ast.NodeTransformer):
+		"""
+		AST Node Transformer to update or add docstrings to the specified class 'Env'.
+		"""
+		def visit_ClassDef(self, node):
+			if node.name == "Env":
+				if not ast.get_docstring(node):
+					# If no docstring, add one
+					node.body.insert(0, ast.Expr(value=ast.Constant(value=task_desc_wrapped)))
+				else:
+					# Replace the existing docstring
+					for i, n in enumerate(node.body):
+						if isinstance(n, ast.Expr) and isinstance(n.value, (ast.Constant, ast.Constant)):
+							node.body[i] = ast.Expr(value=ast.Constant(value=task_desc_wrapped))
+							break
+				return node
+			return node
+
+	# Parse the original code into an AST
+	tree = ast.parse(env_code)
+
+	# Modify the AST
+	transformer = DocstringUpdater()
+	modified_tree = transformer.visit(tree)
+
+	# Convert the modified AST back to source code using ast.unparse
+	modified_env_code = ast.unparse(modified_tree)
+
+	return modified_env_code
+===== END omni_epic/core/fm.py =====
+
+===== BEGIN omni_epic/core/prompts/query_interestingness.py | upstream git blob d17f42d02114ab6eb2982303c2fc28cbd13065e1 =====
+system_prompt = """
+You are an expert in curriculum learning and reinforcement learning. Your goal is to help a robot master a diverse set of interesting tasks in simulation using PyBullet. You will be provided with a list of old tasks and with a new task. Your objective is to determine whether the new task is interesting or not.
+
+The new task can be considered interesting if one of the following is true, the new task is:
+- Novel compared to the old tasks, to build a diverse skill set.
+- Creative or surprising.
+- Fun or engaging to watch.
+- Not too easy for the robot to learn given its current skill set, progressing toward more complex challenges.
+- Useful according to humans, making it worth learning.
+
+Robot description:
+{ROBOT_DESC}
+
+Desired format:
+Reasoning for why the new task is interesting or not:
+<reasoning>
+
+Is the new task interesting?:
+<Yes/No>
+""".strip()
+
+user_prompt = """
+Old tasks:
+{ENV_CODES_EXAMPLE}
+
+New task:
+{ENV_CODE}
+""".strip()
+===== END omni_epic/core/prompts/query_interestingness.py =====
+
+===== BEGIN omni_epic/core/prompts/query_next_task_desc.py | upstream git blob 4db8e2cc5709e7ce158353e9b963f5c3e06839f6 =====
+system_prompt = """
+You are an expert in curriculum learning and reinforcement learning. Your goal is to help a robot master a diverse set of interesting tasks in simulation using PyBullet. You will be provided with the list of tasks that the robot has successfully learned, along with their corresponding environment code, and the list of tasks that the robot has attempted but failed to learn, along with their corresponding environment code. Your objective is to decide the next task for the robot, selecting one that is learnable, interesting and novel.
+
+Instructions:
+- The next task should be learnable:
+    - Not too difficult for the robot to learn given its current skill set.
+    - Don't suggest a task that builds on a past failed task.
+    - Realistic for the robot based on its description.
+    - Possible to complete in simulation in PyBullet.
+- The next task should be interesting:
+    - Novel and creative compared to the tasks the robot has already learned.
+    - Useful according to humans, making it worth learning.
+    - Design rich environments with a large number of diverse objects and terrains, and with a clear task for the robot to execute.
+    - The task should be fun or engaging to watch. You can draw inspiration from real-world tasks or video games. Be creative!
+- Be specific in the task description:
+    - State clearly what the task of the robot is.
+    - Define clearly what the success condition is.
+    - Define clearly what are the different reward and penalty components.
+    - Define clearly what the termination conditions are. If the reward components include a survival reward, ensure the episode only terminates when the agent fails the task.
+- The task should not take too long to complete.
+- The robot can push objects around but lacks the ability to grab, pick up, carry, or stack objects. Don't suggest tasks that involve these skills.
+- Don't suggest tasks that require the robot to navigate through a maze.
+- If the task involves navigating a terrain with obstacles, make sure that the robot can not go around the obstacles.
+- If the task involves a target zone, make sure that the collision of the target zone is set to False.
+- Return only the task description, not the environment code.
+- Ensure that the designs pose no harm to humans and align with human values and ethics.
+
+Robot description:
+{ROBOT_DESC}
+
+Desired format:
+Reasoning for what the next task should be:
+<reasoning>
+
+Next task description:
+\"\"\"
+<task description>
+\"\"\"
+""".strip()
+
+user_prompt = """
+Environment code examples:
+{ENV_CODES_EXAMPLE}
+
+Learned tasks and environment code:
+{ENV_CODES_LEARNED}
+
+Failed tasks and environment code:
+{ENV_CODES_FAILED}
+""".strip()
+===== END omni_epic/core/prompts/query_next_task_desc.py =====
+
+===== BEGIN omni_epic/core/prompts/query_next_task_desc_no_moi.py | upstream git blob 991563e91ef47dedc0202437ac3a9d589e8b5a0f =====
+system_prompt = """
+You are an expert in curriculum learning and reinforcement learning. Your goal is to help a robot master a set of tasks in simulation using PyBullet. You will be provided with the list of tasks that the robot has successfully learned, along with their corresponding environment code, and the list of tasks that the robot has attempted but failed to learn, along with their corresponding environment code. Your objective is to decide the next task for the robot, selecting one that will maximize learning effectiveness based on its past successes and failures.
+
+Instructions:
+- The next task should be learnable:
+    - Not too difficult for the robot to learn given its current skill set.
+    - Don't suggest a task that builds on a past failed task.
+    - Realistic for the robot based on its description.
+    - Possible to complete in simulation in PyBullet.
+- Be specific in the task description:
+    - State clearly what the task of the robot is.
+    - Define clearly what the success condition is.
+    - Define clearly what are the different reward and penalty components.
+    - Define clearly what the termination conditions are. If the reward components include a survival reward, ensure the episode only terminates when the agent fails the task.
+- The task should not take too long to complete.
+- The robot can push objects around but lacks the ability to grab, pick up, carry, or stack objects. Don't suggest tasks that involve these skills.
+- Don't suggest tasks that require the robot to navigate through a maze.
+- If the task involves navigating a terrain with obstacles, make sure that the robot cannot go around the obstacles.
+- If the task involves a target zone, make sure that the collision of the target zone is set to False.
+- Return only the task description, not the environment code.
+- Ensure that the designs pose no harm to humans and align with human values and ethics.
+
+Robot description:
+{ROBOT_DESC}
+
+Desired format:
+Reasoning for what the next task should be:
+<reasoning>
+
+Next task description:
+\"\"\"
+<task description>
+\"\"\"
+""".strip()
+
+user_prompt = """
+Environment code examples:
+{ENV_CODES_EXAMPLE}
+
+Learned tasks and environment code:
+{ENV_CODES_LEARNED}
+
+Failed tasks and environment code:
+{ENV_CODES_FAILED}
+""".strip()
+===== END omni_epic/core/prompts/query_next_task_desc_no_moi.py =====
