@@ -136,7 +136,7 @@ python3 tools/project_wiki_links.py wiki-out BigCatMellow/MAPSL "$(git rev-parse
 ```
 
 ```bash
-git -C wiki-out add -- *.md
+git -C wiki-out add -- '*.md'
 ```
 
 ```bash
