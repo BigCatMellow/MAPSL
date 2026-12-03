@@ -119,7 +119,36 @@ The canonical wiki source is [docs/wiki](../../docs/wiki). The
 [projection tool](../../tools/project_wiki_links.py) validates relative
 targets and pins repository links to the published revision. The
 [publication workflow](../../.github/workflows/sync-wiki.yml) requires
-successor main and MAPS_WIKI_PUBLISH=ON. Do not enable it before cutover.
+successor main and MAPS_WIKI_PUBLISH=ON. The owner separately authorized
+[labeled development-preview publication](../../migration/PLAN.md#wiki-publication-before-cutover-owner-decision-2026-12-03)
+before runtime cutover. No runtime merge or automation activation is necessary.
+
+For an authorized one-time preview, use an authenticated local Git checkout
+of the exact reviewed documentation revision. Clone the separate wiki into
+a new directory, preserving any existing pages. From the MAPSL checkout:
+
+```bash
+git clone https://github.com/BigCatMellow/MAPSL.wiki.git wiki-out
+```
+
+```bash
+python3 tools/project_wiki_links.py wiki-out BigCatMellow/MAPSL "$(git rev-parse HEAD)"
+```
+
+```bash
+git -C wiki-out add -- *.md
+```
+
+```bash
+git -C wiki-out diff --cached --stat
+```
+
+Inspect the staged diff, confirm only the intended projection changed, then
+commit and push normally from the wiki checkout. Do not force-push or delete
+unrelated pages. If the wiki has never been initialized, the owner must first
+create its Home page in the GitHub wiki UI. If clone or push is denied, stop
+and resolve access rather than bypassing permissions. Verify the public wiki
+Home and its navigation after pushing.
 
 ## Merge gate
 

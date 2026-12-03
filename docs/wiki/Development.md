@@ -51,7 +51,9 @@ comparative benefit in autonomy, correctness, time or cost.
 | Runtime implementation | [Runtime map](../../runtime/README.md#how-the-framework-connects) |
 | Cutover and bootstrap | [Checks and balances](../../docs/CHECKS_AND_BALANCES.md#successor-merge-controls) |
 
-Protected integration, trusted bootstrap, actual successor branch protection,
-owner cutover and live wiki publication remain separate gates.
+Protected integration, trusted bootstrap, actual successor branch protection
+and owner cutover remain outstanding. The owner approved a separate
+[development-preview wiki publication](../../migration/PLAN.md#wiki-publication-before-cutover-owner-decision-2026-12-03)
+on December 3. Publication is not runtime acceptance or merge authorization.
 
 Back to [Home](Home.md).
