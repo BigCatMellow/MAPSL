@@ -16,6 +16,7 @@
 - Authoritative sources: <what wins if context conflicts>
 - Evidence labels: <VERIFIED / REPORTED / ASSUMED / UNKNOWN where relevant>
 - Dependencies / preconditions: <none or named tasks/conditions>
+- Cross-session dispatch (when applicable): <exact subject/revision; receiving worker's evidence-access acknowledgement; actual result route and bounded fallback/stop condition; see [Helpers and Communication](../playbook/HELPERS_AND_COMMUNICATION.md)>
 
 ## Change boundary
 

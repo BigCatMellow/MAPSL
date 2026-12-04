@@ -19,6 +19,20 @@ Before spawning, record in the task or helper note when material:
 - stop condition; and
 - integration owner.
 
+For a consequential cross-session assignment, use the existing task/review
+fields to pin the subject, confirm the receiving worker can actually open
+required evidence, and identify a working acknowledgement/result route.
+An acknowledgement must come from that worker on the chosen route; delivery
+or an open pane alone is not receipt. If access or receipt is missing, recover
+the input/route, reassign or record the exact dependency; do not wait on an
+unobserved worker or silently assume success. For repository review returns,
+compare the live substantive subject with the returned full revision using
+`python scripts/check_dispatch_freshness.py --expected-revision SHA --returned-revision SHA`.
+On mismatch preserve the older result as historical, not current approval;
+reconcile against the actual live subject and request only necessary review.
+Do not substitute this check for canonical review binding or independent
+judgment. Use direct execution for routine work when delegation adds no value.
+
 The orchestration operator remains accountable for integration, scope, review
 routing, and the next action. A helper cannot self-promote into the parent owner,
 final reviewer, or authority source.
