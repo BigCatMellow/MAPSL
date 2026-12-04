@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      WIKI_SOURCE_REVISION: '54d80f917f81f61e36bf01ed9e4ffb76dcf55d1f'
+      WIKI_SOURCE_REVISION: '3bd713dec7aef004858b553d3b7b2a6e6faa051f'
       # Leave disabled pending independent review of the exact documentation revision.
       PUBLISH_ENABLED: 'false'
     steps:
