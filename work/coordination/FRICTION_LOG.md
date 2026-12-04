@@ -163,3 +163,12 @@ Independent review caught the replay runner scoring its research wrapper after p
 - countermeasure: Preserve process case and proposals linked to existing owners; no new adopted rules.
 - verified: UNVERIFIED
 - follow-up: At next trajectory evaluate human interventions, unnecessary handoffs and comparative cost; route proposals under existing scope and independent review. Record late capture as a process failure. See [process retrospective](../notes/2026-12-04-wiki-publication-process-retrospective.md).
+
+### 2026-12-04 follow-up — dispatch and review intake
+
+- opened: 2026-12-04
+- class: drift
+- signal: Existing dispatch-freshness checker searches plain roadmap row IDs; successor rows use linked IDs. Missing rows returned success; stale review reports were also accepted for relay until manual reconciliation.
+- countermeasure: Repair existing checker for linked IDs, distinct successor/source statuses and unknown evidence; add exact full-subject intake mode and regression tests using the actual stale/replacement revisions. Integrate its use and evidence-access/receipt preflight into existing helper, task, review and handoff surfaces, not a new runtime or authority gate.
+- verified: UNVERIFIED — run candidate tests and migration coverage; actual independent delivery still requires a representative environment.
+- follow-up: [Retrospective](../notes/2026-12-04-wiki-publication-process-retrospective.md). Earlier instruction-only fixes did not enforce receipt/freshness at intake. Test next real cross-session assignment; native reviewer independence and review-evidence CI remain unchanged. Related prior low-risk-record gate friction: PR #5 passed test/coverage but review-evidence refused missing receipt; governance remedy requires separate authority.

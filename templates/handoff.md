@@ -8,6 +8,7 @@
 - To: <agent or person, if known>
 - Task: <link>
 - Work status: <current work state>
+- Subject and receipt route (when material): <exact current revision/artifact, accessible evidence and actual acknowledgement/result destination; bounded recovery if absent>
 
 The handoff lifecycle fields above are required for forward-looking durable
 handoffs. Keep the matching row in
