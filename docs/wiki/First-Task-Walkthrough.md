@@ -280,6 +280,32 @@ external transfer or new spending.
   or justified automation N/A, placeholder config, input provenance and clean
   sample rerun proof. No recurring job is authorized by repeatability alone.
 
+### Example evidence and reconciliation
+
+Sample input (all values and outcomes below are illustrative, not executed):
+
+| Record ID | Group | Amount |
+| --- | --- | ---: |
+| 001 | Alice | 10 |
+| 002 | Alice | 15 |
+| 003 | Bob | 20 |
+| 002 | Alice | 15 |
+
+The repeated identical ID must count once. Expected report: Alice 25,
+Bob 20 (grand total 45). Negative fixture: replace the amount in record 003
+with `bad`; reject input and leave the previous output unchanged.
+
+| Evidence / decision | Example result |
+| --- | --- |
+| Parser child submission | Observed Alice 25, Bob 20; total 45. Worker claims completion. |
+| Independent review | Reproduces totals; malformed-input fixture overwrites output. CHANGES_REQUESTED. |
+| Operator reconciliation | Preserve parser evidence and original submission; validation criterion remains open. Route a bounded correction, not a new project. |
+| Corrective reproduction and re-review | Negative fixture rejected; previous output unchanged; valid rerun reproduces totals. Example reviewer APPROVED on corrected artifact. |
+| Parent closeout | Reconcile both child results; confirm reproduction package and clean rerun proof before DONE. |
+
+A passing positive case never cancels a failed negative case. Retain the
+original claim, later verdict and corrective evidence separately.
+
 ## Quick self-check before you call the work done
 
 A fresh operator should be able to answer:

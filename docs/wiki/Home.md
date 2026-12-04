@@ -26,7 +26,7 @@ Read only the relevant specialist page: [Methods](Methods-and-Protocols.md),
 [Work System and Research](Work-System-and-Research.md),
 [Orchestration and Worker Routing](Orchestration-and-Worker-Routing.md),
 [Runtime Architecture and Controls](Runtime-Architecture-and-Controls.md),
-or [Capability Status](Capability-Status.md). The sidebar contains all routes.
+or [Capability Status](Capability-Status.md). The sidebar owns the complete navigation.
 
 The candidate [docs/FIRST_RUN.md](../../docs/FIRST_RUN.md) and other projected
 repository links are **pinned snapshots**, not live authority. The normal
@@ -66,31 +66,11 @@ Use only as much MAPS_L as the work needs.
 | --- | --- | --- |
 | **Method-only** | Small or single-agent work | objective, DONE condition, boundary, verification, one playbook method |
 | **Orchestrated** | Multi-task, multi-agent, or long-lived work | roadmap, bounded workers, task records, handoffs, independent review |
-| **Runtime-backed** | Concurrent or resumable work needs machine-enforced state | SQLite, LangGraph, run binding, Hooks, optional hcom session transport for RnS recovery |
+| **Runtime-backed** | Concurrent or resumable work needs machine-enforced state | SQLite, LangGraph, run binding, Hooks, optional hcom session transport for Rise & Shine (RnS) recovery |
 
 The existence of a runtime feature is not a reason to use it. Choose the
 smallest mechanism that removes a real coordination, authority, recovery, or
 verification failure mode.
-
-## Core pages
-
-- [What MAPS_L Is](What-MAPS_L-Is.md) — purpose, concepts, and responsibility boundaries
-- [Methods and Protocols](Methods-and-Protocols.md) — how global authority, reusable methods, important
-  subprotocols, and project-specific procedures fit together
-- [Task, Run and Flow Lifecycle](Task,-Run-and-Flow-Lifecycle.md) — task states, immutable runs, and every
-  current `maps flow` verb
-- [Execution, Recovery and Worktrees](Execution,-Recovery-and-Worktrees.md) — session lineage, guarded recovery,
-  lease expiry, and Git worktree enforcement
-- [Context, Memory, Skills and Capabilities](Context,-Memory,-Skills-and-Capabilities.md) — context plans, trust classes,
-  progressive Skill loading, manifests, and known enforcement limits
-- [Review, Authority and Merge Safety](Review,-Authority-and-Merge-Safety.md) — independent review, operators,
-  release checks, and the mandatory merge route
-- [Emergence, Triage and Learning](Emergence,-Triage-and-Learning.md) — cross-root synthesis, improvement
-  capture, recurrence handling, and frozen regression cases
-- [Spiderweb and Information Architecture](Spiderweb-and-Information-Architecture.md) — meaningful relationships, lifecycle, provenance, and retrieval cost
-- [Operator and Developer Tools](Operator-and-Developer-Tools.md) — installation, tests, housekeeping and common operator surfaces
-
-The three complementary guides cover the overall [work system](Work-System-and-Research.md), [worker orchestration](Orchestration-and-Worker-Routing.md), and [runtime architecture](Runtime-Architecture-and-Controls.md). The [method map](Methods-and-Protocols.md#method-map) routes to every canonical playbook owner.
 
 ## Rules that prevent common failures
 

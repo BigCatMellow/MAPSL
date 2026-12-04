@@ -25,14 +25,14 @@ For MAPSL itself:
    preview publication or candidate contract cannot authorize cutover or
    merge. Record UNKNOWN if local state is unavailable.
 
-## Repository snapshot — December 3, 2026
+## Repository snapshot — December 4, 2026
 
 | Surface | Meaning |
 | --- | --- |
 | [main](https://github.com/BigCatMellow/MAPSL/tree/6eab0d5dd65eac6b6f8f6e35d63eb76ab640f2d3) | Migration plan and initial inventory, not an accepted runtime. |
 | [PR #1](https://github.com/BigCatMellow/MAPSL/pull/1) | Open foundation candidate. |
 | [PR #2](https://github.com/BigCatMellow/MAPSL/pull/2) | Open stacked integration candidate; head e407462 at inspection. |
-| [Wiki-source PR #3](https://github.com/BigCatMellow/MAPSL/pull/3) | Documentation candidate; [prior failed test](https://github.com/BigCatMellow/MAPSL/actions/runs/47193313882) and missing review receipt identified by independent audit. Inspect live checks. |
+| [Wiki-source PR #3](https://github.com/BigCatMellow/MAPSL/pull/3) | Documentation candidate. At prior corrective head `54d80f9`, [configured tests and migration coverage passed](https://github.com/BigCatMellow/MAPSL/actions/runs/47347558837); [review evidence failed](https://github.com/BigCatMellow/MAPSL/actions/runs/47347558809) for missing receipt. Final corrections require exact-head re-review; inspect live checks before publication. |
 | [Inquiry PR #4](https://github.com/BigCatMellow/MAPSL/pull/4) | Separate unadopted research candidate; no real model trial; review receipt outstanding at audit. |
 | [Publisher](https://github.com/BigCatMellow/MAPSL/tree/docs/wiki-publish) and [snapshot exporter](https://github.com/BigCatMellow/MAPSL/tree/docs/wiki-audit-snapshot) | Wiki projection/custody only. |
 | [November 30 integration batch](https://github.com/BigCatMellow/MAPSL/tree/d246353d88c7dda11fb193516b165897570e4809) | 22 commits ahead of PR #2; component reviews reported, integrated verification/review outstanding. |

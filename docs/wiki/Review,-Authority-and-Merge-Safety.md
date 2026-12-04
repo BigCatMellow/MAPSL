@@ -60,6 +60,15 @@ production DONE but perhaps only a fixture calls the guard; inspect actual
 call paths. Exclude material coauthors (including helpers), and preserve
 independent access to context/evidence.
 
+## Preserve claims and verdicts separately
+
+For higher-risk work, retain the original implementer claim when independent
+verification disagrees. Record REJECTED or CHANGES_REQUESTED and its evidence
+separately; attach the correction and subsequent review to the appropriate
+revision. Never rewrite the original claim to manufacture agreement. See
+[Execution Integrity §6](../../playbook/EXECUTION_INTEGRITY.md#6-claim-versus-verification).
+A low-risk task may use one whole-task verdict when sufficient.
+
 ## Revision-bound evidence and revalidation
 
 Review evidence is bound to the code state the reviewer inspected. If a PR is

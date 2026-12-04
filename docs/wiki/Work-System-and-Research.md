@@ -119,6 +119,20 @@ action/no-op and inquiry using identical realistic tools and budgets, actual
 acceptance and independent sealed oracle; stop when optional inquiry will not
 improve the next authorized action.
 
+**Continuation at the inspected research head `d3751d7`:** the earlier
+research-index edit violated its adapted-file inventory hash; commit
+[744d39b](https://github.com/BigCatMellow/MAPSL/commit/744d39bdeb42bbb13bf54f4109c167ea2633d337)
+restored the index byte-for-byte. At this exact head,
+[migration coverage and tests passed](https://github.com/BigCatMellow/MAPSL/actions/runs/47192193336)
+and [review evidence failed](https://github.com/BigCatMellow/MAPSL/actions/runs/47192193367)
+because the independent receipt was missing. The pending thread-only handoff
+on [PR #4](https://github.com/BigCatMellow/MAPSL/pull/4) requires an independent
+reviewer with a disposable workspace and an authorized model/harness to
+reproduce the prototype, challenge fixture bias, and author sealed realistic
+held-out cases and an independent oracle. Further scripted toy variants are
+not the required next step. Recover the live PR head and handoff before acting;
+no trial, spending, adoption or merge is authorized by this summary.
+
 ## Historical names and provenance
 
 For original names, their rationale and successor routes, see [Design History and Recovered Ideas](Design-History-and-Recovered-Ideas.md).
