@@ -29,6 +29,24 @@ Source of truth for migration:
 - Source remains intact and operational. No source deletion, archive-setting change, rewriting of Git history, secrets/credentials transfer, external project modification, paid execution, or security-control bypass. Do not maintain two feature-development programs; track necessary source changes and reconcile the delta before cutover.
 - Preserve existing authority decisions and risk-based independent review. The eight-PR merge exception on the old repo does not carry over. Establish a workable successor merge/review mechanism before relying on it; do not blindly transplant repo-specific HCOM/OPCMD settings. HCOM is not used operationally by the owner; distinguish retained adapter functionality from required infrastructure.
 
+### Wiki publication before cutover (owner decision, 2026-12-03)
+
+The owner approved separating public wiki documentation from successor cutover.
+A clearly labeled development-preview wiki may be published before cutover
+from an exact public documentation revision after link/content checks and
+applicable review. It must distinguish source history, scoped candidate
+evidence, outstanding integrated verification and unreleased functionality.
+Publish only the wiki projection; do not infer runtime acceptance, merge
+authority, bootstrap authorization, or cutover from publication.
+
+The repository wiki source remains the canonical editorial copy. Before
+cutover an authorized operator may project a specific revision directly into
+the separate wiki Git repository, preserving unrelated existing pages and
+using a normal non-force push. The existing automated main-only workflow and
+its explicit MAPS_WIKI_PUBLISH opt-in remain unchanged as controls; there is
+no need to merge the runtime candidate or enable automation to publish a
+development preview. See [wiki maintenance](../docs/wiki/Operator-and-Developer-Tools.md#wiki-maintenance).
+
 ## 2. Proposed repository ownership
 
 Start small; create directories only when their content earns them. Names below

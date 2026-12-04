@@ -28,6 +28,24 @@ real provider sessions.
 Windows currently uses the manual control-plane setup route rather than the
 Bash installer.
 
+## Portable use in another project
+
+The [portable deployment guide](../../docs/FRESH_INSTALL.md#external-git-project-portable-markdown-convention-candidate)
+explains the separate Markdown-only setup. The
+[preflight](../../scripts/portable_target_preflight.py) inspects distinct
+existing Git roots; [initializer](../../scripts/portable_target_init.py)
+previews by default and creates only missing project-local files on explicit
+apply. It does not install runtime state, hooks, CI or provider sessions and
+does not transfer MAPSL authority. Apply currently requires Linux/macOS;
+the runtime itself has a manual Windows setup route. Disposable target proof
+is not an authorized external-project pilot.
+
+Stack-specific onboarding packs, cross-project review/CI portability and
+fleet management are conditional extensions (D4–D6). A sibling-clone design
+(D2b) does not establish arbitrary cross-repository control. The
+[portability checklist](../../work/roadmaps/CAPABILITY_CHECKLIST.md#usability-and-portability)
+owns the trigger and finish proof for each.
+
 ## CLI discovery
 
 The current top-level runtime CLI is:
@@ -38,7 +56,7 @@ python -m runtime.cli --help
 
 Its important surface groups include task creation/shaping/claim/submission,
 trace and status, context planning, runs and session binding, recovery, flow,
-review, outcomes, operators, Skills, and frozen regression cases.
+review, outcomes, operators, Skills, lessons, and frozen regression cases.
 
 Use the subcommand's live `--help` before executing a state-changing or
 enforcement path. The Wiki explains intent and boundaries; the CLI defines the
@@ -74,8 +92,8 @@ handles two narrow, mechanical GitHub backlog problems:
   prior branch history identifies one unambiguous new base.
 
 It never merges, approves, closes, or edits PR content. Normal invocation is a
-dry run; `--apply` performs only those bounded changes. The scheduled workflow
-is a safety floor, not a substitute for a live integration/backlog rescan.
+dry run; `--apply` performs only those bounded changes. The tool is in the candidate; do not assume a scheduled successor workflow
+is active. Inspect live GitHub state.
 
 ## Stale-worktree reporting
 
@@ -96,9 +114,10 @@ Writable dispatched work must still follow
 
 ## Spiderweb information-integrity checks
 
-Spiderweb is an advisory scan for broken routing, isolated durable records,
-duplicate IDs, stale pending records, and similar information-structure risks.
-It does not create task truth or automatically repair findings.
+[Spiderweb and Information Architecture](Spiderweb-and-Information-Architecture.md)
+explains the method and why meaningful connections matter. The scanner finds
+structural risks; a semantic reconciliation pass determines whether any
+evidence-backed correction is needed. It does not own task truth.
 
 Run the current checker through
 [`scripts/check_spiderweb.py`](../../scripts/check_spiderweb.py).
@@ -112,6 +131,25 @@ By default it excludes:
 Worktrees can be included deliberately with `--include-worktrees`. Spiderweb
 findings remain advisory evidence until current sources confirm a real defect
 and a separately authorized repair path handles it.
+
+## Wiki maintenance
+
+The canonical wiki source is [docs/wiki](../../docs/wiki). The
+[projection tool](../../tools/project_wiki_links.py) validates relative
+targets and pins repository links to the published revision. The
+[publication workflow](../../.github/workflows/sync-wiki.yml) requires
+successor main and MAPS_WIKI_PUBLISH=ON. The owner separately authorized
+[labeled development-preview publication](../../migration/PLAN.md#wiki-publication-before-cutover-owner-decision-2026-12-03)
+before runtime cutover. No runtime merge or automation activation is necessary.
+
+For a separately authorized development preview, use the
+[dedicated publisher branch](https://github.com/BigCatMellow/MAPSL/tree/docs/wiki-publish).
+Update its workflow's pinned documentation revision only after checking scope,
+content and applicable review. The publisher validates navigation and links,
+projects the pages, preserves unrelated wiki files and verifies remote Git
+HEAD. It does not merge the source branch or activate the runtime. An
+authenticated local Git projection remains a fallback; use the same source,
+preserve existing pages and never force-push.
 
 ## Merge gate
 

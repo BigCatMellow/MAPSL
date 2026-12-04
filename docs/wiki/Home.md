@@ -1,4 +1,4 @@
-# MAPS_L
+# MAPSL — Project Wiki
 
 MAPS_L is a provider-neutral operating system around capable AI workers. It
 combines task truth, bounded authority, orchestration, reusable methods,
@@ -8,22 +8,29 @@ interface.
 
 This Wiki is the **orientation surface for a fresh agent** and an explanation
 layer. It is **not an authority store** or a source of live task state. For work
-in this repository, current
-[`AGENTS.md`](../../AGENTS.md),
+in this repository, the applicable live target contract (candidate snapshot:
+[`AGENTS.md`](../../AGENTS.md)),
 approved roadmap/task scope, runtime state, merged code/tests, and current
 GitHub evidence take precedence.
 
+> **Development status:** MAPSL is the controlled successor to [MAPS_Lean](https://github.com/BigCatMellow/MAPS_Lean), still a migration candidate rather than a released or cut-over system. See [Development](Development.md) for branch status and [Capability Status](Capability-Status.md) for scoped evidence.
+
 ## Start here
 
-- New to the system: [What MAPS_L Is](What-MAPS_L-Is.md)
-- Need to understand the method/protocol structure: [Methods and Protocols](Methods-and-Protocols.md)
-- Want a practical example: [First Task Walkthrough](First-Task-Walkthrough.md)
-- Need current development status: [Development](Development.md)
-- Need to know whether a capability is actually complete: [Capability Status](Capability-Status.md)
-- Working in this repository: follow
-  [`docs/FIRST_RUN.md`](../../docs/FIRST_RUN.md)
+1. Understand [What MAPS_L Is](What-MAPS_L-Is.md).
+2. Apply it with the [First Task Walkthrough](First-Task-Walkthrough.md).
 
-The normal repository reading budget is:
+Before acting, [recover live authority and state](Development.md#recover-live-authority-and-state).
+Read only the relevant specialist page: [Methods](Methods-and-Protocols.md),
+[Spiderweb and Information Architecture](Spiderweb-and-Information-Architecture.md),
+[Work System and Research](Work-System-and-Research.md),
+[Orchestration and Worker Routing](Orchestration-and-Worker-Routing.md),
+[Runtime Architecture and Controls](Runtime-Architecture-and-Controls.md),
+or [Capability Status](Capability-Status.md). The sidebar owns the complete navigation.
+
+The candidate [docs/FIRST_RUN.md](../../docs/FIRST_RUN.md) and other projected
+repository links are **pinned snapshots**, not live authority. The normal
+repository reading budget is:
 
 ```text
 target authority + approved roadmap/task + one relevant MAPS_L method
@@ -59,34 +66,17 @@ Use only as much MAPS_L as the work needs.
 | --- | --- | --- |
 | **Method-only** | Small or single-agent work | objective, DONE condition, boundary, verification, one playbook method |
 | **Orchestrated** | Multi-task, multi-agent, or long-lived work | roadmap, bounded workers, task records, handoffs, independent review |
-| **Runtime-backed** | Concurrent or resumable work needs machine-enforced state | SQLite, LangGraph, run binding, Hooks, optional hcom session transport for RnS recovery |
+| **Runtime-backed** | Concurrent or resumable work needs machine-enforced state | SQLite, LangGraph, run binding, Hooks, optional hcom session transport for Rise & Shine (RnS) recovery |
 
 The existence of a runtime feature is not a reason to use it. Choose the
 smallest mechanism that removes a real coordination, authority, recovery, or
 verification failure mode.
 
-## Core pages
-
-- [What MAPS_L Is](What-MAPS_L-Is.md) — purpose, concepts, and responsibility boundaries
-- [Methods and Protocols](Methods-and-Protocols.md) — how global authority, reusable methods, important
-  subprotocols, and project-specific procedures fit together
-- [Task, Run and Flow Lifecycle](Task,-Run-and-Flow-Lifecycle.md) — task states, immutable runs, and every
-  current `maps flow` verb
-- [Execution, Recovery and Worktrees](Execution,-Recovery-and-Worktrees.md) — session lineage, guarded recovery,
-  lease expiry, and Git worktree enforcement
-- [Context, Memory, Skills and Capabilities](Context,-Memory,-Skills-and-Capabilities.md) — context plans, trust classes,
-  progressive Skill loading, manifests, and known enforcement limits
-- [Review, Authority and Merge Safety](Review,-Authority-and-Merge-Safety.md) — independent review, operators,
-  release checks, and the mandatory merge route
-- [Emergence, Triage and Learning](Emergence,-Triage-and-Learning.md) — cross-root synthesis, improvement
-  capture, recurrence handling, and frozen regression cases
-- [Operator and Developer Tools](Operator-and-Developer-Tools.md) — installation, tests, housekeeping,
-  Spiderweb, and common operator surfaces
-
 ## Rules that prevent common failures
 
 - Capability is not permission.
 - Evidence outranks prose, summaries, and confidence.
+- Forward-relevant knowledge should have meaningful relationships, not become isolated or duplicated. See [Spiderweb](Spiderweb-and-Information-Architecture.md).
 - SQLite owns mutable task truth; Markdown records human-readable intent and
   evidence. Do not maintain a second hand-edited task database.
 - LangGraph recommends routes; it does not create scope or authority.
@@ -95,7 +85,7 @@ verification failure mode.
 - A context plan assembles what may be read. It is not the same as delivering
   that context to a provider session.
 - An open PR or proposal is not current behavior.
-- Production code may exist while a capability remains **IN PROGRESS** because
+- Production code may exist while a successor capability remains **VERIFY** or **FINISH** because
   its required real-world exercise or evidence has not occurred.
 
 ## Optional `/pilot` entry point

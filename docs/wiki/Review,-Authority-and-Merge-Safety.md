@@ -35,6 +35,40 @@ receive the task contract, exact output/revision, acceptance criteria, evidence,
 and only the necessary reference material—not the author's entire reasoning
 history.
 
+## Tenth Seat Review
+
+Ordinary independent review checks correctness. The
+[Tenth Seat method](../../playbook/TENTH_SEAT_REVIEW.md) additionally asks a
+separate agent to articulate the strongest credible opposing case when either
+of two narrow triggers applies: a zero-finding review that flips a durable
+status claim to settled, or a substantively clean trajectory check after two
+passes that each found a real issue. Record the minority report whether or not
+it changes the decision. It is not a veto, a requirement to disagree, or a
+routine review stage.
+
+The source protocol is a modern constructed method inspired by historical
+ideas, not a verified industry standard or authentic historical procedure.
+
+For ordinary consequential uncertainty, a bounded independent challenger may
+suffice; formal Tenth Seat applies only at its two triggers. Its report states
+the weakest assumption, strongest alternative, evidence for/against, cost if
+wrong and reopening indicators. GREEN: tested alternative does not change
+conclusion; YELLOW: proceed with uncertainty/reopening indicators; ORANGE:
+defer or narrow status flip pending proof; RED: reopen the claim. The report
+is evidence, not veto or permission. Example: zero-finding review claims
+production DONE but perhaps only a fixture calls the guard; inspect actual
+call paths. Exclude material coauthors (including helpers), and preserve
+independent access to context/evidence.
+
+## Preserve claims and verdicts separately
+
+For higher-risk work, retain the original implementer claim when independent
+verification disagrees. Record REJECTED or CHANGES_REQUESTED and its evidence
+separately; attach the correction and subsequent review to the appropriate
+revision. Never rewrite the original claim to manufacture agreement. See
+[Execution Integrity §6](../../playbook/EXECUTION_INTEGRITY.md#6-claim-versus-verification).
+A low-risk task may use one whole-task verdict when sufficient.
+
 ## Revision-bound evidence and revalidation
 
 Review evidence is bound to the code state the reviewer inspected. If a PR is
@@ -44,8 +78,9 @@ The verifier resolves the reviewed code commit by skipping trailing
 review-evidence-only commits. A prior review can carry across a mechanical
 rebase when its recorded full commit ID identifies the same complete tree.
 This also covers rebases that changed parentage. Any substantive change
-needs fresh review. The standing merge gate separately requires authenticated
-GitHub approval on the live PR head.
+needs fresh review. The intended standing merge gate separately requires authenticated
+GitHub approval on the live PR head. Successor bootstrap and actual branch
+protection are not established by the design alone.
 
 See [the verifier](../../scripts/check_review_evidence.py) and
 [the review method](../../playbook/MODEL_CAPABILITY_ROUTING.md).
@@ -105,6 +140,39 @@ so GitHub account identity alone cannot prove reviewer independence. The
 committed evidence binds a named independent reviewer and exact reviewed head;
 the operating process must still ensure the reviewer is genuinely separate.
 
+### Risk-specific review lenses
+
+Use the risks of the actual change to choose functional, security,
+data-loss, privacy, release or visual verification questions. A single
+independent reviewer may cover several lenses; another reviewer must earn
+its cost. Review the actual user-visible acquisition/install/run path when
+release artifacts can differ from the source. Historical evidence for these
+principles is routed in [Design History and Recovered Ideas](Design-History-and-Recovered-Ideas.md).
+
+## Risk and change control
+
+The [Risk and Change](../../playbook/RISK_AND_CHANGE.md) method identifies
+risk class, severity, owner, mitigation, evidence and rollback before
+consequential work. The [risk register](../../templates/risk-register.md)
+records material risks; release-path evidence and independent review scale
+with risk. Readiness or review does not substitute for the operator's actual
+permission to perform destructive, external or paid work.
+
+Credential brokering (SEC6 / 6.25) is an evidence-gated experiment, not a
+current credential service. A concrete exposure or scoping problem would
+justify a separately approved trial of narrow lifetime, revocation and
+sanitized evidence. See the [safety checklist](../../work/roadmaps/CAPABILITY_CHECKLIST.md#safety-and-evidence).
+
+## Agentic security
+
+The [threat model](../../work/security/AGENTIC_THREAT_MODEL.md) identifies
+instruction hijacking, identity confusion, excessive privilege, stale
+authority, poisoned context/Skills and unsafe automation. Canonical task
+policy and operator approval outrank text from any tool, file or agent.
+The [runtime controls guide](Runtime-Architecture-and-Controls.md) distinguishes
+enforced boundaries from planned or opt-in controls; this is not a security
+certification.
+
 ## HOLD, STOP, and operator acknowledgement
 
 These mechanisms solve different problems:
@@ -112,8 +180,10 @@ These mechanisms solve different problems:
 - The GitHub merge workflow requires the repository hold variable to be explicitly OFF. The operating contract describes emergency cancellation of running jobs.
 - A release-check `BLOCKED` composite blocks an `APPROVED` review unless the
   latest check records a non-empty `operator_ack_ref`.
-- An operator acknowledgement is durable evidence of an override; it is not a
-  general `--force` escape hatch and does not grant unrelated authority.
+- The mechanical gate checks reference presence, not authenticated identity
+  or the validity of a referenced decision. Reopen the actual authorized
+  scoped acknowledgement. A string alone is not permission or a general
+  `--force` escape hatch.
 
 Sources:
 [`AGENTS.md`](../../AGENTS.md),

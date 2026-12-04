@@ -10,7 +10,7 @@ are created and linked.
 
 ## What is implemented
 
-The current production path can:
+The candidate's supported recovery path can:
 
 1. create an immutable run manifest with `maps flow start`;
 2. bind that run to a real provider/hcom session with
@@ -42,7 +42,11 @@ canonical-resume exposure required by H5. It did **not** prove every Hook path.
 | `--terminate-denied-sessions` | after persistent canonical denial reaches its terminal ceiling, attempts one guarded `HarnessService.stop()`; requires canonical enforcement; default off |
 
 The ordinary `maps claim` piggyback does not enable these opt-in enforcement
-paths.
+paths. The November 30 candidate defers contracted incidents without an inspected
+checkout; incompatible, drifted or unknown environment results block resume
+without consuming a transient attempt. Compatible cases continue through
+existing gates. See [recovery compatibility](../../runtime/recovery/README.md#environment-compatibility-before-resume).
+This is scoped fixture evidence, not live-provider integration proof.
 
 ## Canonical denial and lease expiry
 
@@ -111,10 +115,9 @@ guard reproduction and check ordering documented in the capability evidence.
 That caveat is preserved rather than presenting the command output as more
 specific than it is.
 
-Capability row 6.16 is **DONE**. This means worktree identity is bound and
-enforced on the demonstrated recovery path. It does not mean MAPS_L creates,
-cleans, snapshots, or rehydrates worktrees automatically. Sandboxes/snapshots/
-rehydration remain **NOT STARTED**.
+The source reported 6.16 DONE; the successor checklist still calls for targeted
+continuation verification (VERIFY). Binding does not automatically create,
+clean, snapshot or rehydrate worktrees.
 
 ## Worktree practice for repository development
 
@@ -126,13 +129,23 @@ The procedural owner is
 [`playbook/WORKTREE_ISOLATION.md`](../../playbook/WORKTREE_ISOLATION.md).
 Do not duplicate its command recipe here.
 
+## Ambiguous effects and conflicts
+
+The [historical UNKNOWN resume decision](https://github.com/BigCatMellow/MAPS_Lean/blob/605ce610e0be3334d1da7af2a7c6f5912b6cc05f/work/decisions/2026-09-09-recovery-unknown-same-tick-fallback.md)
+preserves a narrow lesson: non-success UNKNOWN may conceal an external effect.
+Suppress same-tick direct fallback except known pre-dispatch compatibility
+outcomes; retain operation/retry/mutation evidence and re-observe next tick.
+Not a universal idempotency system. For conflicting ownership freeze affected
+work only and reconcile both claims under [Execution Integrity](../../playbook/EXECUTION_INTEGRITY.md).
+
 ## Still incomplete
 
-- Capability 6.4 remains **IN PROGRESS**: the production stop caller exists,
+- Capability 6.4 is source **IN PROGRESS** / successor **FINISH**: the production stop caller exists,
   but `BEFORE_DESTRUCTIVE_ACTION` still needs its first real exercised evidence,
   and planned write/credential guards are not complete.
-- H4 remains **IN PROGRESS**: quick validation can be enforced, but the broader
-  validation-hook exit gate and first row-specific real exercise are incomplete.
+- H4/E4/6.5 have scoped opt-in boundary validation proof on the integration
+  candidate; universal edit-time and task-policy enforcement remain open under
+  6.4/SEC3. Integrated review and full-suite verification remain separate.
 - Automatic provider health checks and helper resume remain unimplemented.
 - Snapshot/rehydration support is not implemented.
 

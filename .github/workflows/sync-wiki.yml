@@ -15,7 +15,8 @@ permissions:
 
 jobs:
   sync:
-    # Publication remains disabled until the owner authorizes successor cutover.
+    # Automated sync is opt-in on main. The owner may separately authorize a
+    # pinned, labeled development-preview wiki before runtime cutover.
     if: ${{ github.repository == 'BigCatMellow/MAPSL' && github.ref == 'refs/heads/main' && vars.MAPS_WIKI_PUBLISH == 'ON' }}
     runs-on: ubuntu-latest
     steps:

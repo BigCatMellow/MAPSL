@@ -4,7 +4,17 @@ MAPS_L treats context selection, memory trust, Skill loading, and actual
 delivery as separate decisions. That separation prevents a useful-looking
 record from becoming authority merely because it was retrieved or remembered.
 
-Back to [Home](Home.md).
+Back to [Home](Home.md). For durable record relationships and knowledge retrieval across sessions, see [Spiderweb and Information Architecture](Spiderweb-and-Information-Architecture.md).
+
+## Seven kinds of information
+
+The [Information Classes](../../playbook/INFORMATION_CLASSES.md) method
+distinguishes authority/invariants, task context, fact/knowledge, reusable
+Skills/procedures, deterministic flows, tools/capabilities and examples.
+These differ from lifecycle status (active, retired, archived) and from trust
+admission (LOAD, WITHHOLD, DENY). A tool is an ability; a Skill explains how
+to use it; neither grants permission. A flow is a mature routine sequence
+rather than a new authority class. An example is evidence or illustration.
 
 ## Context plans
 
@@ -84,17 +94,20 @@ Before hcom receives the message, the `BEFORE_SEND` memory-provenance guard:
 - allows LOAD;
 - allows WITHHOLD only when referenced rather than embedded;
 - denies embedded WITHHOLD or any DENY item;
-- denies a memory-bearing payload with missing or malformed provenance; and
-- remains inert for a payload that contains no memory-derived content.
+- denies payloads declaring memory-derived content with missing/malformed
+  provenance; and
+- permits no-marker/no-provenance input as NO_MEMORY_CONTENT.
 
-The guard currently trusts the renderer's boolean claim about whether content
-was embedded; it does not independently parse the message body to prove that
-claim.
+The supported renderer supplies the memory_content declaration and embedded
+flag. The [guard](../../runtime/policy/memory_provenance_guard.py) trusts these
+producer annotations: it does not independently classify body text. Arbitrary
+or falsely annotated callers are not covered by the same guarantee. This is
+a bounded send seam, not universal interception.
 
-**Capability 6.22 remains IN PROGRESS.** The production caller and fail-closed
-path are merged, but the checklist still requires the first real
-`BEFORE_SEND`/memory-provenance exposure. Implementation alone did not close the
-row.
+The source had not closed 6.22. The November 30 candidate records scoped
+VERIFIED evidence: the real guarded send seam is exercised with fake transport;
+the provenance-denial branch requires injected mis-assembly. This is not a
+live-provider delivery proof. See [tests](../../tests/test_sec5_learning_operator_route.py).
 
 ## Skill discovery and progressive loading
 
@@ -143,7 +156,7 @@ Once the authorized-operator registry is seeded, every lifecycle-transition
 verb requires an authorized `--actor`. With an empty registry, this identity
 gate is currently disabled; see [Review, Authority and Merge Safety](Review,-Authority-and-Merge-Safety.md).
 
-Capability 6.10 remains **IN PROGRESS** because the wider supply-chain control
+Capability 6.10 is **FINISH** in the successor checklist because the wider supply-chain control
 model is not complete, including third-party manifest/countersign behavior and
 some activation/enforcement gaps.
 
@@ -177,7 +190,7 @@ Limits that should not be overstated:
 - the capability check currently occurs at context-plan assembly rather than as
   a universal tool-call sandbox.
 
-Capability 6.24 therefore remains **IN PROGRESS**.
+Capability 6.24 therefore remains **FINISH** in the successor checklist.
 
 Sources: current
 [`runtime/context_builder.py`](../../runtime/context_builder.py),
@@ -185,3 +198,16 @@ Sources: current
 [`runtime/skills/`](../../runtime/skills),
 and the
 [`capability checklist`](../../work/roadmaps/CAPABILITY_CHECKLIST.md).
+
+## Context budgets and Capability Packs
+
+Progressive loading saves context only if required authority, inputs and
+evidence remain available. The context-budget capability 6.11 is FINISH in
+the inspected checklist; do not infer a universal token-budget guard from
+existing selection and run-budget code.
+
+Capability Packs (S7 / 6.12) would bundle existing Skill, tool, Hook and
+environment definitions under a versioned reference. They are conditional,
+not an implemented requirement. Reopen only for observed repeated setup
+friction and demonstrate advantage over separate definitions without new
+authority. See the [reasoning/context checklist](../../work/roadmaps/CAPABILITY_CHECKLIST.md#reasoning-and-context).
