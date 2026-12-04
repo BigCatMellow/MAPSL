@@ -20,13 +20,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      WIKI_SOURCE_REVISION: '985148e86fcdf605166fe75977923d9316d5da1d'
+      WIKI_SOURCE_REVISION: '54d80f917f81f61e36bf01ed9e4ffb76dcf55d1f'
+      # Leave disabled pending independent review of the exact documentation revision.
+      PUBLISH_ENABLED: 'false'
     steps:
       - name: Check out exact authorized documentation revision
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ env.WIKI_SOURCE_REVISION }}
           persist-credentials: false
+
+      - name: Run existing documentation regression checks
+        run: python3 -m unittest discover -s tests -p test_documentation_sprawl.py
 
       - name: Validate and project development-preview pages
         run: |
@@ -65,6 +70,7 @@ jobs:
           printf '\n---\nDevelopment preview from [documentation revision %s](https://github.com/%s/tree/%s). Publication does not authorize runtime cutover.\n' "$WIKI_SOURCE_REVISION" "$GITHUB_REPOSITORY" "$WIKI_SOURCE_REVISION" >> projected-wiki/Home.md
 
       - name: Publish wiki only, preserve unrelated pages
+        if: ${{ env.PUBLISH_ENABLED == 'true' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
