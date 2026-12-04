@@ -1,0 +1,40 @@
+name: Read-only live wiki audit snapshot
+on:
+  push:
+    branches:
+      - docs/wiki-audit-snapshot
+    paths:
+      - .github/workflows/wiki-audit-snapshot.yml
+
+permissions:
+  contents: read
+
+jobs:
+  snapshot:
+    if: ${{ github.repository == 'BigCatMellow/MAPSL' && github.ref == 'refs/heads/docs/wiki-audit-snapshot' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Clone and verify public wiki
+        run: |
+          set -euo pipefail
+          git clone "https://github.com/${GITHUB_REPOSITORY}.wiki.git" wiki
+          revision="$(git -C wiki rev-parse HEAD)"
+          remote="$(git -C wiki ls-remote origin HEAD | cut -f1)"
+          test "$revision" = "$remote"
+          mkdir snapshot
+          git -C wiki archive --format=tar "$revision" | tar -xf - -C snapshot
+          test -f snapshot/Home.md
+          test -f snapshot/_Sidebar.md
+          printf '%s\n' "$revision" > snapshot/WIKI-REVISION.txt
+          echo "Verified wiki revision: $revision"
+          git -C wiki ls-tree -r --name-only "$revision"
+          echo "Tracked files: $(git -C wiki ls-tree -r --name-only "$revision" | wc -l)"
+      - name: Export exact tracked wiki files
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: MAPSL-live-wiki-snapshot
+          path: snapshot/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
