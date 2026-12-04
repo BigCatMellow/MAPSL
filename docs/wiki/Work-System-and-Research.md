@@ -61,6 +61,15 @@ roadmap, decisions and task dependencies first. The
 [direction checklist](../../work/roadmaps/CAPABILITY_CHECKLIST.md#direction-and-continuity)
 owns the trigger; do not create a duplicate lifecycle.
 
+Steering selects the next eligible action; an empty queue is not parent DONE
+if a criterion, verification or blocker remains. For reusable mechanisms
+inspect current owners/tests and prior art; choose reuse, adapt, evaluate or
+build custom. Routine repairs need no broad scan. Trajectory checks assess
+actual work arcs from commit ranges (not hand-listed PR intervals), consume
+friction, handoffs and Emergence, and decide whether to continue, reprioritize,
+research, narrow scope, add in-envelope work or stop. Use actual candidate
+revision evidence when no merged-main arc exists.
+
 ## Research program
 
 The [comparative work-system study](../../work/research/2026-11-26-work-system-research.md)
@@ -72,8 +81,8 @@ benefit, safety and review. The original THINK/PLAN research remains provenance.
 
 | Research area | Evidence or next question |
 | --- | --- |
-| Skill routing | Explicit-first routing has measured strengths and synonym/ambiguity misses. |
-| Semantic retrieval | Failed hard-negative and temporal-source tests; evaluation only. |
+| Skill routing | EXP-A 11/12 exact, F1 .941; EXP-B 19/25, F1 .867, zero false activations but all synonym/fine-ambiguity cases missed. Scoped explicit-first retained; trust/quarantine gates remain separate. |
+| Semantic retrieval | Top-1 11/16, precision .64; both hard negatives failed, one forbidden temporal source selected, vocabulary shift missed. Evaluation only; lexical enrichment also failed the frozen gate. |
 | Handoff/context | Test preservation of required authority and evidence with fewer irrelevant inputs. |
 | Runtime/evaluation | Bind actual harness configuration to real runs before comparative claims. |
 | Overall effectiveness | [Benchmark PR #341](https://github.com/BigCatMellow/MAPS_Lean/pull/341) remains gated and unexecuted. |
@@ -84,7 +93,7 @@ historical routes, not this summary.
 
 ### Emerging research, not operating policy
 
-The separate [Intrinsic Inquiry research candidate](https://github.com/BigCatMellow/MAPSL/blob/7ce91f3e81581419668f0997da7322459b973962/work/research/2026-12-03-intrinsic-inquiry.md)
+The separate [Intrinsic Inquiry research candidate](https://github.com/BigCatMellow/MAPSL/blob/d3751d728579803445645253d47ba6d19ca90185/work/research/2026-12-03-intrinsic-inquiry.md)
 explores evidence-triggered curiosity and selection of worthwhile questions
 under an approved objective. It is not adopted and does not imply consciousness, independent
 terminal goals or continuous autonomous activity. The December 3 research
@@ -99,6 +108,16 @@ operating stage without evidence and review.
 See [Evaluation and Controlled Improvement](Evaluation-and-Controlled-Improvement.md)
 for the distinction between deterministic tests, controlled agent work and
 production outcomes, and the conditions for promoting a tested change.
+
+At the inspected [research PR #4](https://github.com/BigCatMellow/MAPSL/pull/4),
+30 scripted checks across two fixtures are development evidence only. Actual
+comparative model evaluation is NOT_RUN; independent held-out oracle review,
+model trial and review receipt remain pending. Proposed observable signals
+(curiosity, dissonance, competence, creativity, reflection, foresight) are
+candidate reasons to investigate, not independent goals. Compare direct
+action/no-op and inquiry using identical realistic tools and budgets, actual
+acceptance and independent sealed oracle; stop when optional inquiry will not
+improve the next authorized action.
 
 ## Historical names and provenance
 

@@ -49,6 +49,17 @@ routine review stage.
 The source protocol is a modern constructed method inspired by historical
 ideas, not a verified industry standard or authentic historical procedure.
 
+For ordinary consequential uncertainty, a bounded independent challenger may
+suffice; formal Tenth Seat applies only at its two triggers. Its report states
+the weakest assumption, strongest alternative, evidence for/against, cost if
+wrong and reopening indicators. GREEN: tested alternative does not change
+conclusion; YELLOW: proceed with uncertainty/reopening indicators; ORANGE:
+defer or narrow status flip pending proof; RED: reopen the claim. The report
+is evidence, not veto or permission. Example: zero-finding review claims
+production DONE but perhaps only a fixture calls the guard; inspect actual
+call paths. Exclude material coauthors (including helpers), and preserve
+independent access to context/evidence.
+
 ## Revision-bound evidence and revalidation
 
 Review evidence is bound to the code state the reviewer inspected. If a PR is
@@ -160,8 +171,10 @@ These mechanisms solve different problems:
 - The GitHub merge workflow requires the repository hold variable to be explicitly OFF. The operating contract describes emergency cancellation of running jobs.
 - A release-check `BLOCKED` composite blocks an `APPROVED` review unless the
   latest check records a non-empty `operator_ack_ref`.
-- An operator acknowledgement is durable evidence of an override; it is not a
-  general `--force` escape hatch and does not grant unrelated authority.
+- The mechanical gate checks reference presence, not authenticated identity
+  or the validity of a referenced decision. Reopen the actual authorized
+  scoped acknowledgement. A string alone is not permission or a general
+  `--force` escape hatch.
 
 Sources:
 [`AGENTS.md`](../../AGENTS.md),

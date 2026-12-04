@@ -3,7 +3,27 @@
 MAPSL is a controlled successor migration, not a released product. The
 [migration plan](../../migration/PLAN.md) owns acceptance, the
 [master roadmap](../../work/roadmaps/00-MASTER-MAPS-CAPABILITY-ROADMAP.md)
-owns priorities, and [current state](../../state/CURRENT.md) owns the restart route.
+owns priorities, and the applicable revision's state/CURRENT.md owns the restart route ([dated candidate reference](../../state/CURRENT.md)).
+
+## Recover live authority and state
+
+All pinned GitHub links are dated evidence, not live assignments.
+For another target, inspect its actual checkout and applicable instructions,
+approved task and permission envelope; do not import MAPSL permissions.
+
+For MAPSL itself:
+
+1. Open [live main](https://github.com/BigCatMellow/MAPSL/tree/main) and
+   [live branches](https://github.com/BigCatMellow/MAPSL/branches). Before
+   cutover, main holds migration custody, not the complete runtime contract.
+2. Inspect [open PRs](https://github.com/BigCatMellow/MAPSL/pulls), exact heads,
+   bases, review and CI. Identify the authorized candidate for the task; inspect
+   its AGENTS.md, state/CURRENT.md, roadmap, active task and handoff at that
+   head. Do not blindly substitute main or select the newest branch by date.
+3. Reconcile actual implementation, completion record, PR/CI and local
+   claim/run/session state when available. A stale restart pointer, green CI,
+   preview publication or candidate contract cannot authorize cutover or
+   merge. Record UNKNOWN if local state is unavailable.
 
 ## Repository snapshot — December 3, 2026
 
@@ -12,6 +32,9 @@ owns priorities, and [current state](../../state/CURRENT.md) owns the restart ro
 | [main](https://github.com/BigCatMellow/MAPSL/tree/6eab0d5dd65eac6b6f8f6e35d63eb76ab640f2d3) | Migration plan and initial inventory, not an accepted runtime. |
 | [PR #1](https://github.com/BigCatMellow/MAPSL/pull/1) | Open foundation candidate. |
 | [PR #2](https://github.com/BigCatMellow/MAPSL/pull/2) | Open stacked integration candidate; head e407462 at inspection. |
+| [Wiki-source PR #3](https://github.com/BigCatMellow/MAPSL/pull/3) | Documentation candidate; [prior failed test](https://github.com/BigCatMellow/MAPSL/actions/runs/47193313882) and missing review receipt identified by independent audit. Inspect live checks. |
+| [Inquiry PR #4](https://github.com/BigCatMellow/MAPSL/pull/4) | Separate unadopted research candidate; no real model trial; review receipt outstanding at audit. |
+| [Publisher](https://github.com/BigCatMellow/MAPSL/tree/docs/wiki-publish) and [snapshot exporter](https://github.com/BigCatMellow/MAPSL/tree/docs/wiki-audit-snapshot) | Wiki projection/custody only. |
 | [November 30 integration batch](https://github.com/BigCatMellow/MAPSL/tree/d246353d88c7dda11fb193516b165897570e4809) | 22 commits ahead of PR #2; component reviews reported, integrated verification/review outstanding. |
 
 The batch adds scoped boundary validation, recovery compatibility, environment

@@ -25,4 +25,6 @@
 - [Evaluation and Controlled Improvement](Evaluation-and-Controlled-Improvement.md)
 - [Design History and Recovered Ideas](Design-History-and-Recovered-Ideas.md)
 
-[Contract](../../AGENTS.md) · [Current state](../../state/CURRENT.md) · [Roadmap](../../work/roadmaps/00-MASTER-MAPS-CAPABILITY-ROADMAP.md)
+[Recover live authority and state](Development.md#recover-live-authority-and-state)
+
+Snapshot evidence: [Candidate contract](../../AGENTS.md) · [Dated state](../../state/CURRENT.md) · [Dated roadmap](../../work/roadmaps/00-MASTER-MAPS-CAPABILITY-ROADMAP.md)

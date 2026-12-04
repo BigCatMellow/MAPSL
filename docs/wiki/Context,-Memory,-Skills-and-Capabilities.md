@@ -94,12 +94,15 @@ Before hcom receives the message, the `BEFORE_SEND` memory-provenance guard:
 - allows LOAD;
 - allows WITHHOLD only when referenced rather than embedded;
 - denies embedded WITHHOLD or any DENY item;
-- denies a memory-bearing payload with missing or malformed provenance; and
-- remains inert for a payload that contains no memory-derived content.
+- denies payloads declaring memory-derived content with missing/malformed
+  provenance; and
+- permits no-marker/no-provenance input as NO_MEMORY_CONTENT.
 
-The guard currently trusts the renderer's boolean claim about whether content
-was embedded; it does not independently parse the message body to prove that
-claim.
+The supported renderer supplies the memory_content declaration and embedded
+flag. The [guard](../../runtime/policy/memory_provenance_guard.py) trusts these
+producer annotations: it does not independently classify body text. Arbitrary
+or falsely annotated callers are not covered by the same guarantee. This is
+a bounded send seam, not universal interception.
 
 The source had not closed 6.22. The November 30 candidate records scoped
 VERIFIED evidence: the real guarded send seam is exercised with fake transport;

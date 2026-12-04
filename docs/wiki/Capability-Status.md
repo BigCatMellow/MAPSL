@@ -15,6 +15,21 @@ The wiki is an orientation surface, not another mutable backlog.
 Source DONE, exact transfer, unit tests, disposable end-to-end exercise and
 live production operation are different kinds of evidence.
 
+## Verify before relying on a capability
+
+For a fresh assessment, pin a dated subsystem inventory and identify the
+applicable revision via [live-state recovery](Development.md#recover-live-authority-and-state).
+Read the current roadmap/checklist (CAPABILITY_CHECKLIST.md), including source
+status, successor evidence, finish test and trigger. Inspect the production call path / real behavior:
+verify the real caller/path, not only a unit test. Record exact code, tests,
+actual exercise, review and remaining UNKNOWNs; reconcile discrepancies with
+the canonical owner, not a second wiki ledger. Preserve dated evidence links.
+
+For example, 6.21 is source IN PROGRESS / successor VERIFY; 6.4 is source IN
+PROGRESS / successor FINISH; H5 is source DONE / successor VERIFY; H4 and E5
+are source IN PROGRESS / successor VERIFIED for scoped proof. The columns
+are distinct; historical DONE is not production proof.
+
 ## Snapshot — December 3, 2026 inspection
 
 The [November 30 integration checklist](https://github.com/BigCatMellow/MAPSL/blob/d246353d88c7dda11fb193516b165897570e4809/work/roadmaps/CAPABILITY_CHECKLIST.md)

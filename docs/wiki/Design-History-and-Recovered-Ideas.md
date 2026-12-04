@@ -92,6 +92,19 @@ of all legacy records. The successor [reconciliation](../../migration/reconcilia
 preserves historical gaps, including three owner-dispositioned claims whose
 primary evidence was not located. Do not turn these into verified facts.
 
+Three unresolved primary proofs remain historical-only under recorded owner
+disposition: September 15 PLAN calibration handoff, TASK-311 collision
+resolution report, TASK-297 final operator sign-off. PROMO-0011's incomplete
+approval record preceded TASK-223 implementation; PROMO-0013/0014 retained
+PROPOSED labels despite shipped work. Inspect evidence, not labels. The
+[UNKNOWN recovery decision](https://github.com/BigCatMellow/MAPS_Lean/blob/605ce610e0be3334d1da7af2a7c6f5912b6cc05f/work/decisions/2026-09-09-recovery-unknown-same-tick-fallback.md)
+preserves the ambiguous-effect lesson. Source issues
+[#247](https://github.com/BigCatMellow/MAPS_Lean/issues/247),
+[#248](https://github.com/BigCatMellow/MAPS_Lean/issues/248) and
+[#331](https://github.com/BigCatMellow/MAPS_Lean/issues/331) route to target-local
+continuity, context compilation and tool reliability; documentation does not
+close them.
+
 ## How outside research contributes
 
 The [pinned research router](https://github.com/BigCatMellow/MAPS_Lean/blob/605ce610e0be3334d1da7af2a7c6f5912b6cc05f/work/research/README.md) organizes the

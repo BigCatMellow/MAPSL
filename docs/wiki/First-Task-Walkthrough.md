@@ -24,7 +24,7 @@ What would require fresh human reauthorization?
 ```
 
 If the target project has local agent instructions, read them. If working inside
-MAPSL, the canonical entry route is
+MAPSL, [recover live authority and state](Development.md#recover-live-authority-and-state) first. The pinned candidate entry route is
 [`docs/FIRST_RUN.md`](../../docs/FIRST_RUN.md)
 and the sole repository-wide contract is
 [`AGENTS.md`](../../AGENTS.md).
@@ -46,6 +46,12 @@ Depending on the project, that may include:
 
 Separate `VERIFIED`, `REPORTED`, `ASSUMED`, and `UNKNOWN` when the distinction
 matters.
+
+If authoritative sources materially disagree, freeze only the affected work.
+Record both claims and evidence; inspect the actual lease, decision or revision.
+Resolve inside authority or escalate the true boundary; keep independent safe
+work moving. Two ownership claims do not license either worker to overwrite
+the other. See [Execution Integrity](../../playbook/EXECUTION_INTEGRITY.md).
 
 A fresh operator should know what is true **now** before deciding what happens
 next.
@@ -193,6 +199,13 @@ CHANGES_REQUESTED → correct and re-review as needed
 BLOCKED           → recover/research/reassign or escalate a true boundary
 ```
 
+Repeatable work MUST satisfy [operational independence](Methods-and-Protocols.md#operational-independence)
+before parent DONE: first-time instructions, reproducible implementation when
+feasible, portable secret-free configuration, provenance and clean/sample
+reproduction proof. If automation is infeasible or disproportionate, only that
+component may be N/A; preserve a verified manual path. Whole-gate N/A is only
+for genuinely one-off work.
+
 Review is a quality gate, not a routine human permission gate.
 
 ---
@@ -223,13 +236,14 @@ There are only a few legitimate reasons for the operator to stop driving:
 
 ### COMPLETE
 
-Parent acceptance criteria and required verification/review are satisfied. Stop;
+Parent acceptance criteria, required verification/review and any triggered operational independence gate are satisfied. Stop;
 do not manufacture additional scope.
 
-### BLOCKED / ESCALATE
+### BLOCKED
 
-A specific unresolved dependency, safety condition, or authority boundary makes
-productive in-scope action impossible. Name the exact blocker.
+A specific unresolved dependency or safety condition prevents productive in-scope work. Name it.
+
+### REAUTHORIZATION REQUIRED
 
 Fresh human reauthorization is appropriate when the next action would materially
 leave the approved permission envelope or requires a human-only preference or
@@ -243,6 +257,28 @@ return (for example a running worker/job). The operator should know what it is
 waiting for and what happens when it returns or times out.
 
 ---
+
+## Worked example — repeatable CSV report
+
+Illustrative, not a reported run. Parent DONE: regenerate a weekly report from
+approved CSV inputs with correct grouped totals, duplicate handling and malformed
+input rejected without overwriting the previous report. No source-row changes,
+external transfer or new spending.
+
+- Inspect the header and current output; define expected fixture totals and a
+  negative case. Use method-only if one agent can safely execute.
+- Build the smallest script/config or manual process. Test valid, duplicate
+  and malformed input. A failed header assumption triggers source inspection
+  and task reshaping, not automatic scope expansion.
+- If parallel work earns its cost, isolate parser and fixture edits; for
+  medium-risk work an independent reviewer reproduces totals and denial.
+  The operator owns integration.
+- On interruption record input identity, output, failed test, next action and
+  owner. Replacement reads actual task/branch evidence first.
+- Close only after verified acceptance, applicable review, first-time README
+  with prerequisites/steps/expected result/recovery, reusable implementation
+  or justified automation N/A, placeholder config, input provenance and clean
+  sample rerun proof. No recurring job is authorized by repeatability alone.
 
 ## Quick self-check before you call the work done
 
@@ -264,7 +300,7 @@ If those answers are unclear, the orchestration state is not yet healthy.
 ## When the target is the MAPSL repository
 
 Do not rely on this wiki for repo-specific commands or current queue state.
-Follow the live repo:
+Discover the applicable live revision using [Development](Development.md#recover-live-authority-and-state). The following are pinned candidate references:
 
 - [`docs/FIRST_RUN.md`](../../docs/FIRST_RUN.md)
 - [`AGENTS.md`](../../AGENTS.md)
@@ -272,5 +308,4 @@ Follow the live repo:
 - [`docs/CHECKS_AND_BALANCES.md`](../../docs/CHECKS_AND_BALANCES.md)
 - live GitHub/CI and the active roadmap/task
 
-Repository mechanics change faster than this orientation page. The linked live
-files win.
+Repository mechanics change faster than this orientation page. The actual applicable contract and live state win, not these pinned links.

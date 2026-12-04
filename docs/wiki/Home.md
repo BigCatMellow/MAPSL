@@ -8,8 +8,8 @@ interface.
 
 This Wiki is the **orientation surface for a fresh agent** and an explanation
 layer. It is **not an authority store** or a source of live task state. For work
-in this repository, current
-[`AGENTS.md`](../../AGENTS.md),
+in this repository, the applicable live target contract (candidate snapshot:
+[`AGENTS.md`](../../AGENTS.md)),
 approved roadmap/task scope, runtime state, merged code/tests, and current
 GitHub evidence take precedence.
 
@@ -17,22 +17,20 @@ GitHub evidence take precedence.
 
 ## Start here
 
-- New to the system: [What MAPS_L Is](What-MAPS_L-Is.md)
-- Keeping project knowledge connected: [Spiderweb and Information Architecture](Spiderweb-and-Information-Architecture.md)
-- Full work system: [Work System and Research](Work-System-and-Research.md)
-- Reasoning and planning: [THINK and PLAN](Methods-and-Protocols.md#think-and-plan)
-- Implementation: [Runtime Architecture and Controls](Runtime-Architecture-and-Controls.md)
-- Multi-agent work: [Orchestration and Worker Routing](Orchestration-and-Worker-Routing.md)
-- Need to understand the method/protocol structure: [Methods and Protocols](Methods-and-Protocols.md)
-- Want a practical example: [First Task Walkthrough](First-Task-Walkthrough.md)
-- How MAPSL is tested and improved: [Evaluation and Controlled Improvement](Evaluation-and-Controlled-Improvement.md)
-- Why the framework evolved: [Design History and Recovered Ideas](Design-History-and-Recovered-Ideas.md)
-- Need current development status: [Development](Development.md)
-- Need to know whether a capability is actually complete: [Capability Status](Capability-Status.md)
-- Working in this repository: follow
-  [`docs/FIRST_RUN.md`](../../docs/FIRST_RUN.md)
+1. Understand [What MAPS_L Is](What-MAPS_L-Is.md).
+2. Apply it with the [First Task Walkthrough](First-Task-Walkthrough.md).
 
-The normal repository reading budget is:
+Before acting, [recover live authority and state](Development.md#recover-live-authority-and-state).
+Read only the relevant specialist page: [Methods](Methods-and-Protocols.md),
+[Spiderweb and Information Architecture](Spiderweb-and-Information-Architecture.md),
+[Work System and Research](Work-System-and-Research.md),
+[Orchestration and Worker Routing](Orchestration-and-Worker-Routing.md),
+[Runtime Architecture and Controls](Runtime-Architecture-and-Controls.md),
+or [Capability Status](Capability-Status.md). The sidebar contains all routes.
+
+The candidate [docs/FIRST_RUN.md](../../docs/FIRST_RUN.md) and other projected
+repository links are **pinned snapshots**, not live authority. The normal
+repository reading budget is:
 
 ```text
 target authority + approved roadmap/task + one relevant MAPS_L method
@@ -107,7 +105,7 @@ The three complementary guides cover the overall [work system](Work-System-and-R
 - A context plan assembles what may be read. It is not the same as delivering
   that context to a provider session.
 - An open PR or proposal is not current behavior.
-- Production code may exist while a capability remains **IN PROGRESS** because
+- Production code may exist while a successor capability remains **VERIFY** or **FINISH** because
   its required real-world exercise or evidence has not occurred.
 
 ## Optional `/pilot` entry point

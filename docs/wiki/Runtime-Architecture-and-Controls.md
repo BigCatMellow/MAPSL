@@ -28,6 +28,32 @@ wired into ordinary operation. Back to [Home](Home.md).
 own details and the connected workflow. State, recommendations, evidence and
 transport must remain distinct.
 
+## Connected operating trace (illustrative)
+
+```text
+Target contract + human objective / permission
+→ recover reality → THINK if needed → PLAN / DONE → task / AGI
+→ eligible action, dependencies, policy and halt
+  method-only: execute → verify → reconcile parent
+  optional runtime:
+    TaskStore + routing → context / Skill admission + environment
+    → atomic claim / immutable run (flow start STOPS)
+    → separately authorized provider launch / explicit session binding
+    → guarded context delivery if armed → bounded execution
+    → exact-run submission / optional validation
+    → independent exact-subject review / release check if applicable
+    → task verdict → operator reconciles parent / next action
+    interruption: inspect lease / run / environment; bounded recovery
+    later outcome: trace → triage → frozen case → comparison
+    → reviewed guidance / decision → next context and planning arc
+```
+
+This is not one executable command or universal enforcement claim. Dispatch
+requires approved task/claim; recovery compatible environment and policy;
+imported Skills trust/capability; review independent identity/exact subject;
+comparison real configuration and outcome evidence. Spiderweb links records
+without creating authority.
+
 ## ACI: normalized agent-computer interaction results
 
 The [typed result envelope](../../runtime/harness/types.py) separates operation

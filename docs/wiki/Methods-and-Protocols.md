@@ -42,6 +42,21 @@ dependency from a regression or invalid assumption. PLAN determines what that
 evidence changes about the next eligible action. If the fix is obvious,
 direct work is sufficient. Neither method grants permission.
 
+THINK: execute directly if the next safe action is clear; otherwise separate
+observations and plausible explanations and seek the smallest discriminating
+test. Challenge consequential confidence with a real counterexample; reframe
+when repeated material failures indicate a shared false assumption. Stop
+reasoning when another step will not change the authorized action. Record
+chosen/rejected material alternatives, assumptions, decisive evidence and
+reversal conditions.
+
+PLAN: make DONE and final proof precise, current phase detailed enough for
+dependencies, first wave owned and testable, later phases directional. State
+expected observations for consequential steps. A failed validation may require
+local DO recovery, reshaping, research, reprioritization or THINK reframing.
+Speculative alternatives are not live tasks. Dynamic method routing and shallow
+multi-branch search were not justified as defaults.
+
 PLAN continues through steering, task lifecycle and trajectory checks.
 [Research](../../playbook/RESEARCH.md) supplies evidence; [Emergence](Emergence,-Triage-and-Learning.md)
 surfaces improvement candidates, not authorization. The
@@ -110,9 +125,14 @@ separate top-level methods.
 
 ### Operational independence
 
-Repeatable work may trigger the operational-independence gate inside
-[Task Lifecycle](../../playbook/TASK_LIFECYCLE.md).
-Parent success must not depend on the originating session still being present.
+The [Task Lifecycle operational independence gate](../../playbook/TASK_LIFECYCLE.md#operational-independence-gate)
+is REQUIRED for repeatable results: first-time rerun/rebuild/refresh/troubleshoot
+instructions, reproducible implementation when feasible, portable secret-free
+configuration, provenance and clean/sample reproduction proof when safe and
+feasible. OIG-DONE makes this part of parent success. OIG-NA-WHOLE is only for
+genuinely one-off work; OIG-NA-AUTO permits only automation to be N/A, retaining
+the best manual reproduction path and proportional proof. Record the reason.
+See [worked example](First-Task-Walkthrough.md#worked-example--repeatable-csv-report).
 
 ### Independent review and revision binding
 
