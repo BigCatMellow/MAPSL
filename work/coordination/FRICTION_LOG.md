@@ -119,3 +119,47 @@ Independent review caught the replay runner scoring its research wrapper after p
 - countermeasure: killed the four loops at the pause. Helper briefs should wait on the test command itself (foreground with timeout, or a background job whose exit notifies), never `pgrep -f` on a pattern that appears in the waiting command.
 - verified: UNVERIFIED
 - follow-up: add the rule to the next helper brief template; mechanical check if it recurs.
+
+## 2026-12-04 — wiki evidence access blocked independent audit
+- opened: 2026-12-04
+- class: tool-gap
+- signal: Wiki endpoint and DNS unavailable to independent reviewer; initial assignment blocked before primary evidence access.
+- countermeasure: Read-only snapshot workflow verified actual wiki HEAD and exported 19 tracked files.
+- verified: [Snapshot run](https://github.com/BigCatMellow/MAPSL/actions/runs/47343117094) succeeded; reviewer used supplied ZIP.
+- follow-up: Test actual artifact accessibility before next assignment; related to Nov 24 connector limits, not necessarily identical root. See [process retrospective](../notes/2026-12-04-wiki-publication-process-retrospective.md).
+
+
+## 2026-12-04 — wiki preview published despite failing documentation CI
+- opened: 2026-12-04
+- class: drift
+- signal: Original publisher checked structural coverage, not existing documentation regression; audit found failed test and semantic deficiencies.
+- countermeasure: Restored substantive capability procedure and added existing documentation regression suite before projection; held corrected publication until review/CI passed.
+- verified: [Original red](https://github.com/BigCatMellow/MAPSL/actions/runs/47193313882); [final green publisher](https://github.com/BigCatMellow/MAPSL/actions/runs/47360863140).
+- follow-up: Future candidate revision must independently meet content/review/CI conditions; test acceptance beyond links and IDs. See [process retrospective](../notes/2026-12-04-wiki-publication-process-retrospective.md).
+
+
+## 2026-12-04 — manual cross-session relay and stale review
+- opened: 2026-12-04
+- class: process-gap
+- signal: Owner relayed assignments and verdicts between chats; old 54d80f9 report returned for 3bd713d; no direct result recovery route active.
+- countermeasure: Exact-SHA check rejected stale report; existing PR handoff and review-evidence gate bound final receipt.
+- verified: UNVERIFIED
+- follow-up: Investigate mechanical revision-bound intake and delivery/receipt using current helpers and steering owners; compare Nov 29/30 idle-worker entries; verify next real assignment without manual relay. See [process retrospective](../notes/2026-12-04-wiki-publication-process-retrospective.md).
+
+
+## 2026-12-04 — review eligibility misunderstood
+- opened: 2026-12-04
+- class: process-gap
+- signal: Reviewer conflated shared GitHub login with disqualifying coauthorship; legitimate independent receipt delayed.
+- countermeasure: Reopened existing verifier/template/Wiki; clarified independent attestation versus authenticated merge approval; reviewer committed receipt only.
+- verified: [Exact-head review gate passed](https://github.com/BigCatMellow/MAPSL/actions/runs/47360500156).
+- follow-up: Preflight reviewer eligibility and authorized receipt output; observe next independent review; do not weaken governance. See [process retrospective](../notes/2026-12-04-wiki-publication-process-retrospective.md).
+
+
+## 2026-12-04 — operator asks whether process got in its own way
+- opened: 2026-12-04
+- class: operator-request
+- signal: Human coordination overhead and evolving DONE criteria; retrospective requested after successful publication; initial qualifying friction was captured late.
+- countermeasure: Preserve process case and proposals linked to existing owners; no new adopted rules.
+- verified: UNVERIFIED
+- follow-up: At next trajectory evaluate human interventions, unnecessary handoffs and comparative cost; route proposals under existing scope and independent review. Record late capture as a process failure. See [process retrospective](../notes/2026-12-04-wiki-publication-process-retrospective.md).
