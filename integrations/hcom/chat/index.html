@@ -301,6 +301,20 @@
   #modal textarea, #modal input, #modal select { font-size: 16px; }
   .menu button { font-size: 15px; padding: 10px 14px; }
   #toast { font-size: 15px; padding: 12px 18px; }
+
+  /* MAPSL capability menu */
+  .stage { margin: 0 16px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel2); overflow: hidden; }
+  .stage > button { width: 100%; display: flex; align-items: center; gap: 12px; background: none; border: 0; color: var(--text); padding: 13px 14px; cursor: pointer; text-align: left; }
+  .stage > button .ic { font-size: 22px; width: 28px; text-align: center; }
+  .stage > button b { font-size: 17px; display: block; }
+  .stage > button small { color: var(--dim); font-size: 13px; }
+  .stage > button .chev { margin-left: auto; color: var(--dim); font-size: 16px; }
+  .stage.open { border-color: var(--you); }
+  .stage .opts { display: none; padding: 0 10px 10px; flex-direction: column; gap: 6px; }
+  .stage.open .opts { display: flex; }
+  .btn.cap { width: 100%; text-align: left; font-size: 15px; padding: 10px 14px; min-height: 48px; background: var(--panel); }
+  .btn.cap small, .btn.big small { display: block; color: var(--dim); font-size: 12px; font-weight: 400; margin-top: 1px; }
+  .btn.big.primary small { color: #dbe4ff; }
 </style>
 </head>
 <body>
@@ -362,6 +376,13 @@
 
 <div id="toast"></div>
 <div id="modal"><div class="mbox"><div class="bar" id="mTitle"></div><form id="mForm"></form></div></div>
+<div class="menu" id="msgmenu" style="width:320px">
+  <button data-mm="task">📋 Make it a task<br><small class="muted">MAPSL · Task Lifecycle</small></button>
+  <button data-mm="challenge">🥊 Challenge it<br><small class="muted">MAPSL · Independent challenge</small></button>
+  <button data-mm="decision">📜 Record it as a decision<br><small class="muted">MAPSL · Decision record</small></button>
+  <button data-mm="problem">⚠ Report it as a problem<br><small class="muted">MAPSL · Repair and Learning</small></button>
+  <button data-mm="idea">💡 Save it as an idea<br><small class="muted">MAPSL · Emergence: Capture</small></button>
+</div>
 <div class="menu" id="rolemenu">
   <button data-setrole="LEAD">★ Lead: plans the work and hands it out</button>
   <button data-setrole="WORKER">Worker: builds things, checks others' work</button>
@@ -577,7 +598,7 @@ function msgEl(ev) {
   const time = timeOf(ev.ts);
   const parent = d.reply_to && byId.get(+d.reply_to);
   const quote = parent ? `<div class="quote" data-ref="msg:${parent.id}">↪ ${esc(fromOf(parent))}: ${esc(textOf(parent).split("\n")[0].slice(0, 120))}</div>` : "";
-  const hover = `<div class="hover"><button data-act="reply" data-id="${ev.id}">↩ Reply</button><button data-act="totask" data-id="${ev.id}" title="Turn this into a task">📋 Make task</button><button data-act="toinsight" data-id="${ev.id}" title="Keep this as an idea for later">💡 Save idea</button>${needsMe(ev) ? `<button data-act="dismiss" data-id="${ev.id}">✓ Handled</button>` : ""}</div>`;
+  const hover = `<div class="hover"><button data-act="reply" data-id="${ev.id}">↩ Reply</button><button data-act="msgmenu" data-id="${ev.id}">Act on this ▾</button>${needsMe(ev) ? `<button data-act="dismiss" data-id="${ev.id}">✓ Handled</button>` : ""}</div>`;
   if (isSystem(ev)) {
     el.className = "msg sys";
     el.innerHTML = `<div class="bubble">${esc(text.replace(/^@\w+\s*/, ""))} · ${time}</div>`;
@@ -842,6 +863,90 @@ async function openDoc(path) {
     : `<div class="path">${esc(r.path)}</div>` + (r.path.endsWith(".json") ? `<pre><code>${esc(r.text)}</code></pre>` : mdDoc(r.text));
 }
 
+/* ======================================================= MAPSL capabilities */
+// Every option maps to one MAPSL capability; the small grey line names it.
+const capBtn = (label, mapsl, attrs) => `<button class="btn cap" ${attrs}>${label}<small>MAPSL · ${esc(mapsl)}</small></button>`;
+const ask = (key, label, mapsl, extra = "") => capBtn(label, mapsl, `data-ask="${key}" data-label="${esc(label.replace(/^\S+\s/, ""))}" ${extra}`);
+let openStage = localStorage.getItem("openStage") || "";
+function stagesHtml(b) {
+  const reviewN = b.tasks.filter((t) => t.status === "READY_FOR_REVIEW").length;
+  const S = [
+    ["THINK", "🧠", "Think", "Figure something out before acting", [
+      ask("think", "🤔 Think it through", "THINK: reasoning and judgment"),
+      ask("research", "🔎 Research a question", "Research"),
+    ]],
+    ["PLAN", "🗺", "Plan", "Decide what the team should do", [
+      capBtn(`🎯 ${b.mission.objective ? "Change the goal" : "Set the goal"}`, "Project Bootstrap (mission, DONE, envelope)", 'id="setMission"'),
+      capBtn("📋 Add a task", "Task Lifecycle + AGI contract", 'id="qaTask"'),
+      ask("replan", "🧭 Re-check the plan", "Roadmap Trajectory Check"),
+    ]],
+    ["DO", "🔨", "Do", "Keep the work moving", [
+      ask("next", "➡ What should happen next?", "Program Steering"),
+      capBtn("🚦 Steer the work", "Checkpoint: continue · change · cut scope · research · stop", 'id="qaSteer"'),
+    ]],
+    ["JUDGE", "⚖", "Check", "Make sure it's right", [
+      capBtn(`👀 Review finished work${reviewN ? ` (${reviewN})` : ""}`, "Checks and Balances (independent review)", 'id="qaReview"'),
+      ask("challenge", "🥊 Challenge a decision", "Independent challenge / 10th Seat Review"),
+      capBtn("📜 Record a decision", "Decisions and Safety (decision record)", 'id="qaDecision"'),
+    ]],
+    ["LEARN", "🌱", "Learn", "Get better over time", [
+      capBtn("⚠ Report a problem", "Repair and Learning (friction log)", 'id="reportFriction"'),
+      capBtn("💡 Save an idea", "Emergence: Capture", 'id="qaInsight"'),
+      ask("ideas", "✨ Run an ideas session", "Emergence: Imagine → Capture → Promote"),
+      ask("triage", "🩹 Fix recurring problems", "Repair and Learning (triage)"),
+      ask("connections", "🕸 Tidy up the records", "Spiderweb Audit"),
+    ]],
+  ];
+  return S.map(([key, ic, name, sub, opts]) => `<div class="stage ${openStage === key ? "open" : ""}">
+    <button data-stage="${key}"><span class="ic">${ic}</span><span><b>${name}</b><small>${sub}</small></span><span class="chev">${openStage === key ? "▾" : "▸"}</span></button>
+    <div class="opts">${opts.join("")}</div></div>`).join("");
+}
+const ASK_PROMPT = {
+  think: "What needs careful thought?", research: "What question should be researched?",
+  replan: "Anything that makes you doubt the plan? (optional)", next: "Anything to keep in mind? (optional)",
+  challenge: "Which decision or assumption should be challenged, and why?", progress: "Anything specific you want to know? (optional)",
+  ready: "Anything the lead should know when shaping it? (optional)", ideas: "Any area to focus the ideas on? (optional)",
+  triage: "Any problem to look at first? (optional)", connections: "Anything that feels lost or disconnected? (optional)",
+};
+async function askMethod(key, label, opts = {}) {
+  const lead = Object.keys(roleOf).filter((n) => roleOf[n] === "LEAD");
+  if (!opts.to && !lead.length) return toast("Pick a lead first: click an agent's role badge.");
+  const v = await form(label, [{ name: "text", label: ASK_PROMPT[key] || "Details", type: "textarea", value: opts.prefill || "" }], "Send");
+  if (!v) return;
+  if (!v.text.trim() && /^(What|Which)/.test(ASK_PROMPT[key] || "")) return toast("Please say what it's about.");
+  const r = await api("/api/maps/ask", { method: key, text: v.text, task: opts.task, to: opts.to, project });
+  if (!r.ok) return toast(r.error || r.output || "Failed");
+  toast(`Sent to ${r.to.join(", ")}.`, true); pollEvents();
+}
+async function steer() {
+  const v = await form("Steer the work", [
+    { name: "verdict", label: "What should the team do?", type: "select", value: "CONTINUE", options: [["CONTINUE", "Keep going as planned"], ["CHANGE", "Change direction"], ["CUT_SCOPE", "Do less: cut scope"], ["RESEARCH", "Stop and find out more first"], ["STOP", "Stop the work"]] },
+    { name: "why", label: "Why? (and what should change)", type: "textarea" },
+  ], "Send to the lead");
+  if (!v) return;
+  const r = await api("/api/maps/ask", { method: "steer", text: `Owner's checkpoint verdict: ${v.verdict}\n${v.why}`, project });
+  if (!r.ok) return toast(r.error || "Failed");
+  toast("Sent to the lead.", true); pollEvents();
+}
+async function recordDecision(prefill = "") {
+  const v = await form("Record a decision", [
+    { name: "title", label: "The decision, in a few words" },
+    { name: "text", label: "What did you decide, and why? (the lead fills in the rest of the record)", type: "textarea", value: prefill },
+  ], "Record it");
+  if (!v || !v.title.trim()) return;
+  doAction({ action: "decision", title: v.title, text: v.text }, "Recorded. The lead completes the decision record.");
+}
+function reviewNext() {
+  const t = (board?.tasks || []).find((x) => x.status === "READY_FOR_REVIEW");
+  if (!t) return toast("Nothing is waiting for review right now.", true);
+  pushIns("task", t.task_id);
+}
+function msgMenu(btn) {
+  const id = btn.dataset.id, m = $("#msgmenu"), r = btn.getBoundingClientRect();
+  m.dataset.id = id;
+  m.style.left = Math.min(r.left, innerWidth - 330) + "px"; m.style.top = r.bottom + 4 + "px"; m.style.display = "block";
+}
+
 /* ============================================================== inspector */
 function pushIns(kind, id) {
   const top = insStack[insStack.length - 1];
@@ -880,12 +985,8 @@ function renderOverview() {
     <div class="pad"><select id="project" class="projsel">${opts}</select></div>
     <h2>Goal</h2>
     <div class="objective ${b.mission.objective ? "" : "none"}" data-ref="file:${esc(b.mission.path)}">${esc(b.mission.objective || "No goal yet. Set one and the lead will plan it.")}</div>
-    <div class="bigactions">
-      <button class="btn big primary" id="setMission">🎯 ${b.mission.objective ? "Change the goal" : "Set the goal"}</button>
-      <button class="btn big" id="qaTask">📋 New task</button>
-      <button class="btn big" id="qaInsight">💡 Save an idea</button>
-      <button class="btn big" id="reportFriction">⚠ Report a problem</button>
-    </div>
+    <h2>What do you want to do?</h2>
+    ${stagesHtml(b)}
     <h2>Waiting on you · ${n.length}</h2>
     ${n.length ? n.slice(-5).reverse().map(needCard).join("") : '<div class="pad muted">Nothing. 👍</div>'}
     <h2>Needs attention · ${attention.length}</h2>
@@ -937,9 +1038,13 @@ async function renderTaskIns(id, quiet) {
   setIns(`${esc(shortT(id))} · ${esc(t.title)}`, `
     <div class="status-banner ${esc(cls)}">${headline}<small>${esc(sub)}</small></div>
     <div class="bigactions">
-      <button class="btn big primary" data-act="about" data-id="${id}">💬 Message about this task</button>
-      ${t.status === "READY_FOR_REVIEW" ? `<button class="btn big good" data-act="review" data-verdict="approved" data-id="${id}">✓ Approve it</button>
-        <button class="btn big warn" data-act="review" data-verdict="changes" data-id="${id}">↩ Send it back with notes</button>` : ""}
+      ${t.status === "READY_FOR_REVIEW" ? `<button class="btn big good" data-act="review" data-verdict="approved" data-id="${id}">✓ Approve it<small>MAPSL · Checks and Balances (you review independently)</small></button>
+        <button class="btn big warn" data-act="review" data-verdict="changes" data-id="${id}">↩ Send it back with notes<small>MAPSL · Checks and Balances: changes requested</small></button>` : ""}
+      ${t.status === "NEEDS_SHAPING" ? ask("ready", "📐 Get it ready to start", "AGI Standard (agent-ready check)", `data-task="${id}"`) : ""}
+      ${t.status === "ACTIVE" || r.stale ? ask("progress", "📣 Ask for an update", "Task Lifecycle: status check", `data-task="${id}" data-to="${esc(t.claimed_by || "")}"`) : ""}
+      <button class="btn big primary" data-act="about" data-id="${id}">💬 Message about this task<small>hcom · goes to whoever is on it, plus the lead</small></button>
+      ${ask("challenge", "🥊 Challenge this task", "Independent challenge", `data-task="${id}"`)}
+      ${capBtn("⚠ Report a problem with it", "Repair and Learning", `data-act="taskproblem" data-id="${id}"`)}
       <button class="btn big" data-filter-task="${id}">💬 Show its ${talk.length} message${talk.length === 1 ? "" : "s"}</button>
     </div>
     ${t.status !== "DONE" ? `<h2>${t.claimed_by || r.assignment ? "Give it to someone else" : "Who should do it?"}</h2>
@@ -1085,7 +1190,7 @@ document.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("#search").focus(); return; }
   if (e.key === "Escape") {
     if ($("#modal").style.display === "flex") return $("#mCancel")?.click();
-    $("#rolemenu").style.display = "none";
+    $("#rolemenu").style.display = "none"; $("#msgmenu").style.display = "none";
     if (insStack.length && !document.activeElement?.closest?.("#insBody")) popIns();
   }
   if (!e.altKey) return;
@@ -1107,6 +1212,27 @@ document.addEventListener("click", async (e) => {
   }
   $("#rolemenu").style.display = "none";
   if ((x = T("[data-ac]"))) return acPick(+x.dataset.ac);
+  if ((x = T("[data-mm]"))) {
+    const mm = $("#msgmenu"); mm.style.display = "none";
+    const ev = byId.get(+mm.dataset.id); if (!ev) return;
+    const quote = `${textOf(ev)}\n\n(from #${ev.id} by ${fromOf(ev)})`;
+    const k = x.dataset.mm;
+    if (k === "task") return newTask(ev.id);
+    if (k === "idea") return newInsight(ev.id);
+    if (k === "challenge") return askMethod("challenge", "Challenge it", { prefill: quote });
+    if (k === "decision") return recordDecision(quote);
+    if (k === "problem") {
+      const v = await form("Report it as a problem", [{ name: "signal", label: "What went wrong?", type: "textarea", value: quote }], "Report it");
+      if (v && v.signal.trim()) doAction({ action: "friction", signal: v.signal.trim() }, "Reported. The lead triages it at the next check-in.");
+      return;
+    }
+  }
+  $("#msgmenu").style.display = "none";
+  if ((x = T("[data-stage]"))) { openStage = openStage === x.dataset.stage ? "" : x.dataset.stage; localStorage.setItem("openStage", openStage); return renderOverview(); }
+  if ((x = T("[data-ask]"))) return askMethod(x.dataset.ask, x.dataset.label, { task: x.dataset.task, to: x.dataset.to ? [x.dataset.to] : undefined });
+  if (T("#qaSteer")) return steer();
+  if (T("#qaReview")) return reviewNext();
+  if (T("#qaDecision")) return recordDecision();
   if ((x = T("[data-role]")) && x.tagName === "BUTTON") { e.stopPropagation(); return openRoleMenu(x); }
   if ((x = T("[data-kill]"))) {
     e.stopPropagation();
@@ -1118,6 +1244,12 @@ document.addEventListener("click", async (e) => {
     if (a === "reply") return startReply(byId.get(+id));
     if (a === "dismiss") { dismissed.add(+id); localStorage.setItem("dismissed", JSON.stringify([...dismissed].slice(-500))); updateNeeds(); renderFeed(); if (insStack.length) refreshInspector(); return; }
     if (a === "copyref") { const s = "#" + id; navigator.clipboard?.writeText(s); input.value += (input.value && !/\s$/.test(input.value) ? " " : "") + s + " "; autosize(); input.focus(); return toast(`Added ${s} to your message`, true); }
+    if (a === "msgmenu") { e.stopPropagation(); return msgMenu(x); }
+    if (a === "taskproblem") {
+      const v = await form(`Report a problem with ${id}`, [{ name: "signal", label: "What went wrong?", type: "textarea", value: `[${id}] ` }], "Report it");
+      if (v && v.signal.trim()) doAction({ action: "friction", signal: v.signal.trim() }, "Reported. The lead triages it at the next check-in.");
+      return;
+    }
     if (a === "totask") return newTask(id);
     if (a === "toinsight") return newInsight(id);
     if (a === "about") return startAbout(id);

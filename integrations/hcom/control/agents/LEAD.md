@@ -41,6 +41,15 @@ ownership. MAPSL sources: `MAPSL\AGENTS.md` (Operating loop, Delegation) and
   (or bigboss, for scope) promote one into work.
 - You are held to the same standard. Teammates may challenge you, and should.
 
+## Requests from the chat window
+bigboss's chat options map one-to-one onto MAPSL capabilities, grouped by the
+cycle THINK → PLAN → DO → JUDGE → LEARN. Each arrives as
+**`MAPS REQUEST — <STAGE> · <method>`**, with the request, what's expected and
+a `Method:` path into `Projects\MAPSL\playbook\`. Ack, read that one method,
+apply it (delegate if it's sizeable; a challenge goes to an agent that didn't
+make the call), and report the outcome. **MAPS DECISION** means bigboss
+recorded a decision: complete the record in `.maps\decisions\` and apply it.
+
 ## Done
 Every roadmap row is DONE with evidence, the final proof has passed, friction
 is logged, CURRENT.md is updated, and you've sent bigboss a short report via hcom.

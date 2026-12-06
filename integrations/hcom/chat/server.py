@@ -26,6 +26,33 @@ sys.path.insert(0, str(HERE / "maps"))
 import maps as M  # noqa: E402  (hcom adapter over the MAPSL runtime)
 
 
+# MAPSL capabilities bigboss can invoke from the chat. key -> (stage, MAPSL name, playbook/doc path, what the LEAD does)
+METHODS = {
+    "think":      ("THINK", "THINK: reasoning and judgment", "playbook/DECISIONS_AND_SAFETY.md#think--reasoning-and-judgment",
+                   "Reason it through: competing explanations, alternatives, counterexamples, whether the problem is framed right. Report your conclusion and confidence."),
+    "research":   ("THINK", "Research", "playbook/RESEARCH.md",
+                   "Answer this with sources: separate VERIFIED / REPORTED / ASSUMED / UNKNOWN, and say what would change the answer."),
+    "replan":     ("PLAN", "Roadmap Trajectory Check", "playbook/ROADMAP_TRAJECTORY_CHECK.md",
+                   "Recheck the plan against the evidence so far: is the roadmap still the right path to DONE? Propose any correction, then update MISSION/roadmap/CURRENT."),
+    "next":       ("DO", "Program Steering", "playbook/PROGRAM_STEERING.md",
+                   "Choose the highest-value next action inside the approved scope, and tell me what it is and why. Then do it."),
+    "steer":      ("DO", "Checkpoint (CONTINUE / CHANGE / CUT_SCOPE / RESEARCH / STOP)", "playbook/PROGRAM_STEERING.md",
+                   "Apply this checkpoint verdict from the owner: record it with `maps checkpoint`, update CURRENT.md, re-plan as needed, and confirm."),
+    "challenge":  ("JUDGE", "Independent challenge / 10th Seat Review", "playbook/TENTH_SEAT_REVIEW.md",
+                   "Have an agent that didn't make this call challenge it: strongest counter-case, failure modes, better alternatives. Use the formal 10th Seat protocol if the stakes are high. Report the outcome."),
+    "progress":   ("DO", "Task Lifecycle: status check", "playbook/TASK_LIFECYCLE.md",
+                   "Tell me where this stands: what's done, what's next, any blocker. Write a save point (`maps save`) too."),
+    "ready":      ("PLAN", "AGI Standard (agent-ready check)", "playbook/AGI_STANDARD.md",
+                   "Shape this task until it's AGI READY (fill the contract, `maps task ready`), then dispatch it."),
+    "ideas":      ("LEARN", "Emergence pass (Imagine → Capture → Promote)", "playbook/EMERGENCE.md",
+                   "Run an emergence pass now: the Imagine questions plus cross-task/cross-project synthesis. Capture candidates with `maps insight`, propose a disposition for each open one, and report the top 3."),
+    "triage":     ("LEARN", "Repair and Learning (triage)", "playbook/REPAIR_AND_LEARNING.md",
+                   "Triage the open friction entries: severity, recurrence, countermeasure (mechanical safeguard on recurrence), verify. Report what you closed and what's left."),
+    "connections": ("LEARN", "Spiderweb Audit", "playbook/SPIDERWEB_AUDIT.md",
+                    "Check the project's records for isolated, stale or unreconciled items and missing links between tasks, decisions, handoffs and evidence. Report and fix what's in scope."),
+}
+
+
 def project_of(q):
     """Resolve the requested project; only registered MAPS projects are allowed."""
     raw = q.get("project") if isinstance(q, dict) else None
@@ -264,6 +291,25 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({"ok": True, "message": msg,
                                    "root": str((M.PROJECTS / str(data["name"]).strip()).resolve())})
 
+        if url.path == "/api/maps/ask":
+            pr = project_of(data)
+            key = data.get("method")
+            if key not in METHODS:
+                return self.send_json({"ok": False, "error": "unknown method"}, 400)
+            stage, name, path, job = METHODS[key]
+            text = str(data.get("text") or "").strip()
+            tid = str(data.get("task") or "")
+            to = [n for n in (data.get("to") or []) if NAME_RE.match(str(n))] or pr.leads()
+            if not to:
+                return self.send_json({"ok": False, "error": "Pick a lead first (click an agent's role badge)."}, 400)
+            doc = M.MAPSL_ROOT / path.split("#")[0]
+            msg = (f"MAPS REQUEST — {stage} · {name}" + (f" · {tid}" if re.fullmatch(r"TASK-\d+", tid) else "") +
+                   f" (from bigboss, project '{pr.name}')\n" + (f"{text}\n\n" if text else "\n") +
+                   f"{job}\nMethod: {doc}" + (f"#{path.split('#')[1]}" if "#" in path else "") +
+                   "\nAck via hcom now, then report back via hcom.")
+            code, out, err = hcom(["send", "-b", *[f"@{t}" for t in to], "--intent", "request"], stdin=msg)
+            return self.send_json({"ok": code == 0, "output": (out + err).strip(), "to": to})
+
         if url.path == "/api/maps/do":
             pr = project_of(data)
             act = data.get("action")
@@ -285,11 +331,16 @@ class Handler(BaseHTTPRequestHandler):
                 if not all(f.values()):
                     return self.send_json({"ok": False, "error": "title, observation, value and next test are all required"}, 400)
                 args = ["insight", data["kind"], f["title"], "--obs", f["obs"], "--value", f["value"], "--test", f["test"]]
+            elif act == "decision":
+                title = str(data.get("title") or "").strip()
+                if not title:
+                    return self.send_json({"ok": False, "error": "title required"}, 400)
+                args = ["decision", "new", title]
             elif act == "friction":
                 args = ["friction", "add", str(data.get("signal") or "").strip() or "-", "--class", "operator-request"]
             else:
                 return self.send_json({"ok": False, "error": "unknown action"}, 400)
-            if act not in ("task_new", "friction", "insight") and not re.fullmatch(r"TASK-\d+", tid):
+            if act not in ("task_new", "friction", "insight", "decision") and not re.fullmatch(r"TASK-\d+", tid):
                 return self.send_json({"ok": False, "error": "bad task id"}, 400)
             p = subprocess.run([sys.executable, "-I", str(HERE / "maps" / "maps.py"), "--as", M.HUMAN,
                                 "--project", str(pr.root), *args], capture_output=True, text=True,
@@ -302,6 +353,17 @@ class Handler(BaseHTTPRequestHandler):
                     M.notify(M.HUMAN, lead, f"bigboss turned message #{data['from_msg']} into {new.group(0)}: {title}\n"
                              f"Shape it (`maps task show {new.group(0)}`, fill the contract, `maps task ready`), "
                              f"then dispatch.", intent="request")
+            if act == "decision" and p.returncode == 0:
+                m = re.search(r"Decision record \(MAPSL template\): (.+)", out)
+                body = str(data.get("text") or "").strip()
+                if m and body:
+                    f = Path(m.group(1).strip())
+                    f.write_text(f.read_text(encoding="utf-8") + f"\n## Owner's decision (bigboss)\n\n{body}\n", encoding="utf-8")
+                if m and pr.leads():
+                    M.notify(M.HUMAN, pr.leads(), f"MAPS DECISION — bigboss recorded a decision: {title}\n{body}\n"
+                             f"Record: {m.group(1).strip()}\nComplete the MAPSL decision template (context, "
+                             f"alternatives, consequences, reverse-if) and apply it to the plan. Ack via hcom.",
+                             intent="request")
             return self.send_json({"ok": p.returncode == 0, "output": out})
 
         if url.path == "/api/kill":
