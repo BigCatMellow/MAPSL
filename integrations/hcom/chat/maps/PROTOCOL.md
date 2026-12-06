@@ -42,6 +42,7 @@ as `[MAPS role: …]`. Never pick your own.
 | MAPSL | Command |
 |---|---|
 | Recover state / pick up where you left off | `maps resume` (mission, CURRENT.md, your tasks + their logs, latest save points); `maps status` (board) |
+| Emergence / insight capture (E/I) | `maps insight insight|idea|experiment "title" --obs --value --test` (`.maps/insights/`, or `scripts/emergence.py` in the MAPSL repo); `maps insight list`; responsibility map `.maps/RESPONSIBILITY.md` |
 | Save point (continuity) | `maps save "did" --next "next" [--task T] [--blocker ...]` → SESSION_LOG.md + task log; renews your lease |
 | Stall / out-of-tokens recovery | `maps watch` (the chat server runs it every minute); LEAD `maps task assign` after lease expiry records MAPSL continuity |
 | Project Bootstrap / PLAN | LEAD fills `MISSION.md` (`maps mission show`); `maps checkpoint CONTINUE\|CHANGE\|CUT_SCOPE\|RESEARCH\|STOP` |

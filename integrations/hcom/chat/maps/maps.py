@@ -155,6 +155,8 @@ class Project:
         notes_base = self.state if self.repo_mode else self.root / ".maps"
         self.tasklogs = (self.state / "tasklogs") if self.repo_mode else self.root / ".maps" / "tasks"
         self.journal = notes_base / "SESSION_LOG.md"
+        self.insights = self.root / ".maps" / "insights"   # repo mode uses MAPSL's scripts/emergence.py instead
+        self.responsibility = self.root / ".maps" / "RESPONSIBILITY.md"
         base = self.root / "work" if self.repo_mode else self.root / ".maps"
         self.handoffs = base / "handoffs"
         self.register = self.handoffs / "README.md"
@@ -593,6 +595,56 @@ def watch_once(projects=None, live=None):
             if alert_once(home, key, [name], txt):
                 sent.append(key)
     return sent
+
+
+# ---------------------------------------------------------------- emergence / insights (MAPSL E/I capture)
+
+INSIGHT_KINDS = ("insight", "idea", "experiment")
+
+
+def insight_capture(pr, actor, kind, title, obs, value, test, source=None):
+    if kind not in INSIGHT_KINDS:
+        raise MapsError(f"kind must be one of {', '.join(INSIGHT_KINDS)}")
+    mine = [t["task_id"] for t in pr.tasks() if t["status"] == "ACTIVE" and t.get("claimed_by") == actor]
+    source = source or f"{actor} ({pr.role_of(actor) or 'unbound'})" + (f" while on {mine[0]}" if mine else "")
+    if pr.repo_mode and (pr.root / "scripts" / "emergence.py").is_file():
+        py = MAPSL_ROOT / ".venv" / "Scripts" / "python.exe"
+        r = subprocess.run([str(py if py.exists() else sys.executable), "scripts/emergence.py", "capture", kind,
+                            "--title", title, "--observation", obs, "--source", source, "--value", value,
+                            "--next-test", test], cwd=pr.root, capture_output=True, text=True)
+        if r.returncode != 0:
+            raise MapsError(f"emergence.py: {(r.stderr or r.stdout).strip()}")
+        where = r.stdout.strip()
+    else:
+        pr.insights.mkdir(parents=True, exist_ok=True)
+        path = pr.insights / f"{today()}-{kind}-{slugify(title, 40)}.md"
+        n = 2
+        while path.exists():
+            path, n = pr.insights / f"{today()}-{kind}-{slugify(title, 40)}-{n}.md", n + 1
+        path.write_text(f"# {kind.capitalize()}: {title}\n\n- captured: {today()} by {actor}\n- status: CANDIDATE "
+                        f"(filing is not endorsement; the LEAD proposes a disposition at the next emergence pass)\n"
+                        f"- source: {source}\n\n## Observation\n{obs}\n\n## Potential value\n{value}\n\n"
+                        f"## Smallest next test\n{test}\n", encoding="utf-8")
+        where = f"captured {kind}: {path}"
+    pr.log(actor, "insight", kind, title)
+    notify(actor, pr.leads(), f"MAPS INSIGHT — {actor} captured a {kind}: {title}\nValue: {value}\n"
+                              f"Candidate only; consider it at the next emergence pass.")
+    return where
+
+
+def insight_list(pr):
+    if pr.repo_mode and (pr.root / "scripts" / "emergence.py").is_file():
+        py = MAPSL_ROOT / ".venv" / "Scripts" / "python.exe"
+        return subprocess.run([str(py if py.exists() else sys.executable), "scripts/emergence.py", "list"],
+                              cwd=pr.root, capture_output=True, text=True).stdout.strip()
+    if not pr.insights.is_dir():
+        return "(no insights captured yet)"
+    rows = []
+    for f in sorted(pr.insights.glob("*.md")):
+        head = f.read_text(encoding="utf-8").splitlines()
+        status = next((l.split(":", 1)[1].split("(")[0].strip() for l in head if l.startswith("- status:")), "?")
+        rows.append(f"{f.name}  [{status}]  {head[0].lstrip('# ') if head else ''}")
+    return "\n".join(rows) or "(no insights captured yet)"
 
 
 # ---------------------------------------------------------------- tasks
@@ -1227,6 +1279,8 @@ HELP = f"""maps — hcom adapter for MAPSL ({MAPSL_ROOT})
   maps task release TASK-0001                        (give up your claim)
   maps save "did" --next "next" [--task T] [--blocker "..."]   (save point; renews your lease)
   maps resume                                        (pick up where you/the team left off)
+  maps insight insight|idea|experiment "title" --obs "..." --value "..." --test "..."   (E/I capture)
+  maps insight list
   maps watch [--all]                                 (stall / out-of-tokens check; the chat server runs it)
   maps task block TASK-0001 --reason "..."           (reports to the LEAD)
   maps task show TASK-0001 | maps task list [--all]
@@ -1254,6 +1308,13 @@ def build_parser():
     sub = p.add_subparsers(dest="cmd")
     for name in ("help", "protocol", "where"):
         sub.add_parser(name)
+    s = sub.add_parser("insight")
+    s.add_argument("kind", help="insight | idea | experiment | list")
+    s.add_argument("title", nargs="?")
+    s.add_argument("--obs")
+    s.add_argument("--value")
+    s.add_argument("--test")
+    s.add_argument("--source")
     s = sub.add_parser("save")
     s.add_argument("did")
     s.add_argument("--next", required=True)
@@ -1354,6 +1415,14 @@ def main(argv=None):
             print("\n".join(sent) if sent else "watch: nothing new")
             return 0
         pr = Project(a.project)
+        if a.cmd == "insight":
+            if a.kind == "list":
+                print(insight_list(pr))
+                return 0
+            if not (a.title and a.obs and a.value and a.test):
+                raise MapsError('usage: maps insight insight|idea|experiment "title" --obs "..." --value "..." --test "..."')
+            print(insight_capture(pr, actor_of(a), a.kind, a.title, a.obs, a.value, a.test, a.source))
+            return 0
         if a.cmd == "save":
             print(save_point(pr, actor_of(a), a.did, a.next, a.task, a.blocker))
             return 0

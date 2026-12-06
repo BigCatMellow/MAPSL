@@ -51,6 +51,28 @@ def hcom(args, stdin=None, timeout=20):
     return p.returncode, p.stdout, p.stderr
 
 
+_usage, _usage_lock = {}, threading.Lock()
+
+
+def usage_of(name, ttl=30):
+    """Context usage per agent (hcom list NAME usage), cached; None when unknown."""
+    import time
+    if not name or not NAME_RE.match(name):
+        return None
+    with _usage_lock:
+        hit = _usage.get(name)
+        if hit and time.time() - hit[0] < ttl:
+            return hit[1]
+    code, out, _ = hcom(["list", name, "usage"], timeout=10)
+    try:
+        u = json.loads(out) if code == 0 else None
+    except json.JSONDecodeError:
+        u = None
+    with _usage_lock:
+        _usage[name] = (time.time(), u)
+    return u
+
+
 def json_lines(text):
     out = []
     for line in text.splitlines():
@@ -104,6 +126,8 @@ class Handler(BaseHTTPRequestHandler):
                 agents = json.loads(out) if code == 0 else []
             except json.JSONDecodeError:
                 agents = []
+            for a in agents:
+                a["usage"] = usage_of(a.get("name"))
             self.send_json({"agents": agents, "error": err.strip() if code else ""})
         elif url.path == "/api/events":
             q = parse_qs(url.query)
@@ -137,25 +161,47 @@ class Handler(BaseHTTPRequestHandler):
                 waits = M.runtime(pr, "show", tid, "--waits")
             except M.MapsError as e:
                 return self.send_json({"error": str(e)}, 404)
-            lines = [f"{tid}: {t['title']}", f"Status {t['status']} · {t['agi_status']} · risk {t['risk']} · review {t['review_required']}",
-                     f"Owner {t['owner']} · claimed by {t.get('claimed_by') or '-'}" + (f" (lease to {t['lease_expires_at']})" if t.get('lease_expires_at') else ""),
-                     f"Waiting: {waits.get('summary_state')} {'; '.join(map(str, waits.get('reasons') or []))}", "",
-                     f"Outcome: {t['outcome']}"]
-            for key in ("acceptance_criteria", "verification", "evidence_expected", "output_paths", "non_goals",
-                        "inputs", "sources", "stop_conditions", "decision_authority", "escalation"):
-                v = t.get(key)
-                if v:
-                    bullet = "\n  - "
-                    lines.append(f"{key.replace('_', ' ').capitalize()}: " + (bullet + bullet.join(v) if isinstance(v, list) else v))
-            if t.get("submission"):
-                lines += ["", "Submission: " + json.dumps(t["submission"], indent=1)]
             revs = M.runtime(pr, "reviews", tid)
-            for r in (revs if isinstance(revs, list) else revs.get("reviews", [])):
-                lines.append(f"Review {r.get('reviewer_id')}: {r.get('verdict') or r.get('status')} — {r.get('summary') or ''}")
-            for n in pr.q("SELECT * FROM notes WHERE task_id=? ORDER BY id", tid):
-                lines.append(f"Note {n['at'][:16]} {n['agent']}: {n['text']}")
-            lines += ["", f"Contract file: {M.contract_path(pr, tid)}"]
-            self.send_json({"text": "\n".join(lines)})
+            asg = pr.assignment(tid)
+            logf = pr.tasklog_path(tid)
+            self.send_json({
+                "task": t, "stale": next((x["stale"] for x in pr.tasks() if x["task_id"] == tid), False),
+                "waits": {k: waits.get(k) for k in ("summary_state", "reasons")},
+                "reviews": revs if isinstance(revs, list) else revs.get("reviews", []),
+                "assignment": dict(asg) if asg else None,
+                "notes": [dict(n) for n in pr.q("SELECT * FROM notes WHERE task_id=? ORDER BY id", tid)],
+                "log": logf.read_text(encoding="utf-8") if logf.exists() else "",
+                "log_path": str(logf), "contract_path": str(M.contract_path(pr, tid)),
+            })
+        elif url.path == "/api/maps/activity":
+            pr = project_of(parse_qs(url.query))
+            ev = [dict(r) for r in pr.q("SELECT * FROM events ORDER BY id DESC LIMIT 200")]
+            self.send_json({"events": ev, "saves": M.journal_tail(pr, 40)})
+        elif url.path == "/api/maps/docs":
+            pr = project_of(parse_qs(url.query))
+            docs = []
+
+            def add(group, path, title=None):
+                path = Path(path)
+                if path.is_file():
+                    docs.append({"group": group, "title": title or path.name, "path": str(path)})
+
+            add("Start here", pr.current, "CURRENT (where we are)")
+            add("Start here", pr.mission, "MISSION")
+            add("Start here", pr.root / ".maps" / "roadmap.md", "Roadmap")
+            add("Start here", pr.root / "AGENTS.md", "AGENTS.md (project rules)")
+            add("Start here", pr.root / "README.md", "README")
+            add("Start here", pr.responsibility, "RESPONSIBILITY (who owns what)")
+            add("Logs", pr.journal, "Session log (save points)")
+            add("Logs", pr.friction, "Friction log")
+            add("Logs", pr.register, "Handoff register")
+            ins = [("Insights", pr.root / "work" / d) for d in ("insights", "ideas", "experiments")] if pr.repo_mode else [("Insights", pr.insights)]
+            for group, folder in (*ins, ("Task logs", pr.tasklogs), ("Handoffs", pr.handoffs), ("Decisions", pr.decisions)):
+                if folder.is_dir():
+                    for f in sorted(folder.glob("*.md"), key=lambda f: f.stat().st_mtime, reverse=True)[:40]:
+                        if f.name != "README.md":
+                            add(group, f)
+            self.send_json({"docs": docs, "root": str(pr.root)})
         else:
             self.send_json({"error": "not found"}, 404)
 
@@ -172,6 +218,9 @@ class Handler(BaseHTTPRequestHandler):
             if not text:
                 return self.send_json({"ok": False, "error": "empty message"}, 400)
             args = ["send", "-b", *[f"@{t}" for t in targets], "--intent", intent]
+            reply = str(data.get("reply_to") or "")
+            if reply.isdigit():
+                args += ["--reply-to", reply]
             code, out, err = hcom(args, stdin=text)
             return self.send_json({"ok": code == 0, "output": (out + err).strip()})
 
@@ -214,6 +263,46 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json({"ok": False, "error": str(e)}, 400)
             return self.send_json({"ok": True, "message": msg,
                                    "root": str((M.PROJECTS / str(data["name"]).strip()).resolve())})
+
+        if url.path == "/api/maps/do":
+            pr = project_of(data)
+            act = data.get("action")
+            tid = str(data.get("task") or "")
+            agent = str(data.get("agent") or "")
+            if act == "task_new":
+                title = str(data.get("title") or "").strip()
+                if not title:
+                    return self.send_json({"ok": False, "error": "title required"}, 400)
+                args = ["task", "new", title, "--outcome", str(data.get("outcome") or title),
+                        "--risk", data.get("risk") if data.get("risk") in ("low", "medium", "high") else "medium"]
+            elif act == "assign" and NAME_RE.match(agent):
+                args = ["task", "assign", tid, agent] + (["--brief", str(data["brief"])] if data.get("brief") else [])
+            elif act == "review" and data.get("verdict") in ("approved", "changes", "blocked"):
+                args = ["task", "review", tid, "--verdict", data["verdict"]] + (
+                    ["--notes", str(data["notes"])] if data.get("notes") else [])
+            elif act == "insight" and data.get("kind") in ("insight", "idea", "experiment"):
+                f = {k: str(data.get(k) or "").strip() for k in ("title", "obs", "value", "test")}
+                if not all(f.values()):
+                    return self.send_json({"ok": False, "error": "title, observation, value and next test are all required"}, 400)
+                args = ["insight", data["kind"], f["title"], "--obs", f["obs"], "--value", f["value"], "--test", f["test"]]
+            elif act == "friction":
+                args = ["friction", "add", str(data.get("signal") or "").strip() or "-", "--class", "operator-request"]
+            else:
+                return self.send_json({"ok": False, "error": "unknown action"}, 400)
+            if act not in ("task_new", "friction", "insight") and not re.fullmatch(r"TASK-\d+", tid):
+                return self.send_json({"ok": False, "error": "bad task id"}, 400)
+            p = subprocess.run([sys.executable, "-I", str(HERE / "maps" / "maps.py"), "--as", M.HUMAN,
+                                "--project", str(pr.root), *args], capture_output=True, text=True,
+                               encoding="utf-8", errors="replace", timeout=180, creationflags=NO_WINDOW)
+            out = (p.stdout + p.stderr).strip()
+            if act == "task_new" and p.returncode == 0 and data.get("from_msg"):
+                new = re.search(r"TASK-\d+", out)
+                lead = pr.leads()
+                if new and lead:
+                    M.notify(M.HUMAN, lead, f"bigboss turned message #{data['from_msg']} into {new.group(0)}: {title}\n"
+                             f"Shape it (`maps task show {new.group(0)}`, fill the contract, `maps task ready`), "
+                             f"then dispatch.", intent="request")
+            return self.send_json({"ok": p.returncode == 0, "output": out})
 
         if url.path == "/api/kill":
             name = str(data.get("name") or "")

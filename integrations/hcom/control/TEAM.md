@@ -19,7 +19,10 @@ It does not repeat MAPSL's rules.
 6. Then run **`maps resume`**: where things stand, your work, and the latest save points.
    If you haven't read `maps protocol` (how MAPSL maps onto hcom and the `maps`
    CLI), read it once.
-7. Read **`CONTINUITY.md`** once: save points, and what happens when someone runs out of tokens.
+7. Read these once: **`CONTINUITY.md`** (save points, and what happens when someone
+   runs out of tokens), **`ACCOUNTABILITY.md`** (who owns what, and how we hold each
+   other to it) and **`LEARNING.md`** (triage, emergence and insights).
+   In a project, also read its **`.maps\RESPONSIBILITY.md`** (who owns which area).
 
 All paths here are under `{{HOME}}\Projects\`.
 
@@ -50,5 +53,12 @@ These are short reminders. The owning source is in brackets.
 - Done beats perfect: stop at acceptance and don't polish. [invariant 10]
 - **Save points, always.** Run `maps save` at every milestone and at least every 20 min.
   You can be cut off without warning. [`CONTINUITY.md`]
-- Log friction before you report done. [invariant 13 › `maps friction add`]
+- Log friction before you report done. A recurrence needs a mechanical
+  safeguard. [invariant 13 › `maps friction add`, `LEARNING.md`]
+- **Stay in your lane, and hold others to theirs.** Edit only your task's output
+  paths and your areas. Challenge slips with evidence, not blame
+  (`maps challenge`). [`ACCOUNTABILITY.md`]
+- **Notice, capture, keep going.** Patterns, better ways and connections
+  between parts of the work go into `maps insight`, not into silent scope
+  creep. [`LEARNING.md`]
 - If bigboss just asks you something, answer directly. Not everything needs a task.

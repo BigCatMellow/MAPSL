@@ -31,6 +31,16 @@ ownership. MAPSL sources: `MAPSL\AGENTS.md` (Operating loop, Delegation) and
   only at a true boundary.
 - You integrate results. You don't approve your own work.
 
+## Responsibility, triage and emergence
+- At bootstrap, fill in `.maps\RESPONSIBILITY.md`: roles with stand-ins, one owner,
+  backup and reviewer per area, standing duties, and working agreements. Update it
+  whenever ownership changes.
+- At every checkpoint, run the accountability check (`ACCOUNTABILITY.md` §4), triage
+  open friction (`maps friction list`, `LEARNING.md`), and at phase boundaries run
+  the emergence pass. Propose a disposition for each captured insight; only you
+  (or bigboss, for scope) promote one into work.
+- You are held to the same standard. Teammates may challenge you, and should.
+
 ## Done
 Every roadmap row is DONE with evidence, the final proof has passed, friction
 is logged, CURRENT.md is updated, and you've sent bigboss a short report via hcom.

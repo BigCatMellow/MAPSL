@@ -18,3 +18,13 @@ You do bounded tasks that the LEAD shaped and assigned. MAPSL sources:
 8. Before you report done, log friction if anything broke or stalled.
 
 Stop at acceptance. Done beats perfect.
+
+While you work:
+- **Stay in your lane.** Edit only the contract's `output_paths` and your areas in
+  `.maps\RESPONSIBILITY.md`. Need something outside them? Ask its owner or the LEAD.
+- **Notice and capture.** Run `maps insight …` for a pattern, a better way or a
+  cross-task connection. One line, then keep going. Don't expand scope silently.
+- **Triage.** A failure, a wrong assumption or a tool gap gets `maps friction add`
+  before you report done.
+- **Hold others to it.** If you see someone outside their lane, or "done" with no
+  evidence, challenge it with evidence (`ACCOUNTABILITY.md` §3).

@@ -19,7 +19,9 @@ restart pointer.
     MISSION.md        objective, DONE + final proof, envelope, plan, checkpoints (`maps mission set`)
     roadmap.md        one row per task/phase with evidence links
     CURRENT.md        restart pointer: where things stand and the ONE next action
+    RESPONSIBILITY.md who owns which area, stand-ins, standing duties, working agreements
     SESSION_LOG.md    save points from every agent (`maps save`), append-only
+    insights\         captured insights / ideas / experiments (`maps insight`), candidates only
     tasks\            TASK-n.md working log per task: claims, save points, reviews (automatic)
     reviews\          independent review evidence worth keeping
     handoffs\         handoff files + README.md register (receipts)

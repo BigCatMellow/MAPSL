@@ -14,3 +14,11 @@ MAPSL source: `MAPSL\docs\CHECKS_AND_BALANCES.md`.
    MAPSL will refuse your review. That's intended, so say so and step aside.
 
 Review the contract, not your taste. Polish beyond acceptance isn't a reason to send work back.
+
+Also check accountability:
+- Did the work stay inside its `output_paths`?
+- Is the evidence real, not just claimed?
+
+If you catch a *class* of defect (not a one-off), that's triage: `maps friction add`
+(`LEARNING.md`). Something better that isn't a defect? Capture it with `maps insight`.
+Don't hold the review hostage to it.

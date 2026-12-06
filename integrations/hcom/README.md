@@ -12,8 +12,8 @@ role binding, assignments and continuity records.
 
 | Part | Installed to | What it is |
 |---|---|---|
-| [`chat/`](chat/) | `~\hcom-chat` | `launch.py` (starts missing agents + server, opens the browser), `server.py` (127.0.0.1:8765), `index.html` (chat + MAPSL board), `maps/` (the `maps` CLI adapter and its [`PROTOCOL.md`](chat/maps/PROTOCOL.md)) |
-| [`control/`](control/) | `~\Projects\_control` | Team rulebook: [`TEAM.md`](control/TEAM.md) (read on load), [`LAYOUT.md`](control/LAYOUT.md) (standard project layout), [`CONTINUITY.md`](control/CONTINUITY.md) (save points, resume, out-of-tokens plan), `agents/` (role briefs + tool notes), `project-template/` (used by `maps project new`) |
+| [`chat/`](chat/) | `~\hcom-chat` | `launch.py` (starts missing agents + server, opens the browser), `server.py` (127.0.0.1:8765), `index.html` (collaboration workspace: chat with replies and linked references to tasks, handoffs, docs and messages; a Needs-you inbox; kanban board; activity feed; docs viewer; an inspector with task actions: message about, assign, review, turn a message into a task or insight), `maps/` (the `maps` CLI adapter and its [`PROTOCOL.md`](chat/maps/PROTOCOL.md)) |
+| [`control/`](control/) | `~\Projects\_control` | Team rulebook: [`TEAM.md`](control/TEAM.md) (read on load), [`LAYOUT.md`](control/LAYOUT.md) (standard project layout), [`CONTINUITY.md`](control/CONTINUITY.md) (save points, resume, out-of-tokens plan), [`ACCOUNTABILITY.md`](control/ACCOUNTABILITY.md) (responsibility map, holding each other to it), [`LEARNING.md`](control/LEARNING.md) (triage, emergence, insights), `agents/` (role briefs + tool notes), `project-template/` (used by `maps project new`) |
 | [`bin/`](bin/) | `~\.local\bin` | `maps` shims for cmd/PowerShell and Git Bash |
 | [`global/`](global/) | `~\.claude\CLAUDE.md`, `~\.codex\AGENTS.md` | Load-time pointers. When an agent was started by hcom, they send it to `TEAM.md` |
 

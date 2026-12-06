@@ -9,6 +9,8 @@ Projects\
     TEAM.md            team charter, the first thing every hcom agent reads on load
     LAYOUT.md          the standard project layout: what goes where, what gets committed
     CONTINUITY.md      save points, resuming, and the plan for an agent running out of tokens
+    ACCOUNTABILITY.md  responsibility map, staying in your lane, holding each other to it
+    LEARNING.md        triage, emergence and insights: when, who, where they go
     agents\            role briefs (LEAD, WORKER, REVIEWER) and tool notes (claude, codex)
     project-template\  skeleton copied by `maps project new NAME`
   _worktrees\          isolated git worktrees for parallel writers (MAPSL Worktree Isolation)
