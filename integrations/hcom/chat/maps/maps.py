@@ -395,6 +395,7 @@ def project_new(name, git=True):
 
 # ---------------------------------------------------------------- continuity: save / resume / watch
 
+SUCCESSION_MIN = int(os.environ.get("MAPS_SUCCESSION_MIN") or 15)  # bigboss-authorized 2026-12-06
 STALE_REQUEST_MIN = 10      # an idle agent that hasn't answered a request for this long may be out of tokens
 CONTEXT_WARN = 0.80         # context fill that triggers a "save now" nudge (where the window is known)
 
@@ -511,11 +512,135 @@ def alert_once(pr, key, targets, text):
     return True
 
 
+def unanswered_since(events, name):
+    """Timestamp of the latest request to `name` that it hasn't answered since, or None."""
+    reqs = [e for e in events if e["data"].get("intent") == "request" and name in (e["data"].get("mentions") or [])
+            and e["data"].get("from") != name]
+    if not reqs:
+        return None
+    last = reqs[-1]
+    if any(e["id"] > last["id"] and e["data"].get("from") == name for e in events):
+        return None
+    return dt.datetime.fromisoformat(last["ts"])
+
+
+def standin_from_map(pr):
+    """LEAD stand-in named in .maps/RESPONSIBILITY.md (Roles table), if any."""
+    f = pr.responsibility
+    if not f.exists():
+        return None
+    for line in f.read_text(encoding="utf-8").splitlines():
+        cells = [c.strip().strip("`") for c in line.strip().strip("|").split("|")]
+        if len(cells) >= 3 and cells[0].upper() == "LEAD":
+            m = re.match(r"@?([A-Za-z0-9_-]+)", cells[2])
+            if m and m.group(1).lower() not in ("name", "none"):
+                return m.group(1)
+    return None
+
+
+def lead_down(pr, lead, by_name, events, nowt):
+    """Why the LEAD looks out (gone, or idle and not answering), or None if it seems fine."""
+    ag = by_name.get(lead)
+    if not ag:
+        return "is not running in hcom"
+    if ag.get("status") == "listening":
+        since = unanswered_since(events, lead)
+        if since and (nowt - since).total_seconds() >= STALE_REQUEST_MIN * 60:
+            return f"has not answered a request for {int((nowt - since).total_seconds() // 60)} min (likely out of tokens)"
+    return None
+
+
+def pick_successor(pr, lead, by_name, events, nowt):
+    def ok(n):
+        return n in by_name and n != lead and not lead_down(pr, n, by_name, events, nowt)
+    named = standin_from_map(pr)
+    if named and ok(named):
+        return named, "named stand-in in RESPONSIBILITY.md"
+    roles = pr.roles()
+    lead_tool = by_name.get(lead, {}).get("tool") or toolof_hint(lead)
+    cands = [n for n in by_name if ok(n)]
+    rank = {"WORKER": 0, "REVIEWER": 1, None: 2}
+    cands.sort(key=lambda n: (by_name[n].get("tool") == lead_tool, rank.get(roles.get(n), 2),
+                              by_name[n].get("created_at") or 0))
+    if not cands:
+        return None, ""
+    other = lead_tool and by_name[cands[0]].get("tool") != lead_tool
+    return cands[0], "live teammate" + (" on the other tool" if other else "")
+
+
+def toolof_hint(name):
+    """Tool of a stopped agent, from `hcom list --stopped` ("  name (tool) 2h ago ...")."""
+    code, out = hcom(["list", "--stopped", "--all"])
+    m = re.search(rf"^\s*{re.escape(name)} \((\w+)\)", out or "", re.M)
+    return m.group(1) if m else None
+
+
+def succession(pr, by_name, events, nowt, sent):
+    """Automatic LEAD succession: a LEAD that stays down for SUCCESSION_MIN is replaced by its stand-in."""
+    leads = pr.leads()
+    open_tasks = [t for t in pr.tasks() if t["status"] != "DONE"]
+    if not leads or not (open_tasks or mission_objective(pr)):
+        pr.coord.execute("DELETE FROM alerts WHERE key LIKE 'leaddown:%'")
+        pr.coord.commit()
+        return
+    lead = leads[0]
+    why = lead_down(pr, lead, by_name, events, nowt)
+    key = f"leaddown:{lead}"
+    if not why:
+        pr.coord.execute("DELETE FROM alerts WHERE key LIKE 'leaddown:%' OR key LIKE 'nolead:%' OR key LIKE 'nosucc:%'")
+        pr.coord.commit()
+        return
+    row = pr.q("SELECT at FROM alerts WHERE key=?", key)
+    if not row:
+        # First sighting: start the clock and tell bigboss what will happen.
+        nxt, how = pick_successor(pr, lead, by_name, events, nowt)
+        alert_once(pr, key, [HUMAN, *([nxt] if nxt else [])],
+                   f"MAPS LEAD DOWN — project '{pr.name}': LEAD {lead} {why}. If it's still down in {SUCCESSION_MIN} min, "
+                   + (f"{nxt} ({how}) takes over as LEAD automatically" if nxt else "no teammate is available to take over")
+                   + ". To decide yourself, change roles in the chat window now.")
+        sent.append(key)
+        return
+    started = dt.datetime.fromisoformat(row[0]["at"].replace("Z", "+00:00"))
+    if started.tzinfo is None:
+        started = started.replace(tzinfo=dt.timezone.utc)
+    if (nowt - started).total_seconds() < SUCCESSION_MIN * 60:
+        return
+    nxt, how = pick_successor(pr, lead, by_name, events, nowt)
+    if not nxt:
+        if alert_once(pr, f"nosucc:{lead}", [HUMAN], f"MAPS NO LEAD — project '{pr.name}': LEAD {lead} has been down "
+                      f"{SUCCESSION_MIN}+ min and no live teammate can take over. Launch an agent or relaunch {lead}."):
+            sent.append(f"nosucc:{lead}")
+        return
+    set_role(pr, nxt, "LEAD", actor="maps-watch", announce=False)   # demotes the old LEAD to WORKER
+    pr.log("maps-watch", "succession", nxt, f"{lead} {why}; {nxt} promoted after {SUCCESSION_MIN} min ({how})")
+    stamp = dt.datetime.now().strftime("%Y-%m-%d %H:%M")
+    if not pr.journal.exists():
+        pr.journal.parent.mkdir(parents=True, exist_ok=True)
+        pr.journal.write_text(f"# Session log — {pr.name}\n\n", encoding="utf-8")
+    with pr.journal.open("a", encoding="utf-8") as fh:
+        fh.write(f"## {stamp} — maps-watch (succession)\n- Did: {nxt} became LEAD; {lead} {why} for "
+                 f"{SUCCESSION_MIN}+ min ({how}). {lead} is now WORKER.\n- Next: {nxt} runs `maps resume` and "
+                 f"continues from CURRENT.md.\n\n")
+    pr.coord.execute("DELETE FROM alerts WHERE key LIKE 'leaddown:%' OR key LIKE 'nolead:%'")
+    pr.coord.commit()
+    notify("maps-watch", [nxt], f"MAPS SUCCESSION — @{nxt}, you are now LEAD on project '{pr.name}' ({pr.root}). "
+           f"{lead} {why} for {SUCCESSION_MIN}+ min. Read {CONTROL / 'agents' / 'LEAD.md'}, run `maps resume`, read "
+           f".maps/CURRENT.md and MISSION.md, check stalled tasks, then carry on. Ack via hcom.", intent="request")
+    notify("maps-watch", [HUMAN], f"MAPS SUCCESSION — project '{pr.name}': {nxt} took over as LEAD ({how}); "
+           f"{lead} {why} for {SUCCESSION_MIN}+ min and is now WORKER. Change it back any time from the chat window.")
+    notify("maps-watch", [lead], f"MAPS ROLE — @{lead}: while you were out, {nxt} took over as LEAD on '{pr.name}'. "
+           f"You are WORKER now. Run `maps resume`, tell {nxt} anything not in CURRENT.md, and don't act as LEAD.")
+    sent.append(f"succession:{lead}->{nxt}")
+
+
 def watch_once(projects=None, live=None):
     """One pass of the stall / out-of-tokens watcher. Safe to run often: each alert is sent once."""
     live = live if live is not None else live_agents()
     by_name = {a["name"]: a for a in live}
     sent = []
+    code, out = hcom(["events", "--type", "message", "--last", "300", "--full"])
+    events = [json.loads(l) for l in out.splitlines() if l.startswith("{")] if code == 0 else []
+    nowt = dt.datetime.now(dt.timezone.utc)
     roots = projects or load_registry()
     prs = [Project(r) for r in roots]
     all_leads = set()
@@ -546,23 +671,9 @@ def watch_once(projects=None, live=None):
                        f"{t.get('lease_expires_at')}; it can be reassigned then.\n{fix}")
                 if alert_once(pr, key, [*boss, HUMAN] if boss != [HUMAN] else boss, txt):
                     sent.append(key)
-        if open_tasks and leads and not live_leads:
-            key = f"nolead:{','.join(leads)}"
-            others = [n for n in team_live(pr) if n not in leads]
-            txt = (f"MAPS NO LEAD — project '{pr.name}' has {len(open_tasks)} open task(s) but its LEAD "
-                   f"({', '.join(leads)}) isn't running. Make another agent LEAD (chat window: click its role badge"
-                   + (f"; candidates: {', '.join(others)}" if others else "") + "), or relaunch. The new LEAD runs "
-                   "`maps resume`, then continues from .maps/CURRENT.md.")
-            if alert_once(pr, key, [HUMAN], txt):
-                sent.append(key)
-        elif live_leads:
-            pr.coord.execute("DELETE FROM alerts WHERE key LIKE 'nolead:%'")
-            pr.coord.commit()
+        succession(pr, by_name, events, nowt, sent)
     # Silent agents and full contexts are global (one hcom store); record them on the home board.
     home = prs[0] if prs else Project(Path.home())
-    code, out = hcom(["events", "--type", "message", "--last", "300", "--full"])
-    events = [json.loads(l) for l in out.splitlines() if l.startswith("{")] if code == 0 else []
-    nowt = dt.datetime.now(dt.timezone.utc)
     for name, ag in by_name.items():
         if ag.get("status") not in ("listening",):
             continue      # active = working; blocked = waiting on a human approval (hcom shows that)

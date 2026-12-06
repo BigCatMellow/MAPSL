@@ -62,3 +62,6 @@ These are short reminders. The owning source is in brackets.
   between parts of the work go into `maps insight`, not into silent scope
   creep. [`LEARNING.md`]
 - If bigboss just asks you something, answer directly. Not everything needs a task.
+- **"Playskool" for anything bigboss uses** (UIs, pages, tools): big, simple and clear.
+  Large text and buttons, plain words instead of jargon, one obvious main action,
+  details tucked away. Functional over complicated: when in doubt, remove rather than add.

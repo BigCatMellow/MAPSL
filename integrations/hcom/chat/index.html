@@ -215,14 +215,100 @@
   .menu { position: fixed; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 4px; z-index: 25; display: none; }
   .menu button { display: block; width: 100%; text-align: left; background: none; border: 0; color: var(--text); padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 13px; }
   .menu button:hover { background: var(--panel); }
+
+  /* ===== "playskool": big, simple, clear ===== */
+  body { font-size: 16px; }
+  :root { --dim: #a3a9b8; }
+  .btn { font-size: 15px; padding: 9px 16px; border-radius: 10px; min-height: 42px; }
+  .btn.big { font-size: 16px; padding: 12px 18px; min-height: 50px; width: 100%; text-align: left; }
+  select, input[type=text], input[type=search] { font-size: 15px; padding: 9px 12px; }
+  #left { width: 290px; }
+  #left h1 { font-size: 18px; padding: 18px 16px 10px; }
+  #needsBtn { font-size: 17px; padding: 14px 14px; margin: 4px 12px 12px; border-radius: 12px; }
+  #needsBtn .count { font-size: 15px; padding: 1px 10px; }
+  .section { font-size: 13px; padding: 8px 16px 6px; }
+  .agent { padding: 12px 12px; border-radius: 12px; margin-bottom: 8px; border: 2px solid transparent; background: var(--panel2); }
+  .agent.sel { border-color: var(--you); }
+  .agent .name { font-size: 17px; }
+  .tool { font-size: 12px; padding: 1px 7px; }
+  .top2 { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .stword { font-size: 14px; font-weight: 600; color: var(--dim); }
+  .stword.listening { color: var(--ok); } .stword.active { color: var(--busy); } .stword.blocked { color: var(--bad); }
+  .role { font-size: 13px; padding: 3px 10px; border-radius: 999px; margin-left: auto; }
+  .agent .line { font-size: 14px; margin: 6px 0 0; white-space: normal; }
+  .agent .x { font-size: 18px; }
+  .ctx { margin: 8px 0 0; height: 5px; }
+  .launch { padding: 12px; gap: 8px; }
+  .launch .btn { font-size: 15px; }
+  .tabs { padding: 10px 16px 0; gap: 4px; }
+  .tab { font-size: 16px; padding: 10px 16px 12px; border-bottom-width: 3px; }
+  #search { width: 240px; font-size: 15px; }
+  #pinned { font-size: 15px; padding: 10px 20px; gap: 28px; }
+  .filters { padding: 10px 20px; gap: 8px; }
+  .chip { font-size: 14px; padding: 6px 14px; }
+  #feed { padding: 16px 28px; }
+  .msg { margin: 14px 0; max-width: 78%; }
+  .meta { font-size: 13px; }
+  .bubble { font-size: 16px; padding: 11px 15px; border-radius: 14px; line-height: 1.5; }
+  .msg.maps .bubble { font-size: 15px; }
+  .hover { top: -12px; }
+  .hover button { font-size: 14px; padding: 5px 11px; }
+  #working { font-size: 14px; min-height: 24px; }
+  .composer { padding: 12px 20px 16px; }
+  .to { font-size: 14px; gap: 8px; margin-bottom: 8px; }
+  #input { font-size: 17px; min-height: 52px; padding: 12px 14px; border-radius: 12px; }
+  #send { height: 52px; font-size: 17px; padding: 0 26px; border-radius: 12px; }
+  .hint { font-size: 13px; }
+  .banner { font-size: 14px; padding: 6px 10px; }
+  #ac div { font-size: 15px; padding: 8px 12px; }
+  .col h3 { font-size: 14px; padding: 12px 14px; }
+  .card { font-size: 15px; padding: 12px 14px; border-radius: 10px; margin-bottom: 10px; }
+  .card .cid { font-size: 13px; }
+  .card .cnote { font-size: 13px; }
+  .act { font-size: 15px; padding: 8px 0; }
+  .act .when, .act .kind { font-size: 14px; }
+  #docList div { font-size: 15px; padding: 7px 10px; }
+  #docBody { font-size: 15px; }
+  #right { width: 400px; }
+  #insHead { min-height: 56px; padding: 12px 16px; }
+  #insHead .ttl { font-size: 17px; }
+  #insBody h2 { font-size: 13px; margin: 18px 16px 8px; }
+  .objective { font-size: 16px; padding: 12px 14px; margin: 0 16px; border-radius: 10px; }
+  .item { font-size: 15px; padding: 9px 10px; }
+  .need { font-size: 15px; padding: 11px 12px; border-radius: 10px; margin: 0 12px 10px; }
+  .need .nh { font-size: 13px; }
+  .need .nt { max-height: 90px; }
+  .need .na .btn { font-size: 14px; padding: 6px 14px; min-height: 36px; }
+  .st { font-size: 12px; padding: 2px 8px; border-radius: 999px; }
+  .kv { font-size: 14px; grid-template-columns: 110px 1fr; gap: 6px 12px; margin: 0 16px; }
+  .actions { gap: 8px; margin: 12px 16px 0; }
+  .bigactions { display: flex; flex-direction: column; gap: 8px; margin: 10px 16px 0; }
+  .status-banner { margin: 12px 16px 0; padding: 14px 16px; border-radius: 12px; font-size: 17px; font-weight: 600; background: var(--panel2); border: 1px solid var(--line); }
+  .status-banner.ACTIVE { border-color: #f5b94288; } .status-banner.READY_FOR_REVIEW { border-color: #c5a3ff88; }
+  .status-banner.DONE { border-color: #3ecf8e88; } .status-banner.stale, .status-banner.CHANGES_REQUESTED, .status-banner.BLOCKED { border-color: #ef5a5a; }
+  .status-banner small { display: block; font-size: 14px; font-weight: 400; color: var(--dim); margin-top: 3px; }
+  details.more { margin: 16px 16px 0; }
+  details.more summary { cursor: pointer; color: var(--dim); font-size: 15px; padding: 6px 0; }
+  details.more > *:not(summary) { margin-left: 0; margin-right: 0; }
+  .box { font-size: 14px; margin: 0 16px; }
+  .box.log { font-size: 13px; }
+  .mini .m { font-size: 14px; padding: 8px; }
+  ul.crit { font-size: 15px; margin: 0 16px; }
+  #modal .mbox { width: min(680px, 94vw); }
+  #modal .bar { font-size: 18px; padding: 16px 20px; }
+  #modal form { padding: 16px 20px 20px; gap: 14px; }
+  #modal label { font-size: 15px; color: var(--text); }
+  #modal textarea, #modal input, #modal select { font-size: 16px; }
+  .menu button { font-size: 15px; padding: 10px 14px; }
+  #toast { font-size: 15px; padding: 12px 18px; }
 </style>
 </head>
 <body>
 
 <aside id="left">
   <h1>hcom team <span>· you are bigboss</span></h1>
-  <button id="needsBtn" title="Questions, reviews and alerts waiting on you">⚑ Needs you <span class="count zero" id="needsCount">0</span></button>
-  <div class="section">Agents</div>
+  <button id="needsBtn" title="Questions, reviews and alerts waiting on you">🔔 Waiting on you <span class="count zero" id="needsCount">0</span></button>
+  <div class="section">Your team · click to talk to just them</div>
   <div id="agents"><div class="muted" style="padding:10px">Loading…</div></div>
   <div class="launch">
     <button class="btn" data-launch="claude">+ Claude</button>
@@ -232,15 +318,15 @@
 
 <main>
   <div class="tabs">
-    <button class="tab" data-tab="chat">Chat</button>
-    <button class="tab" data-tab="board">Board <span class="n" id="tabBoardN"></span></button>
-    <button class="tab" data-tab="activity">Activity</button>
-    <button class="tab" data-tab="docs">Docs</button>
-    <input type="search" id="search" placeholder="Search messages  (Ctrl+K)">
+    <button class="tab" data-tab="chat">💬 Chat</button>
+    <button class="tab" data-tab="board">📋 Tasks <span class="n" id="tabBoardN"></span></button>
+    <button class="tab" data-tab="activity">🕘 What happened</button>
+    <button class="tab" data-tab="docs">📄 Files</button>
+    <input type="search" id="search" placeholder="🔍 Search messages">
   </div>
   <div id="pinned">
-    <div class="pin" id="pinMission" title="Mission objective"><b>Mission:</b> <span>—</span></div>
-    <div class="pin" id="pinNext" title="Next action, from .maps/CURRENT.md"><b>Next:</b> <span>—</span></div>
+    <div class="pin" id="pinMission" title="The team's goal"><b>🎯 Goal:</b> <span>—</span></div>
+    <div class="pin" id="pinNext" title="The next step, from .maps/CURRENT.md"><b>➡ Next step:</b> <span>—</span></div>
   </div>
 
   <section class="view" id="v-chat">
@@ -255,7 +341,7 @@
         <textarea id="input" rows="1" placeholder="Message everyone…"></textarea>
         <button id="send">Send</button>
       </div>
-      <div class="hint"><kbd>Enter</kbd> send · <kbd>Shift</kbd>+<kbd>Enter</kbd> new line · <kbd>#</kbd> reference a task, handoff or doc · <kbd>@</kbd> mention an agent · <kbd>Alt</kbd>+<kbd>1-9</kbd> toggle agent · <kbd>Alt</kbd>+<kbd>A</kbd> everyone</div>
+      <div class="hint">Press <kbd>Enter</kbd> to send. Type <kbd>#</kbd> to point at a task or file.</div>
     </div>
   </section>
 
@@ -277,10 +363,10 @@
 <div id="toast"></div>
 <div id="modal"><div class="mbox"><div class="bar" id="mTitle"></div><form id="mForm"></form></div></div>
 <div class="menu" id="rolemenu">
-  <button data-setrole="LEAD">Lead: plans, dispatches, owns the outcome</button>
-  <button data-setrole="WORKER">Worker: builds bounded tasks, reviews others</button>
-  <button data-setrole="REVIEWER">Reviewer: independent checks only</button>
-  <button data-setrole="">Unbind</button>
+  <button data-setrole="LEAD">★ Lead: plans the work and hands it out</button>
+  <button data-setrole="WORKER">Worker: builds things, checks others' work</button>
+  <button data-setrole="REVIEWER">Reviewer: only checks others' work</button>
+  <button data-setrole="">No role</button>
 </div>
 
 <script>
@@ -421,17 +507,18 @@ function renderAgents() {
     const doing = st === "active" ? (a.status_detail || a.status_context || "working…")
                 : st === "blocked" ? "⚠ needs approval in its window" : st === "listening" ? "idle" : st;
     const saved = lastSaveOf(a.name);
-    return `<div class="agent ${isOn(a.name) ? "sel" : ""}" data-name="${esc(a.name)}" title="Alt+${i + 1}: toggle as recipient">
+    const word = st === "listening" ? "● Ready" : st === "active" ? "● Working…" : st === "blocked" ? "● Needs your OK in its window" : "● " + st;
+    const roleWord = { LEAD: "★ Lead", WORKER: "Worker", REVIEWER: "Reviewer" }[roleOf[a.name]] || "Set role";
+    return `<div class="agent ${isOn(a.name) ? "sel" : ""}" data-name="${esc(a.name)}" title="Click to talk to ${esc(a.name)} (click again to add others)">
       <div class="top">
-        <input type="checkbox" ${isOn(a.name) ? "checked" : ""} tabindex="-1">
         <span class="dot ${esc(st)}"></span>
-        <span class="name" data-ref="agent:${esc(a.name)}">${esc(a.name)}</span>
+        <span class="name" data-ref="agent:${esc(a.name)}" title="See what ${esc(a.name)} is doing">${esc(a.name)}</span>
         <span class="tool ${toolClass(a.tool)}">${esc(a.tool || "?")}</span>
-        <button class="role ${esc(roleOf[a.name] || "")}" data-role="${esc(a.name)}" title="Change role">${esc(roleOf[a.name] || "no role")}</button>
         <button class="x" data-kill="${esc(a.name)}" title="Stop this agent">✕</button>
       </div>
-      <div class="line">${t ? `<a class="ref task" data-ref="task:${t.task_id}">${shortT(t.task_id)}</a> ${esc(t.title)}` : esc(doing)}</div>
-      ${t ? `<div class="line">${esc(doing)}${saved ? " · saved " + ago(saved) : ""}</div>` : saved ? `<div class="line">saved ${ago(saved)}</div>` : ""}
+      <div class="top2"><span class="stword ${esc(st)}">${esc(word)}</span>
+        <button class="role ${esc(roleOf[a.name] || "")}" data-role="${esc(a.name)}" title="Change role">${esc(roleWord)}</button></div>
+      ${t ? `<div class="line">On <a class="ref task" data-ref="task:${t.task_id}">${shortT(t.task_id)}</a> ${esc(t.title)}${saved ? ` <span class="muted">· saved ${ago(saved)}</span>` : ""}</div>` : ""}
       ${ctxBar(a.usage)}
     </div>`;
   }).join("");
@@ -490,7 +577,7 @@ function msgEl(ev) {
   const time = timeOf(ev.ts);
   const parent = d.reply_to && byId.get(+d.reply_to);
   const quote = parent ? `<div class="quote" data-ref="msg:${parent.id}">↪ ${esc(fromOf(parent))}: ${esc(textOf(parent).split("\n")[0].slice(0, 120))}</div>` : "";
-  const hover = `<div class="hover"><button data-act="reply" data-id="${ev.id}">Reply</button><button data-act="totask" data-id="${ev.id}">→ Task</button><button data-act="toinsight" data-id="${ev.id}" title="Capture an insight, idea or experiment (candidate, not a commitment)">→ Insight</button><button data-act="copyref" data-id="${ev.id}">#${ev.id}</button>${needsMe(ev) ? `<button data-act="dismiss" data-id="${ev.id}">Done</button>` : ""}</div>`;
+  const hover = `<div class="hover"><button data-act="reply" data-id="${ev.id}">↩ Reply</button><button data-act="totask" data-id="${ev.id}" title="Turn this into a task">📋 Make task</button><button data-act="toinsight" data-id="${ev.id}" title="Keep this as an idea for later">💡 Save idea</button>${needsMe(ev) ? `<button data-act="dismiss" data-id="${ev.id}">✓ Handled</button>` : ""}</div>`;
   if (isSystem(ev)) {
     el.className = "msg sys";
     el.innerHTML = `<div class="bubble">${esc(text.replace(/^@\w+\s*/, ""))} · ${time}</div>`;
@@ -507,7 +594,7 @@ function msgEl(ev) {
     const role = roleOf[from] ? ` · ${esc(roleOf[from].toLowerCase())}` : "";
     let body = msgHtml(text);
     if (isMaps) { const [head, ...rest] = text.split(/\r?\n/); body = `<span class="head">${inline(head)}</span>${msgHtml(rest.join("\n"))}`; }
-    const need = needsMe(ev) ? `<span class="need">● needs you</span>` : "";
+    const need = needsMe(ev) ? `<span class="need">● waiting on you</span>` : "";
     el.innerHTML = `${hover}<div class="meta"><b data-ref="agent:${esc(from)}">${esc(from)}</b>${tool ? " · " + esc(tool) : ""}${role}${dest} · ${time} · <span class="mid" data-act="copyref" data-id="${ev.id}">#${ev.id}</span> ${need}</div>${quote}<div class="bubble">${body}</div>`;
   }
   return el;
@@ -523,9 +610,9 @@ function renderFeed() {
 }
 function renderFilters() {
   const n = needs().length;
-  const f = [["all", "All"], ["needs", `Needs me (${n})`], ["me", "With me"], ["team", "Agents ↔ agents"], ["nomaps", "Hide board updates"]];
+  const f = [["all", "Everything"], ["needs", `Waiting on me (${n})`], ["me", "Just my conversations"]];
   let html = f.map(([k, l]) => `<button class="chip ${filter === k ? "on" : ""}" data-filter="${k}">${l}</button>`).join("");
-  if (aboutTask) html += `<button class="chip ctxchip" data-filter-task="">About ${esc(aboutTask)} ✕</button>`;
+  if (aboutTask) html += `<button class="chip ctxchip" data-filter-task="">Only ${esc(aboutTask)} ✕</button>`;
   if (search) html += `<span class="muted">matching “${esc(search)}”</span>`;
   $("#filters").innerHTML = html;
 }
@@ -589,14 +676,14 @@ function currentTargets() {
 }
 function renderTo() {
   const names = liveNames(), targets = currentTargets();
-  let html = 'To:<button class="chip ' + (selected === null ? "on" : "") + '" data-all>Everyone</button>';
+  let html = 'Send to:<button class="chip ' + (selected === null ? "on" : "") + '" data-all>Everyone</button>';
   html += names.map((n) => `<button class="chip ${selected !== null && selected.has(n) ? "on" : ""}" data-chip="${esc(n)}">@${esc(n)}${roleOf[n] === "LEAD" ? " ★" : ""}</button>`).join("");
-  html += '<label class="fyi" title="FYI messages don\'t ask for a reply"><input type="checkbox" id="fyi"> FYI only</label>';
+  html += '<label class="fyi" title="Tick this if you don\'t need an answer"><input type="checkbox" id="fyi"> No reply needed</label>';
   const fyi = $("#fyi")?.checked;
   $("#to").innerHTML = html;
   $("#fyi").checked = !!fyi;
   input.placeholder = targets.override ? `Message @${targets.list.join(", @")}…`
-    : selected === null ? "Message everyone…  (# to reference a task or doc, @ to mention)"
+    : selected === null ? "Write to everyone…"
     : selected.size ? `Message @${[...selected].join(", @")}…` : "Pick at least one agent";
 }
 function renderBanners() {
@@ -671,10 +758,10 @@ function acPick(i) {
 
 /* ================================================================== board */
 const ORDER = ["BLOCKED", "CHANGES_REQUESTED", "READY_FOR_REVIEW", "ACTIVE", "READY", "NEEDS_SHAPING", "DONE"];
-const LABEL = { NEEDS_SHAPING: "shaping", READY: "ready", ACTIVE: "active", READY_FOR_REVIEW: "review", CHANGES_REQUESTED: "changes", BLOCKED: "blocked", DONE: "done" };
-const COLS = [["Shaping", ["NEEDS_SHAPING"]], ["Ready", ["READY"]], ["Active", ["ACTIVE"]], ["Review", ["READY_FOR_REVIEW"]], ["Changes / blocked", ["CHANGES_REQUESTED", "BLOCKED"]], ["Done", ["DONE"]]];
+const LABEL = { NEEDS_SHAPING: "being planned", READY: "ready to start", ACTIVE: "in progress", READY_FOR_REVIEW: "needs review", CHANGES_REQUESTED: "needs changes", BLOCKED: "blocked", DONE: "done" };
+const COLS = [["Being planned", ["NEEDS_SHAPING"]], ["Ready to start", ["READY"]], ["In progress", ["ACTIVE"]], ["Needs review", ["READY_FOR_REVIEW"]], ["Needs changes", ["CHANGES_REQUESTED", "BLOCKED"]], ["Done ✓", ["DONE"]]];
 const taskTitle = (id) => (board?.tasks || []).find((t) => t.task_id === id)?.title || "";
-const stLabel = (t) => t.stale ? `<span class="st stale">stalled</span>` : `<span class="st ${esc(t.status)}">${LABEL[t.status] || esc(t.status)}</span>`;
+const stLabel = (t) => t.stale ? `<span class="st stale">stuck</span>` : `<span class="st ${esc(t.status)}">${LABEL[t.status] || esc(t.status)}</span>`;
 const relPath = (p) => { const root = board?.project?.root; return root && p.startsWith(root) ? p.slice(root.length + 1).replace(/\\/g, "/") : p; };
 
 async function pollMaps() {
@@ -721,7 +808,7 @@ function renderKanban() {
     if (name === "Done") list = list.slice(-12);
     return `<div class="col"><h3>${name}<span>${list.length}</span></h3><div class="cards">${list.map((t) => `
       <div class="card ${t.stale ? "stale" : ""}" data-ref="task:${t.task_id}">
-        <div class="cid">${esc(t.task_id)} ${t.stale ? '<span class="st stale">stalled</span>' : ""}<span class="risk ${esc(t.risk)}">${esc((t.risk || "").toLowerCase())}</span></div>
+        <div class="cid">${esc(t.task_id)} ${t.stale ? '<span class="st stale">stuck</span>' : ""}<span class="risk ${esc(t.risk)}">${esc((t.risk || "").toLowerCase())}</span></div>
         <div>${esc(t.title)}</div>
         <div class="cnote">${esc(t.claimed_by ? "● " + t.claimed_by : t.assignee ? "→ " + t.assignee : "unassigned")}${t.age ? " · " + esc(t.age) : ""}</div>
         ${t.note ? `<div class="cnote" title="${esc(t.note)}">“${esc(t.note)}”</div>` : ""}
@@ -782,80 +869,102 @@ async function refreshInspector(quiet) {
   } finally { insBusy = false; }
 }
 function renderOverview() {
-  if (!board) return setIns("Overview", '<div class="pad muted">Loading…</div>');
+  if (!board) return setIns("Home", '<div class="pad muted">Loading…</div>');
   const b = board;
   const n = needs();
   const hos = b.handoffs.filter((h) => !["CLOSED", "SUPERSEDED"].includes(h.status));
   const opts = b.projects.map((p) => `<option value="${esc(p)}" ${p === b.project.root ? "selected" : ""}>${esc(p.split(/[\\/]/).pop() || p)} — ${esc(p)}</option>`).join("");
   const attention = b.tasks.filter((t) => t.stale || ["READY_FOR_REVIEW", "CHANGES_REQUESTED", "BLOCKED"].includes(t.status));
-  setIns("Overview", `
-    <h2>Project <button class="btn" id="newProject">New project</button></h2>
-    <div class="pad"><select id="project" class="projsel">${opts}</select>
-      <div class="muted" style="margin-top:5px">${b.project.agents_md ? "Has its own AGENTS.md (governs work here). " : ""}${b.project.repo_mode ? "Records go into its work/ folder." : "Records go into .maps/."} New agents start here.</div></div>
-    <h2>Mission <button class="btn" id="setMission">${b.mission.objective ? "Change" : "Set mission"}</button></h2>
-    <div class="objective ${b.mission.objective ? "" : "none"}" data-ref="file:${esc(b.mission.path)}">${esc(b.mission.objective || "No mission yet. Set one and the lead will plan it.")}</div>
-    <h2>Needs you <span class="muted">${n.length}</span></h2>
-    ${n.length ? n.slice(-6).reverse().map(needCard).join("") : '<div class="pad muted">Nothing waiting on you.</div>'}
-    <h2>Attention <span class="muted">${attention.length}</span></h2>
-    ${attention.length ? attention.map(taskRow).join("") : '<div class="pad muted">No stalled, blocked or waiting-for-review tasks.</div>'}
-    <h2>Open handoffs</h2>
-    ${hos.length ? hos.map((h) => `<div class="item" data-ref="handoff:${esc(h.id)}"><span class="t">${esc(h.id.replace(/^MAPS-HO-\d+-/, ""))}</span><span class="st">${esc(h.status.toLowerCase())}</span></div>`).join("") : '<div class="pad muted">None open.</div>'}
-    <h2>Friction (unverified) <button class="btn" id="reportFriction">Report</button></h2>
-    ${b.friction_open.length ? b.friction_open.map((f) => `<div class="item" data-ref="file:${esc(b.friction_path)}"><span class="id">#${esc(f.n)}</span><span class="t">${esc(f.title)}</span></div>`).join("") : '<div class="pad muted">Nothing open.</div>'}
-    <h2>Quick actions</h2>
-    <div class="actions" style="margin-top:0"><button class="btn" id="qaTask">+ New task</button><button class="btn" id="qaInsight">+ Insight</button><button class="btn" data-tabgo="board">Open board</button><button class="btn" data-tabgo="docs">Project docs</button></div>
-    <div class="pad muted" style="margin-top:16px;word-break:break-all">Board: ${esc(b.workspace)}</div>`);
+  setIns("Home", `
+    <h2>Project</h2>
+    <div class="pad"><select id="project" class="projsel">${opts}</select></div>
+    <h2>Goal</h2>
+    <div class="objective ${b.mission.objective ? "" : "none"}" data-ref="file:${esc(b.mission.path)}">${esc(b.mission.objective || "No goal yet. Set one and the lead will plan it.")}</div>
+    <div class="bigactions">
+      <button class="btn big primary" id="setMission">🎯 ${b.mission.objective ? "Change the goal" : "Set the goal"}</button>
+      <button class="btn big" id="qaTask">📋 New task</button>
+      <button class="btn big" id="qaInsight">💡 Save an idea</button>
+      <button class="btn big" id="reportFriction">⚠ Report a problem</button>
+    </div>
+    <h2>Waiting on you · ${n.length}</h2>
+    ${n.length ? n.slice(-5).reverse().map(needCard).join("") : '<div class="pad muted">Nothing. 👍</div>'}
+    <h2>Needs attention · ${attention.length}</h2>
+    ${attention.length ? attention.map(taskRow).join("") : '<div class="pad muted">All tasks are moving.</div>'}
+    <details class="more"><summary>More: handoffs, problems log, project</summary>
+      <h2>Open handoffs</h2>
+      ${hos.length ? hos.map((h) => `<div class="item" data-ref="handoff:${esc(h.id)}"><span class="t">${esc(h.id.replace(/^MAPS-HO-\d+-/, ""))}</span><span class="st">${esc(h.status.toLowerCase())}</span></div>`).join("") : '<div class="pad muted">None.</div>'}
+      <h2>Problems not yet fixed</h2>
+      ${b.friction_open.length ? b.friction_open.map((f) => `<div class="item" data-ref="file:${esc(b.friction_path)}"><span class="id">#${esc(f.n)}</span><span class="t">${esc(f.title)}</span></div>`).join("") : '<div class="pad muted">None.</div>'}
+      <div class="actions"><button class="btn" id="newProject">+ New project</button></div>
+      <div class="pad muted" style="margin-top:10px">${b.project.agents_md ? "This project has its own AGENTS.md rules. " : ""}New agents start in this project.</div>
+      <div class="pad muted" style="margin-top:6px;word-break:break-all">Board: ${esc(b.workspace)}</div>
+    </details>`);
 }
 const taskRow = (t) => `<div class="item" data-ref="task:${t.task_id}"><span class="id">${shortT(t.task_id)}</span><span class="t">${esc(t.title)}</span><span class="who">${esc(t.claimed_by || (t.assignee ? "→" + t.assignee : ""))}</span>${stLabel(t)}</div>`;
 function needCard(ev) {
   const text = textOf(ev);
   return `<div class="need"><div class="nh"><b>${esc(fromOf(ev))}</b> · ${timeOf(ev.ts)} · #${ev.id}</div>
     <div class="nt" data-ref="msg:${ev.id}">${inline(text.slice(0, 260))}</div>
-    <div class="na"><button class="btn primary" data-act="reply" data-id="${ev.id}">Reply</button><button class="btn" data-ref="msg:${ev.id}">Show</button><button class="btn" data-act="dismiss" data-id="${ev.id}">Done</button></div></div>`;
+    <div class="na"><button class="btn primary" data-act="reply" data-id="${ev.id}">↩ Reply</button><button class="btn" data-ref="msg:${ev.id}">Show</button><button class="btn" data-act="dismiss" data-id="${ev.id}">✓ Handled</button></div></div>`;
 }
 function renderNeedsIns() {
   const n = needs();
-  setIns("⚑ Needs you", n.length ? `<div class="pad muted" style="margin:8px 14px">Questions, alerts and requests addressed to you that you haven't replied to. Replying or marking Done clears them.</div>` + n.slice().reverse().map(needCard).join("")
+  setIns("🔔 Waiting on you", n.length ? `<div class="pad muted" style="margin:8px 14px">Questions, alerts and requests addressed to you that you haven't replied to. Replying or marking Done clears them.</div>` + n.slice().reverse().map(needCard).join("")
     : '<div class="pad muted" style="margin-top:12px">Nothing waiting on you. 🎉</div>');
+}
+function statusSentence(t, r) {
+  const who = t.claimed_by || r.assignment?.agent;
+  if (r.stale) return ["stale", "⚠ Stuck", `${t.claimed_by} stopped saving progress. Reassign it below.`];
+  return {
+    NEEDS_SHAPING: ["NEEDS_SHAPING", "📝 Being planned", "The lead is writing up what done looks like."],
+    READY: ["READY", "✅ Ready to start", who ? `Assigned to ${who}.` : "Nobody is assigned yet. Pick someone below."],
+    ACTIVE: ["ACTIVE", "🔨 In progress", `${t.claimed_by} is working on it.`],
+    READY_FOR_REVIEW: ["READY_FOR_REVIEW", "👀 Needs review", "Someone who didn't build it checks it. You can, too."],
+    CHANGES_REQUESTED: ["CHANGES_REQUESTED", "↩ Sent back for changes", "The builder is fixing what the review found."],
+    BLOCKED: ["BLOCKED", "⛔ Blocked", "Something outside the task is stopping it."],
+    DONE: ["DONE", "✓ Done", "Finished and checked."],
+  }[t.status] || [t.status, t.status, ""];
 }
 async function renderTaskIns(id, quiet) {
   const r = await api("/api/maps/task?" + pq() + "&id=" + encodeURIComponent(id));
   if (r.error) return quiet ? null : setIns(esc(id), `<div class="pad muted">${esc(r.error)}</div>`);
   const t = r.task;
-  const lead = Object.keys(roleOf).find((n) => roleOf[n] === "LEAD");
-  const talk = msgs.filter((m) => textOf(m).includes(id)).slice(-15).reverse();
+  const talk = msgs.filter((m) => textOf(m).includes(id));
   const crit = t.acceptance_criteria || [];
   const assignOpts = liveNames().map((n) => `<option ${n === (r.assignment?.agent) ? "selected" : ""}>${esc(n)}</option>`).join("");
-  const canReview = t.status === "READY_FOR_REVIEW";
+  const [cls, headline, sub] = statusSentence(t, r);
   const lastReview = (r.reviews || []).slice(-1)[0];
-  setIns(`<span class="st ${r.stale ? "stale" : esc(t.status)}">${r.stale ? "stalled" : LABEL[t.status] || t.status}</span> ${esc(id)}`, `
-    <div class="pad" style="margin-top:10px;font-weight:600;font-size:15px">${esc(t.title)}</div>
-    <div class="actions">
-      <button class="btn primary" data-act="about" data-id="${id}">💬 Message about this</button>
-      <button class="btn" data-filter-task="${id}">Show its messages (${msgs.filter((m) => textOf(m).includes(id)).length})</button>
+  setIns(`${esc(shortT(id))} · ${esc(t.title)}`, `
+    <div class="status-banner ${esc(cls)}">${headline}<small>${esc(sub)}</small></div>
+    <div class="bigactions">
+      <button class="btn big primary" data-act="about" data-id="${id}">💬 Message about this task</button>
+      ${t.status === "READY_FOR_REVIEW" ? `<button class="btn big good" data-act="review" data-verdict="approved" data-id="${id}">✓ Approve it</button>
+        <button class="btn big warn" data-act="review" data-verdict="changes" data-id="${id}">↩ Send it back with notes</button>` : ""}
+      <button class="btn big" data-filter-task="${id}">💬 Show its ${talk.length} message${talk.length === 1 ? "" : "s"}</button>
     </div>
-    ${canReview ? `<div class="actions"><button class="btn good" data-act="review" data-verdict="approved" data-id="${id}">✓ Approve</button><button class="btn warn" data-act="review" data-verdict="changes" data-id="${id}">Request changes</button><span class="muted" style="align-self:center">as independent reviewer</span></div>` : ""}
-    ${t.status !== "DONE" ? `<div class="actions"><select id="assignSel">${assignOpts}</select><button class="btn" data-act="assign" data-id="${id}">${t.claimed_by || r.assignment ? "Reassign" : "Assign"}</button></div>` : ""}
-    <h2>Status</h2>
-    <div class="kv">
-      <div>Risk</div><div class="risk ${esc(t.risk)}">${esc(t.risk)} · review: ${esc(String(t.review_required || "").toLowerCase().replace("_", " "))}</div>
-      <div>Owner</div><div>${esc(t.owner || "—")}</div>
-      <div>Assigned</div><div>${r.assignment ? `<a class="ref" data-ref="agent:${esc(r.assignment.agent)}">@${esc(r.assignment.agent)}</a> by ${esc(r.assignment.by)}` : "—"}</div>
-      <div>Claimed by</div><div>${t.claimed_by ? `<a class="ref" data-ref="agent:${esc(t.claimed_by)}">@${esc(t.claimed_by)}</a>` : "—"}${t.lease_expires_at ? ` <span class="muted">(lease ${r.stale ? "expired" : "to"} ${esc(new Date(t.lease_expires_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }))})</span>` : ""}</div>
-      <div>AGI</div><div>${esc(t.agi_status || "—")}</div>
-      <div>Waiting on</div><div>${esc(r.waits?.summary_state || "—")}${(r.waits?.reasons || []).length ? `<div class="muted">${esc(r.waits.reasons.join("; "))}</div>` : ""}</div>
-      ${lastReview ? `<div>Last review</div><div>${esc(lastReview.verdict || "")} by ${esc(lastReview.reviewer_id)} <div class="muted">${inline(lastReview.summary || "")}</div></div>` : ""}
-    </div>
-    <h2>Outcome</h2><div class="pad" style="font-size:13px">${inline(t.outcome || "—")}</div>
-    ${crit.length ? `<h2>Acceptance criteria</h2><ul class="crit">${crit.map((c) => `<li>${inline(c)}</li>`).join("")}</ul>` : ""}
-    ${t.verification ? `<h2>Proof</h2><div class="pad" style="font-size:12.5px">${inline(t.verification)}${t.evidence_expected ? `<div class="muted">Evidence: ${inline(t.evidence_expected)}</div>` : ""}</div>` : ""}
-    ${t.submission ? `<h2>Submitted evidence</h2><div class="box">${inline(t.submission.evidence || JSON.stringify(t.submission))}</div>` : ""}
-    <h2>Working log <button class="btn" data-ref="file:${esc(r.log_path)}">Open</button></h2>
-    <div class="box log">${r.log ? inline(r.log.split("\n").filter((l) => l.startsWith("- ")).slice(-14).join("\n")) : '<span class="muted">No entries yet.</span>'}</div>
-    <h2>Conversation</h2>
-    <div class="mini">${talk.length ? talk.map(miniMsg).join("") : '<div class="muted" style="padding:0 4px">No messages mention this task yet.</div>'}</div>
-    <h2>Files</h2>
-    <div class="pad" style="font-size:12px"><a class="ref" data-ref="file:${esc(r.contract_path)}">contract (JSON)</a> · <a class="ref" data-ref="file:${esc(r.log_path)}">task log</a>${(t.output_paths || []).length ? `<div class="muted">outputs: ${t.output_paths.map((p) => esc(p)).join(", ")}</div>` : ""}</div>`);
+    ${t.status !== "DONE" ? `<h2>${t.claimed_by || r.assignment ? "Give it to someone else" : "Who should do it?"}</h2>
+      <div class="actions" style="margin-top:0"><select id="assignSel" style="flex:1">${assignOpts}</select><button class="btn" data-act="assign" data-id="${id}">Assign</button></div>` : ""}
+    <h2>What done looks like</h2>
+    <div class="pad" style="font-size:15px">${inline(t.outcome || "—")}</div>
+    ${crit.length ? `<ul class="crit" style="margin-top:6px">${crit.map((c) => `<li>${inline(c)}</li>`).join("")}</ul>` : ""}
+    <h2>Latest progress</h2>
+    <div class="box log">${r.log ? inline(r.log.split("\n").filter((l) => l.startsWith("- ")).slice(-6).join("\n")) : '<span class="muted">Nothing yet.</span>'}</div>
+    <details class="more"><summary>More details</summary>
+      <div class="kv" style="margin:8px 0 0">
+        <div>Risk</div><div class="risk ${esc(t.risk)}">${esc(String(t.risk || "").toLowerCase())} · ${esc(String(t.review_required || "").toLowerCase().replace("_", " "))}</div>
+        <div>Owner</div><div>${esc(t.owner || "—")}</div>
+        <div>Assigned</div><div>${r.assignment ? `<a class="ref" data-ref="agent:${esc(r.assignment.agent)}">@${esc(r.assignment.agent)}</a>` : "—"}</div>
+        <div>Working on it</div><div>${t.claimed_by ? `<a class="ref" data-ref="agent:${esc(t.claimed_by)}">@${esc(t.claimed_by)}</a>` : "—"}</div>
+        <div>Readiness</div><div>${esc(t.agi_status || "—")}</div>
+        <div>Waiting on</div><div>${esc(r.waits?.summary_state || "—")}</div>
+        ${lastReview ? `<div>Last review</div><div>${esc(lastReview.verdict || "")} by ${esc(lastReview.reviewer_id)} — ${inline(lastReview.summary || "")}</div>` : ""}
+      </div>
+      ${t.verification ? `<h2 style="margin-left:0">How it's proven</h2><div style="font-size:14px">${inline(t.verification)}</div>` : ""}
+      ${t.submission ? `<h2 style="margin-left:0">Evidence handed in</h2><div style="font-size:14px">${inline(t.submission.evidence || JSON.stringify(t.submission))}</div>` : ""}
+      <h2 style="margin-left:0">Recent messages</h2>
+      <div class="mini" style="margin:0">${talk.length ? talk.slice(-8).reverse().map(miniMsg).join("") : '<div class="muted">None yet.</div>'}</div>
+      <div style="font-size:14px;margin-top:10px"><a class="ref" data-ref="file:${esc(r.log_path)}">Full progress log</a> · <a class="ref" data-ref="file:${esc(r.contract_path)}">Task contract</a></div>
+    </details>`);
 }
 const miniMsg = (m) => `<div class="m" data-ref="msg:${m.id}"><div class="mh">${esc(fromOf(m))} · ${timeOf(m.ts)} · #${m.id}</div><div class="mt">${esc(textOf(m).split("\n")[0])}</div></div>`;
 function renderAgentIns(name) {
@@ -913,11 +1022,11 @@ async function doAction(body, okMsg) {
 async function newTask(fromMsg) {
   const ev = fromMsg && byId.get(+fromMsg);
   const first = ev ? textOf(ev).replace(/^MAPS [A-Z ]+—\s*/, "").split("\n")[0].slice(0, 90) : "";
-  const v = await form(ev ? `New task from message #${ev.id}` : "New task", [
-    { name: "title", label: "Title (what gets done)", value: first },
-    { name: "outcome", label: "Outcome: what must be true when it's done", type: "textarea", value: ev ? `${textOf(ev)}\n\n(from message #${ev.id} by ${fromOf(ev)})` : "" },
-    { name: "risk", label: "Risk (sets the review level)", type: "select", value: "medium", options: [["low", "Low: owner check"], ["medium", "Medium: independent review"], ["high", "High: independent review + summary to you"]] },
-  ], "Create task");
+  const v = await form(ev ? `Make a task from message #${ev.id}` : "New task", [
+    { name: "title", label: "What needs doing? (a few words)", value: first },
+    { name: "outcome", label: "How will we know it's done?", type: "textarea", value: ev ? `${textOf(ev)}\n\n(from message #${ev.id} by ${fromOf(ev)})` : "" },
+    { name: "risk", label: "How careful should we be?", type: "select", value: "medium", options: [["low", "Small: the builder checks it"], ["medium", "Normal: someone else checks it"], ["high", "Big: someone else checks it, and you get a summary"]] },
+  ], "Make task");
   if (!v || !v.title.trim()) return;
   const r = await doAction({ action: "task_new", title: v.title, outcome: v.outcome, risk: v.risk, from_msg: ev?.id });
   const id = r && (r.output.match(/TASK-\d+/) || [])[0];
@@ -926,15 +1035,15 @@ async function newTask(fromMsg) {
 
 async function newInsight(fromMsg) {
   const ev = fromMsg && byId.get(+fromMsg);
-  const v = await form(ev ? `Capture from message #${ev.id}` : "Capture an insight", [
-    { name: "kind", label: "Kind", type: "select", value: "insight", options: [["insight", "Insight: a notable observation or connection"], ["idea", "Idea: a bounded possible improvement"], ["experiment", "Experiment: a small, safe test"]] },
-    { name: "title", label: "Title", value: ev ? textOf(ev).split("\n")[0].slice(0, 80) : "" },
-    { name: "obs", label: "Observation: what was seen", type: "textarea", value: ev ? `${textOf(ev)}\n\n(from #${ev.id} by ${fromOf(ev)})` : "" },
-    { name: "value", label: "Why it may matter" },
-    { name: "test", label: "Smallest next test" },
-  ], "Capture");
+  const v = await form(ev ? `Save an idea from message #${ev.id}` : "Save an idea", [
+    { name: "kind", label: "What is it?", type: "select", value: "idea", options: [["idea", "An idea: something we could improve"], ["insight", "Something I noticed (a pattern or connection)"], ["experiment", "A small test we could try"]] },
+    { name: "title", label: "In a few words", value: ev ? textOf(ev).split("\n")[0].slice(0, 80) : "" },
+    { name: "obs", label: "What did you notice?", type: "textarea", value: ev ? `${textOf(ev)}\n\n(from #${ev.id} by ${fromOf(ev)})` : "" },
+    { name: "value", label: "Why might it matter?" },
+    { name: "test", label: "What's the smallest way to try it?" },
+  ], "Save idea");
   if (!v) return;
-  doAction({ action: "insight", ...v }, "Captured. The lead weighs it at the next emergence pass.");
+  doAction({ action: "insight", ...v }, "Saved. The lead looks at ideas at the end of each phase.");
 }
 
 /* ================================================================== wiring */
@@ -1017,7 +1126,7 @@ document.addEventListener("click", async (e) => {
     if (a === "review") {
       const v = x.dataset.verdict;
       let notes = "";
-      if (v !== "approved") { const f = await form(`Request changes on ${id}`, [{ name: "notes", label: "What failed, the evidence, and the required correction (what not to change)", type: "textarea" }], "Send back"); if (!f || !f.notes.trim()) return; notes = f.notes; }
+      if (v !== "approved") { const f = await form(`Send ${id} back`, [{ name: "notes", label: "What's wrong, and what should be fixed? (and anything they shouldn't change)", type: "textarea" }], "Send back"); if (!f || !f.notes.trim()) return; notes = f.notes; }
       return doAction({ action: "review", task: id, verdict: v, notes }, `${id}: ${v === "approved" ? "approved" : "sent back with your notes"}`);
     }
   }
@@ -1031,7 +1140,7 @@ document.addEventListener("click", async (e) => {
   if ((x = T("[data-clear]"))) { if (x.dataset.clear === "reply") replyTo = null; else context = null; return renderBanners(); }
   if (T("#setMission")) {
     if (!Object.values(roleOf).includes("LEAD")) return toast("Pick a lead first: click an agent's role badge.");
-    const v = await form("Mission (goes to the lead)", [{ name: "objective", label: "What should the team accomplish? Include what 'done' looks like, anything off-limits, and any limits on time or effort.", type: "textarea" }], "Send to lead");
+    const v = await form("Set the goal", [{ name: "objective", label: "What should the team get done? Say what 'done' looks like, and anything they must not do.", type: "textarea" }], "Send to the lead");
     if (!v || !v.objective.trim()) return;
     const r = await api("/api/mission", { objective: v.objective, project });
     if (!r.ok) return toast(r.error || "Failed");
@@ -1046,8 +1155,8 @@ document.addEventListener("click", async (e) => {
     return toast(r.message, true);
   }
   if (T("#reportFriction")) {
-    const v = await form("Report friction", [{ name: "signal", label: "What was slow, confusing, broken or wrong? (logged to the friction log; the team must address it)", type: "textarea" }], "Log it");
-    if (v && v.signal.trim()) doAction({ action: "friction", signal: v.signal.trim() }, "Logged to the friction log.");
+    const v = await form("Report a problem", [{ name: "signal", label: "What was slow, confusing, broken or wrong? The team has to fix it so it doesn't happen again.", type: "textarea" }], "Report it");
+    if (v && v.signal.trim()) doAction({ action: "friction", signal: v.signal.trim() }, "Reported. The lead will see it at the next check-in.");
     return;
   }
   if (T("#qaTask")) return newTask();

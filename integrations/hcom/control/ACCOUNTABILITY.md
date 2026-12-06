@@ -14,7 +14,7 @@ questions so that nobody has to guess:
 
 | Section | Answers |
 |---|---|
-| **Roles** | Who is LEAD, WORKER or REVIEWER, and who stands in when that agent is out (ideally an agent on the other tool). |
+| **Roles** | Who is LEAD, WORKER or REVIEWER, and who stands in when that agent is out (ideally an agent on the other tool). **The LEAD's stand-in takes over automatically after 15 minutes down** (`CONTINUITY.md`). |
 | **Ownership areas** | Each area (folder, component, document, external surface) has one owner, one backup and one reviewer. One owner per output path. |
 | **Standing duties** | Recurring jobs and who does them: CURRENT.md, integration and merges, friction triage, the emergence pass, the stall watch, release notes. |
 | **Working agreements** | Team-specific promises, such as "no edits outside your task's output paths", "ack within 2 minutes", "every PR has a named reviewer". |
