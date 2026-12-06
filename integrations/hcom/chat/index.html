@@ -315,6 +315,24 @@
   .btn.cap { width: 100%; text-align: left; font-size: 15px; padding: 10px 14px; min-height: 48px; background: var(--panel); }
   .btn.cap small, .btn.big small { display: block; color: var(--dim); font-size: 12px; font-weight: 400; margin-top: 1px; }
   .btn.big.primary small { color: #dbe4ff; }
+
+  /* agent window (live terminal mirror) */
+  .winbtn { margin-top: 10px; width: 100%; font-size: 15px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; text-align: left; }
+  .winbtn:hover { border-color: var(--you); }
+  .winbtn.ask { background: #ef5a5a; border-color: #ef5a5a; color: #fff; font-weight: 700; font-size: 16px; animation: pulse 1.2s infinite; }
+  #termwin { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; align-items: center; justify-content: center; z-index: 25; }
+  #termwin .tbox { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; width: min(1180px, 96vw); height: 92vh; display: flex; flex-direction: column; }
+  #termwin .tbar { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-bottom: 1px solid var(--line); font-size: 20px; font-weight: 700; }
+  #tState { font-size: 16px; font-weight: 600; color: var(--dim); }
+  #tState.ask { color: #ef5a5a; } #tState.busy { color: var(--busy); } #tState.ok { color: var(--ok); }
+  #termwin .tbar .btn { margin-left: auto; }
+  #tScreen { flex: 1; margin: 0; padding: 14px 18px; overflow: auto; background: #0b0d12; color: #e6e8ee; font: 14px/1.4 Consolas, "Cascadia Mono", monospace; white-space: pre; }
+  .tkeys { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 18px 4px; font-size: 16px; }
+  .tkeys .btn { min-width: 64px; font-size: 17px; font-weight: 700; }
+  #tForm { display: flex; gap: 10px; padding: 8px 18px 6px; }
+  #tInput { flex: 1; font-size: 17px; padding: 12px 14px; border-radius: 12px; background: var(--panel2); color: var(--text); border: 1px solid var(--line); }
+  #tForm .btn { height: 50px; font-size: 17px; padding: 0 24px; }
+  #termwin .hint { padding: 0 18px 14px; }
 </style>
 </head>
 <body>
@@ -375,6 +393,15 @@
 </aside>
 
 <div id="toast"></div>
+<div id="termwin"><div class="tbox">
+  <div class="tbar"><span id="tTitle"></span><span id="tState"></span><button class="btn" id="tClose">✕ Close</button></div>
+  <pre id="tScreen">Loading…</pre>
+  <div class="tkeys">Answer it: <button class="btn" data-key="1">1</button><button class="btn" data-key="2">2</button><button class="btn" data-key="3">3</button>
+    <button class="btn" data-key="up">↑</button><button class="btn" data-key="down">↓</button>
+    <button class="btn primary" data-key="enter">Enter ⏎</button><button class="btn" data-key="esc">Esc (cancel)</button></div>
+  <form id="tForm"><input id="tInput" autocomplete="off"><button class="btn primary" type="submit">Send</button></form>
+  <div class="hint">This is the agent's real window. What you type here goes straight into it, as if you were at its keyboard. Its answer appears above.</div>
+</div></div>
 <div id="modal"><div class="mbox"><div class="bar" id="mTitle"></div><form id="mForm"></form></div></div>
 <div class="menu" id="msgmenu" style="width:320px">
   <button data-mm="task">📋 Make it a task<br><small class="muted">MAPSL · Task Lifecycle</small></button>
@@ -528,7 +555,7 @@ function renderAgents() {
     const doing = st === "active" ? (a.status_detail || a.status_context || "working…")
                 : st === "blocked" ? "⚠ needs approval in its window" : st === "listening" ? "idle" : st;
     const saved = lastSaveOf(a.name);
-    const word = st === "listening" ? "● Ready" : st === "active" ? "● Working…" : st === "blocked" ? "● Needs your OK in its window" : "● " + st;
+    const word = st === "listening" ? "● Ready" : st === "active" ? "● Working…" : st === "blocked" ? "● Asking you something" : "● " + st;
     const roleWord = { LEAD: "★ Lead", WORKER: "Worker", REVIEWER: "Reviewer" }[roleOf[a.name]] || "Set role";
     return `<div class="agent ${isOn(a.name) ? "sel" : ""}" data-name="${esc(a.name)}" title="Click to talk to ${esc(a.name)} (click again to add others)">
       <div class="top">
@@ -541,6 +568,8 @@ function renderAgents() {
         <button class="role ${esc(roleOf[a.name] || "")}" data-role="${esc(a.name)}" title="Change role">${esc(roleWord)}</button></div>
       ${t ? `<div class="line">On <a class="ref task" data-ref="task:${t.task_id}">${shortT(t.task_id)}</a> ${esc(t.title)}${saved ? ` <span class="muted">· saved ${ago(saved)}</span>` : ""}</div>` : ""}
       ${ctxBar(a.usage)}
+      ${st === "blocked" ? `<button class="winbtn ask" data-term="${esc(a.name)}">⚠ It's asking you something. Answer here</button>`
+        : `<button class="winbtn" data-term="${esc(a.name)}">🖥 Open its window</button>`}
     </div>`;
   }).join("");
 }
@@ -549,7 +578,7 @@ function renderWorking() {
   const blocked = agents.filter((a) => a.status === "blocked").map((a) => a.name);
   const bits = [];
   if (busy.length) bits.push(busy.join(", ") + (busy.length > 1 ? " are" : " is") + " working…");
-  if (blocked.length) bits.push("⚠ " + blocked.join(", ") + " waiting for approval in its terminal window");
+  if (blocked.length) bits.push("⚠ " + blocked.join(", ") + (blocked.length > 1 ? " are" : " is") + " asking you something: click “Answer here” on the left");
   $("#working").textContent = bits.join("   ");
 }
 async function pollAgents() {
@@ -560,6 +589,13 @@ async function pollAgents() {
     if (selected) selected = new Set([...selected].filter((n) => liveNames().includes(n)));
     renderAgents(); renderWorking();
     if (!document.activeElement?.closest?.(".to")) renderTo();
+    const nowBlocked = agents.filter((a) => a.status === "blocked").map((a) => a.name).sort().join(",");
+    if (nowBlocked !== lastBlocked) {
+      const fresh = nowBlocked.split(",").filter((n) => n && !lastBlocked.split(",").includes(n));
+      lastBlocked = nowBlocked; updateNeeds();
+      if (fresh.length && "Notification" in window && Notification.permission === "granted" && document.hidden)
+        fresh.forEach((n) => new Notification(`${n} is asking you something`, { body: "Open the hcom chat and click “Answer here”." }));
+    }
   } catch { /* server restarting */ }
 }
 
@@ -641,9 +677,14 @@ function setFilter(f) { filter = f; localStorage.setItem("filter", f); renderFil
 function setAboutTask(id) { aboutTask = id || null; if (id) showTab("chat"); renderFilters(); renderFeed(); }
 
 let notifiedNeeds = new Set();
+let lastBlocked = "";
+const blockedAgents = () => agents.filter((a) => a.status === "blocked").map((a) => a.name);
+const blockedCard = (name) => `<div class="need"><div class="nh"><b>${esc(name)}</b> · in its own window</div>
+  <div class="nt">${esc(name)} is asking you something (usually permission to run a command or edit a file).</div>
+  <div class="na"><button class="btn primary" data-term="${esc(name)}">⚠ Answer here</button></div></div>`;
 function updateNeeds() {
   const list = needs();
-  const n = list.length;
+  const n = list.length + blockedAgents().length;
   $("#needsCount").textContent = n;
   $("#needsCount").className = "count" + (n ? "" : " zero");
   $("#needsBtn").className = n ? "hot" : "";
@@ -863,6 +904,51 @@ async function openDoc(path) {
     : `<div class="path">${esc(r.path)}</div>` + (r.path.endsWith(".json") ? `<pre><code>${esc(r.text)}</code></pre>` : mdDoc(r.text));
 }
 
+/* ============================================================ agent window */
+let termName = null, termTimer = null;
+async function termRefresh() {
+  if (!termName) return;
+  const r = await api("/api/term?name=" + encodeURIComponent(termName));
+  if (!termName) return;
+  const pre = $("#tScreen");
+  const atBottom = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 30;
+  pre.textContent = r.error ? r.error : (r.lines || []).join("\n");
+  if (atBottom) pre.scrollTop = pre.scrollHeight;
+  const st = agents.find((x) => x.name === termName)?.status;
+  const s = $("#tState");
+  s.textContent = st === "blocked" ? "⚠ It's asking you something: answer below" : st === "active" ? "● Working…" : st === "listening" ? "● Ready" : st ? "● " + st : "● Not running";
+  s.className = st === "blocked" ? "ask" : st === "active" ? "busy" : st === "listening" ? "ok" : "";
+}
+function openTerm(name) {
+  termName = name;
+  $("#tTitle").textContent = `${name}'s window`;
+  $("#tInput").placeholder = `Type to ${name}, just like in its own window…`;
+  $("#tScreen").textContent = "Loading…";
+  $("#termwin").style.display = "flex";
+  termRefresh(); clearInterval(termTimer); termTimer = setInterval(termRefresh, 1500);
+  setTimeout(() => { $("#tScreen").scrollTop = 1e9; $("#tInput").focus(); }, 300);
+}
+function closeTerm() { termName = null; clearInterval(termTimer); $("#termwin").style.display = "none"; }
+async function termSend(body) {
+  if (!termName) return;
+  const r = await api("/api/term", { name: termName, ...body });
+  if (!r.ok) toast(r.error || "Couldn't type into its window.");
+  setTimeout(termRefresh, 350); setTimeout(termRefresh, 1200);
+}
+$("#tClose").onclick = closeTerm;
+setTimeout(() => { const m = location.hash.match(/^#window=([\w:-]+)$/); if (m) openTerm(m[1]); }, 1500);
+$("#termwin").addEventListener("click", (e) => {
+  e.stopPropagation();
+  if (e.target.id === "termwin") return closeTerm();
+  const k = e.target.closest("[data-key]");
+  if (k) { termSend({ key: k.dataset.key }); $("#tInput").focus(); }
+});
+$("#tForm").onsubmit = (e) => {
+  e.preventDefault();
+  const v = $("#tInput").value.trim(); if (!v) return;
+  $("#tInput").value = ""; termSend({ text: v });
+};
+
 /* ======================================================= MAPSL capabilities */
 // Every option maps to one MAPSL capability; the small grey line names it.
 const capBtn = (label, mapsl, attrs) => `<button class="btn cap" ${attrs}>${label}<small>MAPSL · ${esc(mapsl)}</small></button>`;
@@ -987,8 +1073,9 @@ function renderOverview() {
     <div class="objective ${b.mission.objective ? "" : "none"}" data-ref="file:${esc(b.mission.path)}">${esc(b.mission.objective || "No goal yet. Set one and the lead will plan it.")}</div>
     <h2>What do you want to do?</h2>
     ${stagesHtml(b)}
-    <h2>Waiting on you · ${n.length}</h2>
-    ${n.length ? n.slice(-5).reverse().map(needCard).join("") : '<div class="pad muted">Nothing. 👍</div>'}
+    <h2>Waiting on you · ${n.length + blockedAgents().length}</h2>
+    ${blockedAgents().map(blockedCard).join("")}
+    ${n.length ? n.slice(-5).reverse().map(needCard).join("") : blockedAgents().length ? "" : '<div class="pad muted">Nothing. 👍</div>'}
     <h2>Needs attention · ${attention.length}</h2>
     ${attention.length ? attention.map(taskRow).join("") : '<div class="pad muted">All tasks are moving.</div>'}
     <details class="more"><summary>More: handoffs, problems log, project</summary>
@@ -1010,6 +1097,8 @@ function needCard(ev) {
 }
 function renderNeedsIns() {
   const n = needs();
+  const bl = blockedAgents();
+  if (bl.length) return setIns("🔔 Waiting on you", bl.map(blockedCard).join("") + n.slice().reverse().map(needCard).join(""));
   setIns("🔔 Waiting on you", n.length ? `<div class="pad muted" style="margin:8px 14px">Questions, alerts and requests addressed to you that you haven't replied to. Replying or marking Done clears them.</div>` + n.slice().reverse().map(needCard).join("")
     : '<div class="pad muted" style="margin-top:12px">Nothing waiting on you. 🎉</div>');
 }
@@ -1079,7 +1168,10 @@ function renderAgentIns(name) {
   const saves = activity.events.filter((e) => e.actor === name).slice(0, 8);
   const u = a?.usage;
   setIns(`<span class="tool ${toolClass(toolOf[name])}">${esc(toolOf[name] || "?")}</span> ${esc(name)} <span class="role ${esc(roleOf[name] || "")}">${esc(roleOf[name] || "no role")}</span>`, `
-    <div class="actions"><button class="btn primary" data-act="dm" data-id="${esc(name)}">💬 Message ${esc(name)}</button></div>
+    <div class="bigactions">
+      <button class="btn big primary" data-term="${esc(name)}">🖥 Open its window<small>See its screen, answer its questions, type to it directly</small></button>
+      <button class="btn big" data-act="dm" data-id="${esc(name)}">💬 Message it in the team chat<small>hcom · it replies here, where the other agents can see</small></button>
+    </div>
     <h2>Now</h2>
     <div class="kv">
       <div>Status</div><div>${a ? esc(a.status) + (a.status_detail ? " · " + esc(a.status_detail) : "") : "not running"}</div>
@@ -1212,6 +1304,7 @@ document.addEventListener("click", async (e) => {
   }
   $("#rolemenu").style.display = "none";
   if ((x = T("[data-ac]"))) return acPick(+x.dataset.ac);
+  if ((x = T("[data-term]"))) { e.stopPropagation(); return openTerm(x.dataset.term); }
   if ((x = T("[data-mm]"))) {
     const mm = $("#msgmenu"); mm.style.display = "none";
     const ev = byId.get(+mm.dataset.id); if (!ev) return;

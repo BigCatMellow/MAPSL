@@ -179,6 +179,20 @@ class Handler(BaseHTTPRequestHandler):
             if pr.root not in target.parents or target.suffix not in (".md", ".json") or not target.is_file():
                 return self.send_json({"error": "not found"}, 404)
             self.send_json({"path": str(target), "text": target.read_text(encoding="utf-8")})
+        elif url.path == "/api/term":
+            # The agent's real terminal screen (hcom PTY mirror).
+            name = (parse_qs(url.query).get("name") or [""])[0]
+            if not NAME_RE.match(name):
+                return self.send_json({"error": "bad name"}, 400)
+            code, out, err = hcom(["term", name, "--json"], timeout=10)
+            try:
+                d = json.loads(out)
+            except json.JSONDecodeError:
+                return self.send_json({"error": (err or out).strip() or "Can't see this agent's window."}, 404)
+            lines = d.get("lines") or []
+            while lines and not lines[-1].strip():
+                lines.pop()
+            return self.send_json({"lines": lines, "ready": d.get("ready"), "input_text": d.get("input_text")})
         elif url.path == "/api/maps/task":
             q = parse_qs(url.query)
             pr = project_of(q)
@@ -365,6 +379,28 @@ class Handler(BaseHTTPRequestHandler):
                              f"alternatives, consequences, reverse-if) and apply it to the plan. Ack via hcom.",
                              intent="request")
             return self.send_json({"ok": p.returncode == 0, "output": out})
+
+        if url.path == "/api/term":
+            # Type into the agent's real window, exactly as if bigboss were at its keyboard.
+            name = str(data.get("name") or "")
+            if not NAME_RE.match(name):
+                return self.send_json({"ok": False, "error": "bad name"}, 400)
+            keys = {"enter": "", "esc": "\x1b", "up": "\x1b[A", "down": "\x1b[B", "tab": "\t",
+                    "backspace": "\x7f", "1": "1", "2": "2", "3": "3", "y": "y", "n": "n"}
+            key = data.get("key")
+            if key:
+                if key not in keys:
+                    return self.send_json({"ok": False, "error": "unknown key"}, 400)
+                args = ["term", "inject", name] + ([keys[key]] if keys[key] else []) + (["--enter"] if key == "enter" else [])
+            else:
+                text = " ".join(str(data.get("text") or "").split())
+                if not text:
+                    return self.send_json({"ok": False, "error": "empty"}, 400)
+                if text.startswith("-"):
+                    text = " " + text  # never parsed as an hcom flag
+                args = ["term", "inject", name, text, "--enter"]
+            code, out, err = hcom(args, timeout=10)
+            return self.send_json({"ok": code == 0, "error": (err or out).strip() if code else ""})
 
         if url.path == "/api/kill":
             name = str(data.get("name") or "")
