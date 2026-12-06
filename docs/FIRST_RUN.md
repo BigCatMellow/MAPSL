@@ -36,6 +36,7 @@ Do not browse directories to discover these paths:
 | Runtime/control-plane concern | [`playbook/CONTROL_PLANE.md`](../playbook/CONTROL_PLANE.md) |
 | Inspect why a runtime task is waiting | [Task status and waits](../runtime/README.md#status-surface-v1) |
 | Fresh runtime installation | [`docs/FRESH_INSTALL.md`](FRESH_INSTALL.md) |
+| Local Claude + Codex team over hcom (optional) | [`integrations/hcom/README.md`](../integrations/hcom/README.md) |
 | Verification/review level | [`docs/CHECKS_AND_BALANCES.md`](CHECKS_AND_BALANCES.md) |
 
 For a single-owner task, follow the method directly. For bounded parallel work,

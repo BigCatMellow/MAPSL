@@ -103,3 +103,19 @@ Independent review caught the replay runner scoring its research wrapper after p
 - countermeasure: none yet. Owner directed pushing the notes commit unreviewed; the red check is expected until the next reviewed batch.
 - verified: UNVERIFIED
 - follow-up: evaluate a narrow, mechanical low-risk path (e.g. an explicit allowlist of record-only paths such as work/tasks notes and FRICTION_LOG.md that cannot touch code, tests, workflows, AGENTS.md or review evidence). Changing the gate is a governance change: needs owner authority, preserve the walk-back safety property described in the script docstring, and independent review.
+
+## 2026-12-06 — claim recovery drops authoring lineage
+- opened: 2026-12-06
+- class: process-gap
+- signal: after a claimant's lease expired and another worker claimed and submitted, the first claimant could record an INDEPENDENT_REVIEW approval (runtime allowed it; reproduced in a scratch project via integrations/hcom).
+- countermeasure: integrations/hcom `maps task assign` runs `flow handoff` (old claimant → new) before recovery reassignment; MAPSL then returns CONTINUITY_REVIEW_FORBIDDEN for the earlier worker.
+- verified: scratch reproduction, TASK-0003: earlier worker refused, independent reviewer approved. Runtime-native recovery (claim without the adapter) remains UNVERIFIED/unfixed.
+- follow-up: decide whether runtime claim recovery should record continuity itself.
+
+## 2026-12-06 — Windows text rewrite changed line endings
+- opened: 2026-12-06
+- class: tool-gap
+- signal: templating files with Python read_text/write_text on Windows rewrote LF as CRLF; installer round-trip reported false DIFFERS.
+- countermeasure: shipped files normalized to LF; integrations/hcom/install.py compares ignoring line endings.
+- verified: install.py preview reports `same 34` against the live install; fresh install into an empty home creates 34 files + shortcut.
+- follow-up: none.

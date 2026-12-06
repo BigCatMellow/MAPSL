@@ -1,0 +1,22 @@
+# MAPSL board (runtime database, contracts, coordination) — local state, never commit
+.maps/state/
+# secrets
+.env
+.env.*
+*.pem
+*.key
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+# Node
+node_modules/
+# build output
+dist/
+build/
+# editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
