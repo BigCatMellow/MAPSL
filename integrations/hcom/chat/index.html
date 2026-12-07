@@ -333,6 +333,47 @@
   #tInput { flex: 1; font-size: 17px; padding: 12px 14px; border-radius: 12px; background: var(--panel2); color: var(--text); border: 1px solid var(--line); }
   #tForm .btn { height: 50px; font-size: 17px; padding: 0 24px; }
   #termwin .hint { padding: 0 18px 14px; }
+
+  /* ===== small screens: chat fills the screen; everything else opens as a sheet ===== */
+  #mbar, .sheetclose, .smallonly { display: none; }
+  @media (max-width: 1000px) {
+    #mbar { display: flex; gap: 8px; padding: 10px 10px 0; }
+    #mbar button { flex: 1; font-size: 16px; font-weight: 600; padding: 12px 6px; min-height: 52px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); cursor: pointer; }
+    #mbar button.hot { background: #ef5a5a; border-color: #ef5a5a; color: #fff; }
+    #left, #right { position: fixed; inset: 0; width: auto !important; z-index: 15; display: none; border: 0; }
+    body.show-left #left, body.show-right #right { display: flex; }
+    .sheetclose { display: block; margin-left: auto; font-size: 16px; padding: 10px 16px; min-height: 46px; }
+    #left .sheethead { display: flex; align-items: center; padding: 10px 12px 0; }
+    #left h1 { flex: 1; }
+    #insHead { gap: 10px; }
+    .smallonly { display: block; }
+    .tabs { padding: 6px 8px 0; overflow-x: auto; flex-wrap: nowrap; }
+    .tab { font-size: 15px; padding: 10px 10px 12px; white-space: nowrap; }
+    #search { width: 120px; min-width: 90px; }
+    #pinned { flex-wrap: wrap; gap: 4px 16px; padding: 8px 12px; font-size: 14px; }
+    .filters { padding: 8px 10px; overflow-x: auto; flex-wrap: nowrap; }
+    .chip { white-space: nowrap; }
+    #feed { padding: 10px 10px; }
+    .msg { max-width: 94%; }
+    .msg .hover, .msg:hover .hover { display: none; }
+    .msg .bubble { cursor: pointer; }
+    .composer { padding: 8px 10px 10px; }
+    .to { overflow-x: auto; flex-wrap: nowrap; white-space: nowrap; }
+    .composer .hint { display: none; }
+    #ac { width: calc(100vw - 20px); left: 10px; }
+    #msgmenu { left: 8px !important; right: 8px; top: auto !important; bottom: 8px; width: auto !important; padding: 8px; border-radius: 14px; box-shadow: 0 -8px 40px #000a; }
+    #msgmenu button { font-size: 17px; padding: 14px 12px; }
+    #kanban { overflow-x: auto; }
+    #docsView { flex-direction: column; }
+    #termwin .tbox { width: 100vw; height: 100vh; border-radius: 0; }
+    #termwin .tbar { font-size: 17px; flex-wrap: wrap; gap: 6px 12px; padding: 10px 12px; }
+    #tScreen { font-size: 12px; padding: 10px; }
+    .tkeys { padding: 8px 10px 2px; }
+    .tkeys .btn { min-width: 52px; }
+    #tForm { padding: 6px 10px; }
+    #modal .mbox { width: 100vw; max-height: 100vh; height: 100vh; border-radius: 0; }
+    #toast { z-index: 30; bottom: 90px; max-width: 92vw; }
+  }
 </style>
 </head>
 <body>
@@ -349,6 +390,11 @@
 </aside>
 
 <main>
+  <div id="mbar">
+    <button id="mTeam">👥 Team</button>
+    <button id="mNeeds">🔔 0</button>
+    <button id="mHome">✚ Do something</button>
+  </div>
   <div class="tabs">
     <button class="tab" data-tab="chat">💬 Chat</button>
     <button class="tab" data-tab="board">📋 Tasks <span class="n" id="tabBoardN"></span></button>
@@ -388,7 +434,7 @@
 </main>
 
 <aside id="right">
-  <div id="insHead"><button class="btn" id="insBack" title="Back (Esc)">←</button><div class="ttl" id="insTitle">Overview</div></div>
+  <div id="insHead"><button class="btn" id="insBack" title="Back (Esc)">←</button><div class="ttl" id="insTitle">Overview</div><button class="btn sheetclose" data-close-sheet>✕ Close</button></div>
   <div id="insBody"></div>
 </aside>
 
@@ -404,6 +450,8 @@
 </div></div>
 <div id="modal"><div class="mbox"><div class="bar" id="mTitle"></div><form id="mForm"></form></div></div>
 <div class="menu" id="msgmenu" style="width:320px">
+  <button data-mm="reply" class="smallonly">↩ Reply</button>
+  <button data-mm="dismiss" class="smallonly">✓ Mark as handled</button>
   <button data-mm="task">📋 Make it a task<br><small class="muted">MAPSL · Task Lifecycle</small></button>
   <button data-mm="challenge">🥊 Challenge it<br><small class="muted">MAPSL · Independent challenge</small></button>
   <button data-mm="decision">📜 Record it as a decision<br><small class="muted">MAPSL · Decision record</small></button>
@@ -859,7 +907,7 @@ async function pollSlow() {
 }
 function renderPinned() {
   const obj = board?.mission?.objective;
-  $("#pinMission span").textContent = obj ? obj.split("\n")[0] : "none yet — set one in the right panel";
+  $("#pinMission span").textContent = obj ? obj.split("\n")[0] : "none yet: tap here to set one";
   $("#pinNext span").textContent = currentNext || "—";
 }
 function renderKanban() {
@@ -904,6 +952,34 @@ async function openDoc(path) {
     : `<div class="path">${esc(r.path)}</div>` + (r.path.endsWith(".json") ? `<pre><code>${esc(r.text)}</code></pre>` : mdDoc(r.text));
 }
 
+/* ============================================================ small screens */
+const small = () => matchMedia("(max-width: 1000px)").matches;
+function sheet(which) {
+  document.body.classList.toggle("show-left", which === "left");
+  document.body.classList.toggle("show-right", which === "right");
+}
+// Team sheet needs a close button too; add it once, beside the title.
+(() => {
+  const h = $("#left h1");
+  if (!h) return;
+  const wrap = document.createElement("div"); wrap.className = "sheethead";
+  h.parentNode.insertBefore(wrap, h); wrap.appendChild(h);
+  wrap.insertAdjacentHTML("beforeend", '<button class="btn sheetclose" data-close-sheet>✕ Close</button>');
+})();
+$("#mTeam").onclick = () => sheet("left");
+$("#mNeeds").onclick = () => { $("#needsBtn").click(); sheet("right"); };
+$("#mHome").onclick = () => { insStack = []; refreshInspector(); sheet("right"); };
+function updateMbar() {
+  const n = $("#needsCount").textContent;
+  $("#mNeeds").textContent = `🔔 ${n}`;
+  $("#mNeeds").className = n !== "0" ? "hot" : "";
+  const bl = agents.filter((a) => a.status === "blocked").length;
+  $("#mTeam").textContent = bl ? `⚠ Team · ${agents.length}` : `👥 Team · ${agents.length}`;
+  $("#mTeam").className = bl ? "hot" : "";
+}
+setInterval(updateMbar, 1000);
+addEventListener("resize", () => { if (!small()) sheet(null); });
+
 /* ============================================================ agent window */
 let termName = null, termTimer = null;
 async function termRefresh() {
@@ -936,7 +1012,7 @@ async function termSend(body) {
   setTimeout(termRefresh, 350); setTimeout(termRefresh, 1200);
 }
 $("#tClose").onclick = closeTerm;
-setTimeout(() => { const m = location.hash.match(/^#window=([\w:-]+)$/); if (m) openTerm(m[1]); }, 1500);
+setTimeout(() => { const m = location.hash.match(/^#window=([\w:-]+)$/); if (m) openTerm(m[1]); if (location.hash === "#team") sheet("left"); if (location.hash === "#home") sheet("right"); }, 1500);
 $("#termwin").addEventListener("click", (e) => {
   e.stopPropagation();
   if (e.target.id === "termwin") return closeTerm();
@@ -1035,6 +1111,7 @@ function msgMenu(btn) {
 
 /* ============================================================== inspector */
 function pushIns(kind, id) {
+  if (small()) sheet("right");
   const top = insStack[insStack.length - 1];
   if (!top || top.kind !== kind || top.id !== id) insStack.push({ kind, id });
   refreshInspector();
@@ -1276,7 +1353,11 @@ $("#send").onclick = send;
 $("#search").addEventListener("input", (e) => { search = e.target.value.trim().toLowerCase(); showTab("chat"); renderFilters(); renderFeed(); });
 $("#insBack").onclick = popIns;
 $("#needsBtn").onclick = () => { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); insStack = [{ kind: "needs", id: "" }]; refreshInspector(); };
-$("#pinMission").onclick = () => board?.mission?.objective && pushIns("file", board.mission.path);
+$("#pinMission").style.cursor = "pointer";
+$("#pinMission").onclick = () => {
+  if (board?.mission?.objective) return pushIns("file", board.mission.path);
+  openStage = "PLAN"; localStorage.setItem("openStage", openStage); insStack = []; refreshInspector(); if (small()) sheet("right");
+};
 $("#pinNext").onclick = () => { const c = docs.find((d) => d.title.startsWith("CURRENT")); if (c) pushIns("file", c.path); };
 document.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("#search").focus(); return; }
@@ -1304,12 +1385,19 @@ document.addEventListener("click", async (e) => {
   }
   $("#rolemenu").style.display = "none";
   if ((x = T("[data-ac]"))) return acPick(+x.dataset.ac);
+  if (T("[data-close-sheet]")) return sheet(null);
+  if (small() && (x = T(".msg .bubble")) && !T("a,[data-ref],button,code,.mid")) {
+    const m = x.closest(".msg"); const id = m?.id?.slice(1);
+    if (id && /^\d+$/.test(id)) { e.stopPropagation(); const mm = $("#msgmenu"); mm.dataset.id = id; mm.style.display = "block"; return; }
+  }
   if ((x = T("[data-term]"))) { e.stopPropagation(); return openTerm(x.dataset.term); }
   if ((x = T("[data-mm]"))) {
     const mm = $("#msgmenu"); mm.style.display = "none";
     const ev = byId.get(+mm.dataset.id); if (!ev) return;
     const quote = `${textOf(ev)}\n\n(from #${ev.id} by ${fromOf(ev)})`;
     const k = x.dataset.mm;
+    if (k === "reply") { sheet(null); return startReply(ev); }
+    if (k === "dismiss") { dismissed.add(ev.id); localStorage.setItem("dismissed", JSON.stringify([...dismissed].slice(-500))); updateNeeds(); renderFeed(); return; }
     if (k === "task") return newTask(ev.id);
     if (k === "idea") return newInsight(ev.id);
     if (k === "challenge") return askMethod("challenge", "Challenge it", { prefill: quote });
@@ -1334,10 +1422,11 @@ document.addEventListener("click", async (e) => {
   }
   if ((x = T("[data-act]"))) {
     const id = x.dataset.id, a = x.dataset.act;
-    if (a === "reply") return startReply(byId.get(+id));
+    if (a === "reply") { if (small()) sheet(null); return startReply(byId.get(+id)); }
     if (a === "dismiss") { dismissed.add(+id); localStorage.setItem("dismissed", JSON.stringify([...dismissed].slice(-500))); updateNeeds(); renderFeed(); if (insStack.length) refreshInspector(); return; }
     if (a === "copyref") { const s = "#" + id; navigator.clipboard?.writeText(s); input.value += (input.value && !/\s$/.test(input.value) ? " " : "") + s + " "; autosize(); input.focus(); return toast(`Added ${s} to your message`, true); }
     if (a === "msgmenu") { e.stopPropagation(); return msgMenu(x); }
+    if ((a === "about" || a === "dm") && small()) sheet(null);
     if (a === "taskproblem") {
       const v = await form(`Report a problem with ${id}`, [{ name: "signal", label: "What went wrong?", type: "textarea", value: `[${id}] ` }], "Report it");
       if (v && v.signal.trim()) doAction({ action: "friction", signal: v.signal.trim() }, "Reported. The lead triages it at the next check-in.");
@@ -1386,7 +1475,7 @@ document.addEventListener("click", async (e) => {
   }
   if (T("#qaTask")) return newTask();
   if (T("#qaInsight")) return newInsight();
-  if ((x = T(".agent"))) return toggle(x.dataset.name);
+  if ((x = T(".agent"))) { toggle(x.dataset.name); if (small()) { sheet(null); $("#input").focus(); } return; }
   if ((x = T("[data-chip]"))) return toggle(x.dataset.chip);
   if (T("[data-all]")) { selected = null; renderAgents(); renderTo(); return; }
   if ((x = T("[data-launch]"))) { x.disabled = true; await api("/api/launch", { tool: x.dataset.launch, project }); toast("Launching " + x.dataset.launch + "… a new window will open.", true); setTimeout(() => (x.disabled = false), 4000); }
