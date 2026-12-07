@@ -334,22 +334,44 @@
   #tForm .btn { height: 50px; font-size: 17px; padding: 0 24px; }
   #termwin .hint { padding: 0 18px 14px; }
 
-  /* ===== small screens: chat fills the screen; everything else opens as a sheet ===== */
-  #mbar, .sheetclose, .smallonly { display: none; }
-  @media (max-width: 1000px) {
-    #mbar { display: flex; gap: 8px; padding: 10px 10px 0; }
-    #mbar button { flex: 1; font-size: 16px; font-weight: 600; padding: 12px 6px; min-height: 52px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); cursor: pointer; }
+  /* ===== responsive: the chat always gets the room; side panels become drawers / sheets ===== */
+  .tab { white-space: nowrap; }
+  #mbar, .sheetclose, .smallonly, #scrim { display: none; }
+  #scrim { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 14; }
+  /* Medium (≤1350px): team list stays; the right panel slides in as a drawer. */
+  @media (max-width: 1350px) {
+    #mbar { display: flex; gap: 8px; margin-left: auto; padding-bottom: 8px; }
+    #mbar button { font-size: 16px; font-weight: 600; padding: 9px 16px; min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); cursor: pointer; white-space: nowrap; }
+    #mbar button:hover { border-color: var(--you); }
     #mbar button.hot { background: #ef5a5a; border-color: #ef5a5a; color: #fff; }
-    #left, #right { position: fixed; inset: 0; width: auto !important; z-index: 15; display: none; border: 0; }
-    body.show-left #left, body.show-right #right { display: flex; }
+    #mbar #mTeam { display: none; }
+    #search { width: 130px; min-width: 100px; }
+    .tabs { gap: 0; padding-left: 8px; padding-right: 10px; }
+    .tab { padding-left: 10px; padding-right: 10px; }
+    #mbar { flex: none; }
+    #right { position: fixed; top: 0; right: 0; bottom: 0; width: min(460px, 100vw) !important; z-index: 15; display: none; box-shadow: -12px 0 40px #000a; }
+    body.show-right #right { display: flex; }
+    body.show-left #scrim, body.show-right #scrim { display: block; }
+    #right .sheetclose { display: block; margin-left: auto; font-size: 16px; padding: 8px 14px; min-height: 42px; }
+    #insHead { gap: 10px; }
+    #toast { z-index: 30; }
+  }
+  @media (max-width: 1150px) { #left { width: 240px; } .agent .name { font-size: 16px; } }
+  /* Narrow (≤1000px): the team list is a sheet too; everything goes full screen. */
+  @media (max-width: 1000px) {
+    .tabs { flex-wrap: wrap; padding: 8px 8px 0; }
+    #mbar { order: -1; width: 100%; margin: 0; padding: 0 0 8px; }
+    #mbar button { flex: 1; min-height: 50px; padding: 10px 6px; }
+    #mbar #mTeam { display: block; }
+    #left { position: fixed; inset: 0; width: auto !important; z-index: 15; display: none; border: 0; }
+    body.show-left #left { display: flex; }
+    #right { width: 100vw !important; }
     .sheetclose { display: block; margin-left: auto; font-size: 16px; padding: 10px 16px; min-height: 46px; }
     #left .sheethead { display: flex; align-items: center; padding: 10px 12px 0; }
     #left h1 { flex: 1; }
-    #insHead { gap: 10px; }
     .smallonly { display: block; }
-    .tabs { padding: 6px 8px 0; overflow-x: auto; flex-wrap: nowrap; }
-    .tab { font-size: 15px; padding: 10px 10px 12px; white-space: nowrap; }
-    #search { width: 120px; min-width: 90px; }
+    .tab { font-size: 15px; padding: 10px 10px 12px; }
+    #search { flex: 1; width: auto; min-width: 90px; }
     #pinned { flex-wrap: wrap; gap: 4px 16px; padding: 8px 12px; font-size: 14px; }
     .filters { padding: 8px 10px; overflow-x: auto; flex-wrap: nowrap; }
     .chip { white-space: nowrap; }
@@ -359,7 +381,6 @@
     .msg .bubble { cursor: pointer; }
     .composer { padding: 8px 10px 10px; }
     .to { overflow-x: auto; flex-wrap: nowrap; white-space: nowrap; }
-    .composer .hint { display: none; }
     #ac { width: calc(100vw - 20px); left: 10px; }
     #msgmenu { left: 8px !important; right: 8px; top: auto !important; bottom: 8px; width: auto !important; padding: 8px; border-radius: 14px; box-shadow: 0 -8px 40px #000a; }
     #msgmenu button { font-size: 17px; padding: 14px 12px; }
@@ -372,7 +393,23 @@
     .tkeys .btn { min-width: 52px; }
     #tForm { padding: 6px 10px; }
     #modal .mbox { width: 100vw; max-height: 100vh; height: 100vh; border-radius: 0; }
-    #toast { z-index: 30; bottom: 90px; max-width: 92vw; }
+    #toast { bottom: 90px; max-width: 92vw; }
+  }
+  /* Short windows: give the messages the height. */
+  @media (max-height: 760px) {
+    .tab { padding-top: 6px; padding-bottom: 8px; }
+    #pinned { padding-top: 5px; padding-bottom: 5px; }
+    .filters { padding-top: 5px; padding-bottom: 5px; }
+    .chip { padding: 4px 12px; }
+    .composer { padding-top: 6px; padding-bottom: 8px; }
+    .composer .hint { display: none; }
+    .to { margin-bottom: 5px; }
+    #input { min-height: 44px; padding: 9px 12px; }
+    #send { height: 44px; }
+    #left h1 { padding-top: 10px; padding-bottom: 6px; }
+    #needsBtn { padding: 9px 12px; margin-bottom: 8px; }
+    .agent { padding: 9px 10px; margin-bottom: 6px; }
+    .winbtn { margin-top: 7px; padding: 6px 10px; }
   }
 </style>
 </head>
@@ -953,7 +990,10 @@ async function openDoc(path) {
 }
 
 /* ============================================================ small screens */
-const small = () => matchMedia("(max-width: 1000px)").matches;
+const small = () => matchMedia("(max-width: 1350px)").matches;   // right panel is a drawer
+const tiny = () => matchMedia("(max-width: 1000px)").matches;     // everything is a sheet, touch-first
+$(".tabs").appendChild($("#mbar"));
+document.body.insertAdjacentHTML("beforeend", '<div id="scrim" data-close-sheet></div>');
 function sheet(which) {
   document.body.classList.toggle("show-left", which === "left");
   document.body.classList.toggle("show-right", which === "right");
@@ -1386,7 +1426,7 @@ document.addEventListener("click", async (e) => {
   $("#rolemenu").style.display = "none";
   if ((x = T("[data-ac]"))) return acPick(+x.dataset.ac);
   if (T("[data-close-sheet]")) return sheet(null);
-  if (small() && (x = T(".msg .bubble")) && !T("a,[data-ref],button,code,.mid")) {
+  if (tiny() && (x = T(".msg .bubble")) && !T("a,[data-ref],button,code,.mid")) {
     const m = x.closest(".msg"); const id = m?.id?.slice(1);
     if (id && /^\d+$/.test(id)) { e.stopPropagation(); const mm = $("#msgmenu"); mm.dataset.id = id; mm.style.display = "block"; return; }
   }
@@ -1475,7 +1515,7 @@ document.addEventListener("click", async (e) => {
   }
   if (T("#qaTask")) return newTask();
   if (T("#qaInsight")) return newInsight();
-  if ((x = T(".agent"))) { toggle(x.dataset.name); if (small()) { sheet(null); $("#input").focus(); } return; }
+  if ((x = T(".agent"))) { toggle(x.dataset.name); if (tiny()) { sheet(null); $("#input").focus(); } return; }
   if ((x = T("[data-chip]"))) return toggle(x.dataset.chip);
   if (T("[data-all]")) { selected = null; renderAgents(); renderTo(); return; }
   if ((x = T("[data-launch]"))) { x.disabled = true; await api("/api/launch", { tool: x.dataset.launch, project }); toast("Launching " + x.dataset.launch + "… a new window will open.", true); setTimeout(() => (x.disabled = false), 4000); }
