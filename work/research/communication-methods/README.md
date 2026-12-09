@@ -8,7 +8,16 @@
 
 [Clear and Effective Communication — full guide and MAPSL assessment](Clear_Communication_Methods_MAPSL.md) is the preserved research document. It explains 23 methods and maps them onto the platform's playbooks, templates, capability groups, runtime, documentation, and separate research and integration branches.
 
+[MAPSL-ACA experimental rewrite plan](MAPSL_ACA_Rewrite_Plan.md) defines the proposed isolated repository, pinned baseline, communication profiles, staged work packages, semantic-preservation checks, and comparative evaluation. The separate experimental repository has not yet been created; this plan is research only.
+
 The assessment was prepared on 2026-12-09 against the [dispatch/review candidate at 8e1b9d6](https://github.com/BigCatMellow/MAPSL/tree/8e1b9d697a3e817539833ad1e643e3f59febcf88), with the [hcom integration at 7b33ca0](https://github.com/BigCatMellow/MAPSL/tree/7b33ca0a4e1b9841285738f346a986ac9518724f) and [intrinsic-inquiry research at d3751d7](https://github.com/BigCatMellow/MAPSL/tree/d3751d728579803445645253d47ba6d19ca90185) considered separately. These are candidate revisions, not evidence of accepted production behavior.
+
+## Experimental preparation
+
+- [W0 baseline inventory](MAPSL_ACA_W0_Baseline_Inventory.md) — all 398 paths and preliminary dispositions; exact path-list comparison against pinned source passed. The original inventory records the state at its creation and is preserved as evidence.
+- [Language-only pilot specimens](MAPSL_ACA_Pilot_Language_Candidates.md) — four complete candidate documents, structural checks, known consumer constraints and evaluation scenarios. Proposed/unreviewed; not installed in active MAPSL.
+
+Current next action: create/connect the isolated `BigCatMellow/MAPSL-ACA` repository, import the exact baseline, verify tree identity, and independently review the four specimens against the originals. Run the relevant baseline and candidate checks before comparative trials. Destination lookup returned 404 on 2026-12-09; no rewrite has been applied to the active platform. The research branch is a staging location for reference material only.
 
 ## Questions for further review
 
@@ -29,4 +38,4 @@ Use existing [AGI](../../../playbook/AGI_STANDARD.md), [Helpers and Communicatio
 
 The [master roadmap](../../roadmaps/00-MASTER-MAPS-CAPABILITY-ROADMAP.md) owns priorities; [AGENTS.md](../../../AGENTS.md) owns repository-wide rules. This folder is reference material under the [research router](../README.md). No additional mandatory reading, new runtime layer, global vocabulary mandate, or implementation work is established here.
 
-**Current state:** Available for human review. No experimental results or policy adoption are claimed.
+**Current state:** Path inventory and four draft language specimens prepared; isolated repository setup, semantic review, and trials remain pending. No experimental performance results or policy adoption are claimed.
