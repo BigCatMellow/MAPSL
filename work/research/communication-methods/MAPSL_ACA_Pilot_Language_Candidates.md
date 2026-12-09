@@ -12,7 +12,7 @@ Use a B / language-only treatment before information architecture or interface r
 
 | Source path | Baseline blob | Edited passages | Source bytes | Candidate bytes | Structural checks |
 | --- | --- | ---: | ---: | ---: | --- |
-| `docs/FIRST_RUN.md` | `6212d543ef1fdd4aec37e4f0c030e91ea14dffd9` | 6 | 2594 | 2563 | PASS |
+| `docs/FIRST_RUN.md` | `6212d543ef1fdd4aec37e4f0c030e91ea14dffd9` | 6 | 2594 | 2567 | PASS |
 | `playbook/AGI_STANDARD.md` | `a250247ab23c4de3e6829113e32b232900668a9a` | 14 | 10222 | 10312 | PASS |
 | `playbook/HELPERS_AND_COMMUNICATION.md` | `da2ba3cd1b7d951b6020519006c75dedee19fde0` | 6 | 5359 | 5476 | PASS |
 | `templates/handoff.md` | `be16049bf325439da591067c783af671d28399ac` | 5 | 3447 | 3501 | PASS |
@@ -41,7 +41,7 @@ Friction: the first author-check attempt used an unavailable TextEncoder API and
 ~~~~markdown
 # First Run
 
-Use this route when you join the repository. End orientation when you can identify the owner, allowed scope, next action, verification, and escalation boundary.
+Use this route when you join the repository. Orientation should end as soon as you can identify the owner, allowed scope, next action, verification, and escalation boundary.
 
 ## Minimum route
 
@@ -78,7 +78,7 @@ For bounded parallel work, use [Helpers and Communication](../playbook/HELPERS_A
 
 Install the runtime when the work needs durable claims, evidence, review or recovery. HCOM is optional in ordinary use.
 
-Do not require reading the whole wiki, `work/`, roadmap corpus, or playbook before starting. If routine work requires combining several overlapping documents, treat that as a routing/consolidation problem.
+Do not read the whole wiki, `work/`, roadmap corpus, or playbook as a prerequisite. If routine work requires combining several overlapping documents, treat that as a routing/consolidation problem.
 ~~~~
 
 ## Specimen — playbook/AGI_STANDARD.md
@@ -306,7 +306,7 @@ CONTINUATION
 If interrupted, what state and next action must survive?
 ```
 
-Keep the task short when these answers are obvious. Do not add prose merely to look thorough.
+A task can be short when these answers are obvious. Do not add prose merely to look thorough.
 
 ### Example: bounded implementation
 
@@ -598,6 +598,8 @@ Separate evidence from assumptions. Do not present an assumption as checked evid
 
 If responsibility transfers, confirm that the receiving worker has a valid task/ownership record. A handoff note alone does not grant authority.
 ~~~~
+
+Author semantic check: corrected three candidate phrasings that risked changing an expectation or permission into an obligation, or weakening the onboarding reading prohibition. This is an author correction, not independent review.
 
 ## Disposition
 
