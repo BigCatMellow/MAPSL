@@ -9,12 +9,13 @@ work the brief wants done was already done. See memory
 feedback_dispatched_already_merged_work.md (3 occurrences: session 13, 27,
 and the 6.22 withhold/deny dispatch this script exists because of).
 
-This is a read-only advisory check, not a CI gate — there's no way to know
+This is a read-only dispatch/intake check, not a merge or CI gate — there's no way to know
 a dispatch brief's cited note automatically, so it's meant to be run by
 hand (or by an agent) immediately before dispatching, not wired into CI.
 
 Usage:
     scripts/check_dispatch_freshness.py <row-id> [--cited-note PATH]
+    scripts/check_dispatch_freshness.py --expected-revision SHA --returned-revision SHA
 
 Examples:
     scripts/check_dispatch_freshness.py 6.22
@@ -29,8 +30,13 @@ Behavior:
       (YYYY-MM-DD prefix convention) and compares: if the row has an
       "Updated" entry dated *after* the note, prints a loud warning to read
       that update before dispatching anything from the note.
-    - Exit code 1 on a detected staleness warning, 0 otherwise (including
-      when the row/note isn't found — this is advisory, fail open).
+    - Roadmap mode: exit 1 on stale evidence or an unavailable/missing row or
+      unparseable cited date; investigate rather than treating unknown as fresh.
+    - Revision mode: compare the exact full commit IDs for a dispatched review
+      and its returned result. Exit 1 on invalid/missing or mismatched IDs;
+      preserve the returned evidence but do not consume it as current review.
+      This checks subject freshness only, not review quality or independence.
+      Obtain the expected subject from live authority, not the returned report.
 """
 import argparse
 import re
@@ -43,37 +49,61 @@ NOTE_DATE_RE = re.compile(r"(\d{4}-\d{2}-\d{2})")
 
 
 def find_row_cell(text: str, row_id: str) -> str | None:
-    prefix = f"| {row_id} |"
     for line in text.splitlines():
-        if line.startswith(prefix):
+        match = re.match(r"^\|\s*(?:\[([^\]]+)\]\([^)]*\)|([^|]+))\s*\|", line)
+        if match and (match.group(1) or match.group(2)).strip() == row_id:
             return line
     return None
 
 
+def revision_matches(expected: str, returned: str) -> bool:
+    """Strict comparison of full Git SHA-1 commit IDs, not proof of authority."""
+    return bool(
+        re.fullmatch(r"[0-9a-f]{40}", expected)
+        and re.fullmatch(r"[0-9a-f]{40}", returned)
+        and expected == returned
+    )
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("row_id", help='Roadmap row id, e.g. "6.22"')
+    ap.add_argument("row_id", nargs="?", help='Roadmap row id, e.g. "6.22"')
     ap.add_argument("--cited-note", help="Path to the note a dispatch brief cites as current state")
+    ap.add_argument("--expected-revision", help="Full live substantive commit ID")
+    ap.add_argument("--returned-revision", help="Full commit ID named by returned review")
     args = ap.parse_args()
 
-    if not CHECKLIST.exists():
-        print(f"[advisory] {CHECKLIST} not found — skipping check.", file=sys.stderr)
+    if args.expected_revision is not None or args.returned_revision is not None:
+        if args.row_id or args.cited_note:
+            ap.error("revision mode and roadmap mode are separate")
+        if not revision_matches(args.expected_revision or "", args.returned_revision or ""):
+            print("STALE_OR_UNKNOWN_SUBJECT: do not consume as current review", file=sys.stderr)
+            return 1
+        print("SUBJECT_MATCH: exact revision IDs agree; review other criteria separately")
         return 0
+    if not args.row_id:
+        ap.error("provide a roadmap row or both revision IDs")
+
+    if not CHECKLIST.exists():
+        print(f"[advisory] {CHECKLIST} not found — freshness UNKNOWN.", file=sys.stderr)
+        return 1
 
     text = CHECKLIST.read_text()
     cell = find_row_cell(text, args.row_id)
     if cell is None:
-        print(f"[advisory] row '{args.row_id}' not found in {CHECKLIST.name} — skipping check.", file=sys.stderr)
-        return 0
+        print(f"[advisory] row '{args.row_id}' not found in {CHECKLIST.name} — freshness UNKNOWN.", file=sys.stderr)
+        return 1
 
     dates = DATE_RE.findall(cell)
-    status_match = re.match(rf"\| {re.escape(args.row_id)} \| [^|]+ \| ([^|]+) \|", cell)
-    status = status_match.group(1).strip() if status_match else "?"
-
-    print(f"Row {args.row_id} — status: {status}")
+    cells = [value.strip() for value in cell.strip("|").split("|")]
+    if len(cells) == 6:
+        print(f"Row {args.row_id} — source status: {cells[2]}; successor evidence: {cells[3]}")
+    else:
+        status = cells[2] if len(cells) > 2 else "?"
+        print(f"Row {args.row_id} — status: {status}")
     if dates:
         print(f"Update dates found in row (in document order): {', '.join(dates)}")
-        print(f"LATEST update in row: {dates[-1]}")
+        print(f"LATEST update in row: {max(dates)}")
     else:
         print("No 'Updated <date>' / 'Re-verified <date>' markers found in this row.")
 
@@ -82,7 +112,7 @@ def main() -> int:
         m = NOTE_DATE_RE.search(note_path.name)
         if not m:
             print(f"[advisory] could not parse a date out of note filename '{note_path.name}'.", file=sys.stderr)
-            return 0
+            return 1
         note_date = m.group(1)
         print(f"Cited note date (from filename): {note_date}")
         later = [d for d in dates if d > note_date]
@@ -95,7 +125,10 @@ def main() -> int:
                 file=sys.stderr,
             )
             return 1
-        print("Cited note is at or after the row's latest update — no staleness detected.")
+        if not dates:
+            print("No dated update markers: freshness UNKNOWN; inspect row and live evidence.", file=sys.stderr)
+            return 1
+        print("Cited note is at or after the row's latest dated update; inspect live evidence.")
 
     return 0
 
