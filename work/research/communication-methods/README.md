@@ -8,6 +8,8 @@
 
 [Clear and Effective Communication — full guide and MAPSL assessment](Clear_Communication_Methods_MAPSL.md) is the preserved research document. It explains 23 methods and maps them onto the platform's playbooks, templates, capability groups, runtime, documentation, and separate research and integration branches.
 
+[MAPSL-ACA experimental rewrite plan](MAPSL_ACA_Rewrite_Plan.md) defines the proposed isolated repository, pinned baseline, communication profiles, staged work packages, semantic-preservation checks, and comparative evaluation. The separate experimental repository has not yet been created; this plan is research only.
+
 The assessment was prepared on 2026-12-09 against the [dispatch/review candidate at 8e1b9d6](https://github.com/BigCatMellow/MAPSL/tree/8e1b9d697a3e817539833ad1e643e3f59febcf88), with the [hcom integration at 7b33ca0](https://github.com/BigCatMellow/MAPSL/tree/7b33ca0a4e1b9841285738f346a986ac9518724f) and [intrinsic-inquiry research at d3751d7](https://github.com/BigCatMellow/MAPSL/tree/d3751d728579803445645253d47ba6d19ca90185) considered separately. These are candidate revisions, not evidence of accepted production behavior.
 
 ## Questions for further review
