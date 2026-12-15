@@ -1,0 +1,316 @@
+RESEARCH SOURCE SNAPSHOT — INERT REFERENCE ONLY
+Upstream: https://github.com/jennyzzt/omni/tree/f1e7a921c6b13eb64cf6588dbb53a6d0b0da898f
+Retrieved: 2026-12-03
+License: MIT (full upstream license below).
+Selected original text files, unmodified within each delimited section. No dependency installation, runtime import, or instruction authority. Not a complete runnable package.
+
+===== BEGIN LICENSE | upstream git blob 13553c05ddd77c5a9fba08c6a095572941600766 =====
+MIT License
+
+Copyright (c) 2023 Jenny Zhang
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+===== END LICENSE =====
+
+===== BEGIN envs/env_tr_omni.py | upstream git blob 1577bc6c8e9ba97fbbc891873c02f69b67bb88be =====
+import numpy as np
+
+from envs import env_tr_uni
+from envs.env_utils import sigmoid
+from envs.moi_utils import get_task_predictions
+
+
+DUMMY_BITS = env_tr_uni.DUMMY_BITS
+DUMMY_TASKS = env_tr_uni.DUMMY_TASKS
+
+
+class Env(env_tr_uni.Env):
+
+  def __init__(
+      self, area=(64, 64), view=(9, 9), size=(64, 64),
+      reward=True, length=1500, seed=None, eager_task=False, **kwargs):
+    super().__init__(area, view, size, reward, length, seed, **kwargs)
+    # LP attributes
+    self.learning_progress = np.zeros(len(self.target_achievements) + DUMMY_TASKS)
+    self.task_probs = np.ones(len(self.target_achievements) + DUMMY_TASKS) / (len(self.target_achievements) + DUMMY_TASKS)
+    # MoI attributes
+    self.moi_int_tasks = set()
+    self.moi_bor_tasks = set()
+    self.moi_predicts = get_task_predictions(setting='r')
+
+  def _specify_curri_task(self):
+    print(self.target_achievements)
+    self.task_idx = np.random.choice(np.arange(len(self.target_achievements) + DUMMY_TASKS), size=1, p=self.task_probs)[0]
+    self.task_steps = 0
+    self.task_idx = 10
+    print(self.target_achievements[self.task_idx])
+    self.task_enc = self._encode_task(self.task_idx)
+
+  def push_info(self, info):
+    super().push_info(info)
+    self.learning_progress = info['learning_progress']
+    posidxs = [i for i, lp in enumerate(self.learning_progress) if lp > 0 or self.eval_tsr[i] > 0]
+    zeroout = len(posidxs) > 0
+    subprobs = self.learning_progress[posidxs] if zeroout else self.learning_progress
+    std = np.std(subprobs)
+    subprobs = (subprobs - np.mean(subprobs)) / (std if std else 1)  # z-score
+    subprobs = sigmoid(subprobs)  # sigmoid
+    subprobs = subprobs / np.sum(subprobs)  # normalize
+    if zeroout:
+      probs = np.zeros(len(self.learning_progress))
+      probs[posidxs] = subprobs
+    else:
+      probs = subprobs
+
+    # MoI: LM identifies the boring tasks with respect to tasks done sufficiently well
+    # boring tasks get their probabilities decreased
+    self.moi_int_tasks = set()
+    self.moi_bor_tasks = set()
+    sorted_task_idxs = np.argsort(self.eval_tsr[:len(self.target_achievements)])
+    for idx in sorted_task_idxs[::-1]:
+      if idx not in self.moi_int_tasks and idx not in self.moi_bor_tasks:
+        self.moi_int_tasks.add(idx)
+        # update boring set immediately
+        for i, ach in enumerate(self.target_achievements):
+          if i not in self.moi_int_tasks and i not in self.moi_bor_tasks and \
+             not self.moi_predicts[self.target_achievements[idx]][ach]:
+            self.moi_bor_tasks.add(i)
+
+    moi_weight = np.ones(len(probs))
+    for i in self.moi_bor_tasks:
+      moi_weight[i] = 0.001
+    probs = probs * moi_weight
+
+    probs = probs / np.sum(probs)  # normalize
+    self.task_probs = probs
+===== END envs/env_tr_omni.py =====
+
+===== BEGIN envs/env_trs_omni.py | upstream git blob a55918508a99373309e3b16e44767a60391e0761 =====
+import numpy as np
+
+from envs import env_trs_uni
+from envs.env_utils import sigmoid
+from envs.moi_utils import get_task_predictions
+
+
+DUMMY_BITS = env_trs_uni.DUMMY_BITS
+DUMMY_TASKS = env_trs_uni.DUMMY_TASKS
+
+
+class Env(env_trs_uni.Env):
+
+  def __init__(
+      self, area=(64, 64), view=(9, 9), size=(64, 64),
+      reward=True, length=1500, seed=None, eager_task=False, **kwargs):
+    super().__init__(area, view, size, reward, length, seed, **kwargs)
+    # LP attributes
+    self.learning_progress = np.zeros(len(self.target_achievements) + DUMMY_TASKS)
+    self.task_probs = np.ones(len(self.target_achievements) + DUMMY_TASKS) / (len(self.target_achievements) + DUMMY_TASKS)
+    # MoI attributes
+    self.moi_int_tasks = set()
+    self.moi_bor_tasks = set()
+    self.moi_predicts = get_task_predictions(setting='rs')
+
+  def _specify_curri_task(self):
+    self.task_idx = np.random.choice(np.arange(len(self.target_achievements) + DUMMY_TASKS), size=1, p=self.task_probs)[0]
+    self.task_steps = 0
+    self.task_enc = self._encode_task(self.task_idx)
+
+  def push_info(self, info):
+    super().push_info(info)
+    self.learning_progress = info['learning_progress']
+    posidxs = [i for i, lp in enumerate(self.learning_progress) if lp > 0 or self.eval_tsr[i] > 0]
+    zeroout = len(posidxs) > 0
+    subprobs = self.learning_progress[posidxs] if zeroout else self.learning_progress
+    std = np.std(subprobs)
+    subprobs = (subprobs - np.mean(subprobs)) / (std if std else 1)  # z-score
+    subprobs = sigmoid(subprobs)  # sigmoid
+    subprobs = subprobs / np.sum(subprobs)  # normalize
+    if zeroout:
+      probs = np.zeros(len(self.learning_progress))
+      probs[posidxs] = subprobs
+    else:
+      probs = subprobs
+
+    # MoI: LM identifies the boring tasks with respect to tasks done sufficiently well
+    # boring tasks get their probabilities decreased
+    self.moi_int_tasks = set()
+    self.moi_bor_tasks = set()
+    sorted_task_idxs = np.argsort(self.eval_tsr[:len(self.target_achievements)])
+    for idx in sorted_task_idxs[::-1]:
+      if idx not in self.moi_int_tasks and idx not in self.moi_bor_tasks:
+        self.moi_int_tasks.add(idx)
+        # update boring set immediately
+        for i, ach in enumerate(self.target_achievements):
+          if i not in self.moi_int_tasks and i not in self.moi_bor_tasks and \
+             not self.moi_predicts[self.target_achievements[idx]][ach]:
+            self.moi_bor_tasks.add(i)
+
+    moi_weight = np.ones(len(probs))
+    for i in self.moi_bor_tasks:
+      moi_weight[i] = 0.001
+    probs = probs * moi_weight
+
+    probs = probs / np.sum(probs)  # normalize
+    self.task_probs = probs
+===== END envs/env_trs_omni.py =====
+
+===== BEGIN envs/env_trc_omni.py | upstream git blob 8f81a2ee65200312a8d475f2adb1d4c8f33fdd87 =====
+import numpy as np
+
+from envs import env_trc_uni
+from envs.env_utils import sigmoid
+from envs.moi_utils import get_task_predictions
+
+
+DUMMY_BITS = env_trc_uni.DUMMY_BITS
+DUMMY_TASKS = env_trc_uni.DUMMY_TASKS
+
+
+class Env(env_trc_uni.Env):
+
+  def __init__(
+      self, area=(64, 64), view=(9, 9), size=(64, 64),
+      reward=True, length=1500, seed=None, eager_task=False, **kwargs):
+    super().__init__(area, view, size, reward, length, seed, **kwargs)
+    # LP attributes
+    self.learning_progress = np.zeros(len(self.target_achievements) + DUMMY_TASKS)
+    self.task_probs = np.ones(len(self.target_achievements) + DUMMY_TASKS) / (len(self.target_achievements) + DUMMY_TASKS)
+    # MoI attributes
+    self.moi_int_tasks = set()
+    self.moi_bor_tasks = set()
+    self.moi_predicts = get_task_predictions(setting='rc')
+
+  def _specify_curri_task(self):
+    self.task_idx = np.random.choice(np.arange(len(self.target_achievements) + DUMMY_TASKS), size=1, p=self.task_probs)[0]
+    self.task_steps = 0
+    self.task_enc = self._encode_task(self.task_idx)
+
+  def is_boring_task(self, inttaskidx, taskidx):
+    int_task = self.target_achievements[inttaskidx]
+    det_task = self.target_achievements[taskidx]
+    if len(det_task) > 1:
+        # need to look at the entire set of int tasks
+        isbor = np.zeros(len(det_task))
+        for intx in self.moi_int_tasks:
+            int_tasks = self.target_achievements[intx]
+            for i, t in enumerate(det_task):
+                if not isbor[i] and not self.moi_predicts['__and__'.join(int_tasks)][t]:
+                    isbor[i] = 1
+        return all(isbor)
+    else:
+        return not self.moi_predicts['__and__'.join(int_task)]['__and__'.join(det_task)]
+
+  def push_info(self, info):
+    super().push_info(info)
+    self.learning_progress = info['learning_progress']
+    posidxs = [i for i, lp in enumerate(self.learning_progress) if lp > 0 or self.eval_tsr[i] > 0]
+    zeroout = len(posidxs) > 0
+    subprobs = self.learning_progress[posidxs] if zeroout else self.learning_progress
+    std = np.std(subprobs)
+    subprobs = (subprobs - np.mean(subprobs)) / (std if std else 1)  # z-score
+    subprobs = sigmoid(subprobs)  # sigmoid
+    subprobs = subprobs / np.sum(subprobs)  # normalize
+    if zeroout:
+      probs = np.zeros(len(self.learning_progress))
+      probs[posidxs] = subprobs
+    else:
+      probs = subprobs
+
+    # MoI: LM identifies the boring tasks with respect to tasks done sufficiently well
+    # boring tasks get their probabilities decreased
+    self.moi_int_tasks = set()
+    self.moi_bor_tasks = set()
+    sorted_task_idxs = np.argsort(self.eval_tsr[:len(self.target_achievements)])
+    for idx in sorted_task_idxs[::-1]:
+      if idx not in self.moi_int_tasks and idx not in self.moi_bor_tasks:
+        self.moi_int_tasks.add(idx)
+        # update boring set immediately
+        for i in range(len(self.target_achievements)):
+          if i not in self.moi_int_tasks and i not in self.moi_bor_tasks and \
+             self.is_boring_task(idx, i):
+            self.moi_bor_tasks.add(i)
+
+    moi_weight = np.ones(len(probs))
+    for i in self.moi_bor_tasks:
+      moi_weight[i] = 0.001
+    probs = probs * moi_weight
+
+    probs = probs / np.sum(probs)  # normalize
+    self.task_probs = probs
+===== END envs/env_trc_omni.py =====
+
+===== BEGIN envs/moi_utils.py | upstream git blob 49c441e81d9a9cb23a1417a8ad0afc3265782bc4 =====
+import os
+import json
+
+from utils.other import root_path
+
+
+def preprocess_achievement(ach):
+    # return proper human-readable sentences
+    return ach.replace('_', ' ')
+
+def get_task_predictions(setting='r'):
+    with open(os.path.join(root_path, f'./moi_saved/preds_{setting}.json'), 'r') as jfile:
+        return json.load(jfile)
+===== END envs/moi_utils.py =====
+
+===== BEGIN envs/env_trs_lp.py | upstream git blob 8ca010a8ff91096abeef9038768aac4344e704ce =====
+import numpy as np
+
+from envs import env_trs_uni
+from envs.env_utils import sigmoid
+
+
+DUMMY_BITS = env_trs_uni.DUMMY_BITS
+DUMMY_TASKS = env_trs_uni.DUMMY_TASKS
+
+
+class Env(env_trs_uni.Env):
+
+  def __init__(
+      self, area=(64, 64), view=(9, 9), size=(64, 64),
+      reward=True, length=1500, seed=None, eager_task=False, **kwargs):
+    super().__init__(area, view, size, reward, length, seed, **kwargs)
+    # LP attributes
+    self.learning_progress = np.zeros(len(self.target_achievements) + DUMMY_TASKS)
+    self.task_probs = np.ones(len(self.target_achievements) + DUMMY_TASKS) / (len(self.target_achievements) + DUMMY_TASKS)
+
+  def _specify_curri_task(self):
+    self.task_idx = np.random.choice(np.arange(len(self.target_achievements) + DUMMY_TASKS), size=1, p=self.task_probs)[0]
+    self.task_steps = 0
+    self.task_enc = self._encode_task(self.task_idx)
+
+  def push_info(self, info):
+    super().push_info(info)
+    self.learning_progress = info['learning_progress']
+    posidxs = [i for i, lp in enumerate(self.learning_progress) if lp > 0 or self.eval_tsr[i] > 0]
+    zeroout = len(posidxs) > 0
+    subprobs = self.learning_progress[posidxs] if zeroout else self.learning_progress
+    std = np.std(subprobs)
+    subprobs = (subprobs - np.mean(subprobs)) / (std if std else 1)  # z-score
+    subprobs = sigmoid(subprobs)  # sigmoid
+    subprobs = subprobs / np.sum(subprobs)  # normalize
+    if zeroout:
+      self.task_probs = np.zeros(len(self.learning_progress))
+      self.task_probs[posidxs] = subprobs
+    else:
+      self.task_probs = subprobs
+===== END envs/env_trs_lp.py =====

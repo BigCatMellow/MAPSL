@@ -8,6 +8,8 @@ RESEARCH, CONTEXT, DO, JUDGE, LEARN and authority. It records direct source
 comparisons, reproduced baselines and bounded experiments for the existing
 roadmap owners.
 
+[Intrinsic inquiry](2026-12-03-intrinsic-inquiry.md) and [communication methods / ACA](communication-methods/README.md) preserve proposed experiments, not adopted policy.
+
 Supporting evidence only. [Pinned source research router](https://github.com/BigCatMellow/MAPS_Lean/blob/605ce610e0be3334d1da7af2a7c6f5912b6cc05f/work/research/README.md)
 owns historical findings. [Master roadmap](../roadmaps/00-MASTER-MAPS-CAPABILITY-ROADMAP.md)
 owns priorities; [migration reconciliation](../../migration/reconciliation.md)
