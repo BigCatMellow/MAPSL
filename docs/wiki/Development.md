@@ -14,8 +14,8 @@ approved task and permission envelope; do not import MAPSL permissions.
 For MAPSL itself:
 
 1. Open [live main](https://github.com/BigCatMellow/MAPSL/tree/main) and
-   [live branches](https://github.com/BigCatMellow/MAPSL/branches). Before
-   cutover, main holds migration custody, not the complete runtime contract.
+   [live branches](https://github.com/BigCatMellow/MAPSL/branches). Since the
+   2026-12-15 cutover, main holds the accepted successor.
 2. Inspect [open PRs](https://github.com/BigCatMellow/MAPSL/pulls), exact heads,
    bases, review and CI. Identify the authorized candidate for the task; inspect
    its AGENTS.md, state/CURRENT.md, roadmap, active task and handoff at that
@@ -86,9 +86,7 @@ finished capability claims.
 | Runtime implementation | [Runtime map](../../runtime/README.md#how-the-framework-connects) |
 | Cutover and bootstrap | [Checks and balances](../../docs/CHECKS_AND_BALANCES.md#successor-merge-controls) |
 
-Protected integration, trusted bootstrap, actual successor branch protection
-and owner cutover remain outstanding. The owner approved a separate
-[development-preview wiki publication](../../migration/PLAN.md#wiki-publication-before-cutover-owner-decision-2026-12-03)
-on December 3. Publication is not runtime acceptance or merge authorization.
+The successor was integrated and cut over on 2026-12-15 through PR #11, with
+main protection in place. Publication alone is not merge authorization.
 
 Back to [Home](Home.md).

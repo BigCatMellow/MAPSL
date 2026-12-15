@@ -94,6 +94,21 @@ and test refusal in the successor before relying on them. Keep the
 standing record revoked during preparation. The migration does not
 authorize a direct main push, an admin override or a trial merge.
 
+Bootstrap record (2026-12-15, [PR #11](https://github.com/BigCatMellow/MAPSL/pull/11)). Main requires the up-to-date
+`test`, `coverage` and `review-evidence` checks, a PR, one
+approval from someone other than the last pusher, and stale-review dismissal.
+Admins are included; force-push and deletion are off. `MAPS_MERGE_HOLD=ON`.
+Live refusal: self-approval (422) and an unapproved admin merge (405).
+Force-push refusal is verified by settings read-back only. No distinct
+reviewer login existed, so the owner explicitly waived that rule for the
+single PR #11 merge. It was relaxed, merged pinned to the reviewed head and
+restored immediately. The waiver does not carry over.
+`semantic-eval` was dropped from the required checks at the owner's
+direction: it is path-filtered and evaluation-only, so it never reports on
+most PRs. The owner separately waived independent review (approval and
+receipt) for PR #12, the docs-only cutover record. Same procedure; no
+other PR is covered.
+
 The review artifact records the reviewed substantive commit. The standing
 gate also requires authenticated GitHub approval from the identified
 reviewer on the exact live SHA and the repository HOLD variable to be

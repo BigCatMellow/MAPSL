@@ -138,7 +138,8 @@ The canonical wiki source is [docs/wiki](../../docs/wiki). The
 [projection tool](../../tools/project_wiki_links.py) validates relative
 targets and pins repository links to the published revision. The
 [publication workflow](../../.github/workflows/sync-wiki.yml) requires
-successor main and MAPS_WIKI_PUBLISH=ON. The owner separately authorized
+successor main and MAPS_WIKI_PUBLISH=ON, which has been on since the
+2026-12-15 cutover. Before cutover the owner separately authorized
 [labeled development-preview publication](../../migration/PLAN.md#wiki-publication-before-cutover-owner-decision-2026-12-03)
 before runtime cutover. No runtime merge or automation activation is necessary.
 
