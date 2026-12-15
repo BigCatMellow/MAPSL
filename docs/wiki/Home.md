@@ -1,10 +1,51 @@
 # MAPSL — Project Wiki
 
-MAPS_L is a provider-neutral operating system around capable AI workers. It
-combines task truth, bounded authority, orchestration, reusable methods,
-verification, recovery, and durable evidence. It does not replace agent
-judgment, and it is not tied to one model, provider, terminal, or user
-interface.
+**AI provides the intelligence. MAPS_L provides the structure through which
+that intelligence performs work.**
+
+MAPS_L is a provider-neutral operating framework designed to help capable AI
+workers complete complex projects reliably, with less unnecessary human
+intervention and within human-defined authority. MAPSL is the successor
+repository; MAPS_L is the operating method.
+
+## Why it exists
+
+An AI can perform individual tasks well while losing track of earlier decisions,
+stopping before the larger objective is achieved, or accepting plausible results
+without sufficient evidence. A more capable model alone does not guarantee
+continuity, coordination or accountability.
+
+MAPS_L shifts the emphasis from **assigning individual tasks to assigning
+responsibility for an outcome**. The human defines the objective, success
+criteria and boundaries; the AI manages authorized work toward that outcome.
+
+| Principle | What it means in practice |
+| --- | --- |
+| Direction | Understand the objective, current reality and what success requires. |
+| Execution | Plan, act, delegate when useful, adapt and continue within scope. |
+| Reliability | Check results against evidence, recover from failures and use independent review where required. |
+| Improvement | Preserve useful knowledge and turn recurring failures into preventive safeguards. |
+
+These are explanatory categories, not additional operating rules.
+
+## How it works
+
+The framework combines an operating contract, reusable methods, durable work
+records and optional runtime controls. It can guide one AI worker or coordinate
+multiple workers. It is not a new AI model, a model-training system, a guarantee
+of correctness or a grant of unrestricted autonomy.
+
+For example, when asked to improve an application, an AI using MAPS_L would
+inspect its current state, establish acceptance criteria, make bounded changes,
+test the results, address review findings as required and continue until the
+approved objective is met or a genuine blocker prevents progress. A recurring
+defect calls for a preventive safeguard, not simply another reminder.
+
+The intended benefit is less human effort spent managing each step, without
+giving up control of the objective or authority. Comparative performance against
+competent ordinary agent-assisted work remains unproven.
+
+## About this Wiki
 
 This Wiki is the **orientation surface for a fresh agent** and an explanation
 layer. It is **not an authority store** or a source of live task state. For work
