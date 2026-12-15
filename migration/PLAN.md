@@ -1,8 +1,11 @@
 # MAPSL — controlled successor migration
 
-**Status: authorized migration in progress (2026-11-24).**
-This is the single migration plan and restart entry until cutover. It is not yet
-the successor operating contract. The owner authorized the reversible migration on 2026-11-24, with the original
+**Status: complete; owner-decided successor cutover on 2026-12-15.**
+The reviewed successor was integrated through [PR #11](https://github.com/BigCatMellow/MAPSL/pull/11) (main
+`e108a4d00f9792795a53407ac4b4f76894c47ba9`). This plan is now migration history;
+[AGENTS.md](../AGENTS.md) is the operating contract and the
+[master roadmap](../work/roadmaps/00-MASTER-MAPS-CAPABILITY-ROADMAP.md) owns priorities.
+The text below records the migration as authorized. The owner authorized the reversible migration on 2026-11-24, with the original
 MAPS_Lean repository preserved. Routine authorized implementation proceeds
 without per-stage human permission. This does not waive independent review,
 authority boundaries, or the final cutover decision.

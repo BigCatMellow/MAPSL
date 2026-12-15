@@ -79,8 +79,9 @@ review-evidence-only commits. A prior review can carry across a mechanical
 rebase when its recorded full commit ID identifies the same complete tree.
 This also covers rebases that changed parentage. Any substantive change
 needs fresh review. The intended standing merge gate separately requires authenticated
-GitHub approval on the live PR head. Successor bootstrap and actual branch
-protection are not established by the design alone.
+GitHub approval on the live PR head. Main protection was installed and
+refusal-tested at the 2026-12-15 bootstrap; see
+[checks and balances](../../docs/CHECKS_AND_BALANCES.md#successor-merge-controls).
 
 See [the verifier](../../scripts/check_review_evidence.py) and
 [the review method](../../playbook/MODEL_CAPABILITY_ROUTING.md).
