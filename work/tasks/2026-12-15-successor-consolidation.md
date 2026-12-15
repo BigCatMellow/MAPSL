@@ -40,3 +40,13 @@ push, admin override, publication or cutover performed by staging this candidate
 Live GitHub PR and CI facts supersede this pinned input record. Keep original
 PRs open until their content and disposition are verified in the accepted
 integration. No new parallel backlog.
+
+## F01 corrective review
+
+- Severity: BLOCKING (review finding medium / correctness).
+- Owner: successor consolidation implementation session.
+- Trigger: [independent review](https://github.com/BigCatMellow/MAPSL/pull/11#issuecomment-7744920967) of c83e24b7c5e2e21818cc6ce91c393a42e5a55be1; invalid note 2026-99-99 and row 2026-02-30 both returned exit 0 on the exact original script blob 4268eaf44eeac343e7264093c253b36601a24eb9.
+- Correction: strict calendar validation before date comparison, UNKNOWN/nonzero on invalid evidence; bare-row retrieval distinguished from freshness; preserve linked row and exact revision comparison. No new authority or roadmap dates.
+- Verification: corrected script blob dcfb653608a6c2bcb86a670c6ed44f9a49278b4e passed 15/15 disposable local CLI cases, including both failures, valid/stale, leap-year, malformed/mixed dates, missing dates, bare rows and exact/mismatched revision IDs. Full checkout unavailable (DNS); integrated CI and independent corrective review remain required.
+- Rollback: retain prior exact candidate in Git history; do not accept rollback as resolving F01.
+- Prevention: regression tests in `tests/test_check_dispatch_freshness.py` exercise the actual checker and fail on the previously accepted invalid evidence. Rebind the migration inventory and record review on the corrected head only.

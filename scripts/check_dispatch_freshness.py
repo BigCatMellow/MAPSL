@@ -30,8 +30,9 @@ Behavior:
       (YYYY-MM-DD prefix convention) and compares: if the row has an
       "Updated" entry dated *after* the note, prints a loud warning to read
       that update before dispatching anything from the note.
-    - Roadmap mode: exit 1 on stale evidence or an unavailable/missing row or
-      unparseable cited date; investigate rather than treating unknown as fresh.
+    - Roadmap mode: exit 1 on stale evidence, unavailable/missing rows, or
+      invalid/missing dates in cited-note comparisons. Bare-row success means
+      retrieval only, not freshness verification; invalid row dates fail.
     - Revision mode: compare the exact full commit IDs for a dispatched review
       and its returned result. Exit 1 on invalid/missing or mismatched IDs;
       preserve the returned evidence but do not consume it as current review.
@@ -39,13 +40,21 @@ Behavior:
       Obtain the expected subject from live authority, not the returned report.
 """
 import argparse
+from datetime import date
 import re
 import sys
 from pathlib import Path
 
 CHECKLIST = Path(__file__).resolve().parent.parent / "work/roadmaps/CAPABILITY_CHECKLIST.md"
-DATE_RE = re.compile(r"\b(?:Updated|Re-verified)\s+(\d{4}-\d{2}-\d{2})\b")
-NOTE_DATE_RE = re.compile(r"(\d{4}-\d{2}-\d{2})")
+DATE_RE = re.compile(r"\b(?:Updated|Re-verified)\s+(\d{4}[\d-]*)\b")
+NOTE_DATE_RE = re.compile(r"(?<!\d)(\d{4}-\d+-\d+)(?!\d)")
+
+
+def calendar_date(value: str) -> date:
+    """Parse a canonical ISO calendar date, rejecting malformed evidence."""
+    if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
+        raise ValueError(value)
+    return date.fromisoformat(value)
 
 
 def find_row_cell(text: str, row_id: str) -> str | None:
@@ -94,32 +103,41 @@ def main() -> int:
         print(f"[advisory] row '{args.row_id}' not found in {CHECKLIST.name} — freshness UNKNOWN.", file=sys.stderr)
         return 1
 
-    dates = DATE_RE.findall(cell)
+    raw_dates = DATE_RE.findall(cell)
     cells = [value.strip() for value in cell.strip("|").split("|")]
     if len(cells) == 6:
         print(f"Row {args.row_id} — source status: {cells[2]}; successor evidence: {cells[3]}")
     else:
         status = cells[2] if len(cells) > 2 else "?"
         print(f"Row {args.row_id} — status: {status}")
+    try:
+        dates = [calendar_date(value) for value in raw_dates]
+    except ValueError as exc:
+        print(f"Invalid roadmap date ({exc}); freshness UNKNOWN.", file=sys.stderr)
+        return 1
     if dates:
-        print(f"Update dates found in row (in document order): {', '.join(dates)}")
+        print(f"Update dates found in row (in document order): {', '.join(map(str, dates))}")
         print(f"LATEST update in row: {max(dates)}")
     else:
         print("No 'Updated <date>' / 'Re-verified <date>' markers found in this row.")
 
     if args.cited_note:
         note_path = Path(args.cited_note)
-        m = NOTE_DATE_RE.search(note_path.name)
-        if not m:
-            print(f"[advisory] could not parse a date out of note filename '{note_path.name}'.", file=sys.stderr)
+        note_dates = NOTE_DATE_RE.findall(note_path.name)
+        if not note_dates:
+            print(f"[advisory] could not parse a date out of note filename '{note_path.name}'; freshness UNKNOWN.", file=sys.stderr)
             return 1
-        note_date = m.group(1)
+        try:
+            note_date = [calendar_date(value) for value in note_dates][0]
+        except ValueError as exc:
+            print(f"Invalid cited-note date ({exc}); freshness UNKNOWN.", file=sys.stderr)
+            return 1
         print(f"Cited note date (from filename): {note_date}")
         later = [d for d in dates if d > note_date]
         if later:
             print(
                 f"\n*** WARNING: row {args.row_id} has update(s) dated AFTER the cited note "
-                f"({', '.join(later)} > {note_date}). Read that later update in the row "
+                f"({', '.join(map(str, later))} > {note_date}). Read that later update in the row "
                 f"before dispatching anything from the note — the work it describes may "
                 f"already be done. ***",
                 file=sys.stderr,
@@ -129,6 +147,8 @@ def main() -> int:
             print("No dated update markers: freshness UNKNOWN; inspect row and live evidence.", file=sys.stderr)
             return 1
         print("Cited note is at or after the row's latest dated update; inspect live evidence.")
+    else:
+        print("Row retrieved; freshness not assessed without a cited note.")
 
     return 0
 

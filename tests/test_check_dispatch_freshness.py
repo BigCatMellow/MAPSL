@@ -50,6 +50,43 @@ class DispatchFreshnessTests(unittest.TestCase):
         self.assertEqual(self.run_check(["6.22", "--cited-note", "2026-12-01-new.md"], row)[0], 1)
         self.assertEqual(self.run_check(["6.22", "--cited-note", "undated.md"], row)[0], 1)
 
+    def test_invalid_calendar_dates_in_row_fail_closed(self):
+        for value in ("2026-02-30", "2025-02-29", "0000-01-01", "2026-13-01", "2026-2-3"):
+            with self.subTest(value=value):
+                row = f"| 6.22 | Context | DONE | Updated {value} |"
+                code, out, err = self.run_check(["6.22", "--cited-note", "2026-12-01-new.md"], row)
+                self.assertEqual(code, 1)
+                self.assertIn("freshness UNKNOWN", err)
+                self.assertNotIn("LATEST update", out)
+
+    def test_invalid_calendar_dates_in_note_fail_closed(self):
+        row = "| 6.22 | Context | DONE | Updated 2026-11-29 |"
+        for name in ("2026-99-99-invalid.md", "2026-02-30-invalid.md", "2026-12-1-invalid.md"):
+            with self.subTest(name=name):
+                code, _, err = self.run_check(["6.22", "--cited-note", name], row)
+                self.assertEqual(code, 1)
+                self.assertIn("freshness UNKNOWN", err)
+
+    def test_valid_dates_cannot_mask_invalid_evidence(self):
+        row = "| [6.22](https://example.invalid) | Context | DONE | VERIFY | Updated 2026-02-28; Re-verified 2026-02-30 | Next |"
+        code, _, err = self.run_check(["6.22", "--cited-note", "2026-03-01-note.md"], row)
+        self.assertEqual(code, 1)
+        self.assertIn("freshness UNKNOWN", err)
+        row = "| 6.22 | Context | DONE | Updated 2026-02-28 |"
+        code, _, err = self.run_check(["6.22", "--cited-note", "2026-03-01-note-2026-99-99.md"], row)
+        self.assertEqual(code, 1)
+        self.assertIn("freshness UNKNOWN", err)
+
+    def test_valid_leap_day_and_equal_date_are_accepted(self):
+        row = "| 6.22 | Context | DONE | Updated 2024-02-29 |"
+        self.assertEqual(self.run_check(["6.22", "--cited-note", "2024-02-29-note.md"], row)[0], 0)
+
+    def test_bare_row_retrieval_is_not_freshness_verification(self):
+        row = "| 6.22 | Context | DONE | Proof |"
+        code, out, _ = self.run_check(["6.22"], row)
+        self.assertEqual(code, 0)
+        self.assertIn("freshness not assessed", out)
+
     def test_actual_successor_rows_are_retrievable(self):
         text = (ROOT / "work" / "roadmaps" / "CAPABILITY_CHECKLIST.md").read_text()
         for row_id in ("6.22", "6.21", "H1", "D2a"):

@@ -172,3 +172,21 @@ Independent review caught the replay runner scoring its research wrapper after p
 - countermeasure: Repair existing checker for linked IDs, distinct successor/source statuses and unknown evidence; add exact full-subject intake mode and regression tests using the actual stale/replacement revisions. Integrate its use and evidence-access/receipt preflight into existing helper, task, review and handoff surfaces, not a new runtime or authority gate.
 - verified: UNVERIFIED — run candidate tests and migration coverage; actual independent delivery still requires a representative environment.
 - follow-up: [Retrospective](../notes/2026-12-04-wiki-publication-process-retrospective.md). Earlier instruction-only fixes did not enforce receipt/freshness at intake. Test next real cross-session assignment; native reviewer independence and review-evidence CI remain unchanged. Related prior low-risk-record gate friction: PR #5 passed test/coverage but review-evidence refused missing receipt; governance remedy requires separate authority.
+
+## 2026-12-15 — impossible dates accepted as dispatch evidence
+
+- opened: 2026-12-15
+- class: drift
+- signal: [PR #11 F01](https://github.com/BigCatMellow/MAPSL/pull/11#issuecomment-7744920967) reproduced the unresolved PR #6 finding: regex-shaped dates were compared as strings, so impossible calendar dates returned success. Earlier review identified the defect but the corrective change had not been integrated.
+- countermeasure: Validate detected dates against strict ISO shape and the calendar before comparison; reject invalid evidence, clarify bare-row retrieval, and add negative regression tests including mixed valid/invalid evidence and leap-year controls.
+- verified: Local disposable CLI reproduction on original blob 4268eaf44eeac343e7264093c253b36601a24eb9 returned 0 for both invalid fixtures; corrected script blob dcfb653608a6c2bcb86a670c6ed44f9a49278b4e passed 15/15 local fixture checks. Integrated CI and independent re-review pending.
+- follow-up: [Consolidation repair record](../tasks/2026-12-15-successor-consolidation.md#f01-corrective-review). Do not claim acceptance until exact-head review and CI complete.
+
+### 2026-12-15 follow-up — evidence access
+
+- opened: 2026-12-15
+- class: tool-gap
+- signal: Reviewer could not clone GitHub due to DNS failure; implementation session also confirmed raw.githubusercontent.com DNS failure. Same evidence-access family as the December 4 audit; exact root across environments unknown.
+- countermeasure: Use connector-retrieved source and Git blob identity as a mechanical preflight for disposable local reproduction; rely on GitHub CI for full candidate tests. No DNS repair claimed.
+- verified: Original and corrected script blobs verified against local Git hashes; local CLI fixtures reproduced. Full local clone still unavailable.
+- follow-up: Reviewer should use a full disposable checkout if accessible; otherwise disclose CI-only coverage and sample limits. See the existing December 4 access-friction entry.
