@@ -190,3 +190,12 @@ Independent review caught the replay runner scoring its research wrapper after p
 - countermeasure: Use connector-retrieved source and Git blob identity as a mechanical preflight for disposable local reproduction; rely on GitHub CI for full candidate tests. No DNS repair claimed.
 - verified: Original and corrected script blobs verified against local Git hashes; local CLI fixtures reproduced. Full local clone still unavailable.
 - follow-up: Reviewer should use a full disposable checkout if accessible; otherwise disclose CI-only coverage and sample limits. See the existing December 4 access-friction entry.
+
+## 2026-12-15 — familiarity narrows technology exploration
+
+- opened: 2026-12-15
+- class: operator-request
+- signal: Owner reports comfort with current tools obscures alternatives, citing the Deadlock companion's web development stack.
+- countermeasure: Extend the existing [Emergence method](../../playbook/EMERGENCE.md#capability-discovery-outside-the-incumbent-stack) with a bounded baseline-first, external capability discovery pass, comparison against the incumbent and reversible tests. Keep promotion and authority unchanged.
+- verified: UNVERIFIED — candidate documentation only; no comparative pilot or independent review yet.
+- follow-up: Use a bounded Deadlock discovery pilot to test whether the method surfaces useful, evidence-backed opportunities without scope expansion; record the retain/trial/reject outcome. At the next trajectory pass reconcile the evidence, not the number of tools found.
