@@ -41,6 +41,57 @@ against the work of the arc (or the project as a whole):
 - Which established mechanism survives mainly because it is already established,
   and what alternative would outperform it on the actual objective?
 
+### Capability discovery (outside the incumbent stack)
+
+Execution improves a known implementation; optimization improves its cost or
+quality; exploration compares alternative approaches; discovery searches for
+valuable capabilities or problem frames not yet known to the owner. These are
+lenses within Imagine, not separate workflows, roles, or approval gates.
+
+Use a bounded discovery pass when the owner requests it, a meaningful phase or
+architecture decision is approaching, repeated workarounds suggest an imposed
+constraint, or an E/I trajectory pass identifies a plausible blind spot.
+Do not interrupt routine execution or require an external search on every pass.
+
+1. **Baseline.** Inspect the actual project, tools, workflow, constraints,
+   measured outcomes and open problems. Separate inherent requirements from
+   limitations imposed by the incumbent approach. Mark missing evidence UNKNOWN.
+2. **Search beyond familiarity.** Start with desired outcomes and jobs to be
+   done, not the names of familiar tools. Compare alternative tools, languages,
+   architectures, workflows, distribution models and capabilities as relevant.
+   Include at least one adjacent domain or structurally different approach
+   when useful; ask what a competent outsider would do and what becomes
+   possible if a current constraint disappears. Include the incumbent and
+   doing nothing as valid alternatives.
+3. **Ground candidates.** For material claims about available tools, check
+   current primary documentation, source, or direct observation under
+   [Research](RESEARCH.md); distinguish verified availability from untested
+   project fit. A model's familiarity or a vendor claim is not comparative
+   evidence. Record unavailable sources or environment limits rather than
+   inventing capabilities.
+4. **Compare and challenge.** Identify the user benefit, baseline weakness,
+   prerequisites, compatibility, security/privacy/licensing, ongoing and
+   migration cost, reversibility, and failure modes. Rank by expected value
+   and uncertainty, not novelty or popularity. Include capabilities that
+   improve outcomes even if they require no stack change.
+5. **Discriminate.** Define the smallest reversible test that could favor the
+   candidate over the incumbent, with a baseline, observable acceptance
+   criteria, a rejection condition, and a bounded effort budget. No trial
+   requiring new spending, credentials, access, installation outside the
+   envelope, external publication, or production change without authority.
+   Use independent challenge/review when consequential.
+
+Capture only decision-relevant findings using the existing E/I lifecycle:
+baseline and objective; candidate and source/date; new capability or changed
+assumption; expected benefit and costs; unknowns; discriminating test;
+recommendation (retain, investigate, trial, defer, reject, or propose
+replacement). A justified retain/no material opportunity is a successful
+discovery outcome. Do not create a permanent inventory of every tool found.
+
+A discovery pass may recommend a new direction, never authorize one. Promotion
+and project scope still govern any implementation, migration, adoption or
+supersession. Existing acceptance criteria, authority and review survive.
+
 ### Cross-root synthesis
 
 Do not restrict emergence to one arc or to the nearest obvious idea family.
