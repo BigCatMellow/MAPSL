@@ -13,6 +13,7 @@ for direction, and [live GitHub](https://github.com/BigCatMellow/MAPSL/pulls) fo
 | Handoff receipts | [handoffs](handoffs/) |
 | Supporting research | [research](research/) |
 | Evaluation evidence | [evals](evals/) |
+| Trials not yet adopted | [experiments](experiments/) |
 | Frozen cases | [regression cases](regression-cases/) |
 | Threat model | [security](security/) |
 | Design notes | [notes](notes/) |
