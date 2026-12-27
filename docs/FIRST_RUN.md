@@ -7,9 +7,7 @@ boundary.
 ## Minimum route
 
 1. Read [`AGENTS.md`](../AGENTS.md), the **single repository-wide operating contract**.
-2. Read the approved roadmap/project scope and active task. The [migration plan](../migration/PLAN.md) defines the current project scope. If authorized roadmap
-   work exists but no child task does, the orchestration operator shapes/selects
-   the next in-scope task and continues.
+2. Use the approved project scope and active task; if both are already supplied, do not open unrelated project history to reconstruct them. For MAPSL's own ongoing program work, use the [master roadmap](../work/roadmaps/00-MASTER-MAPS-CAPABILITY-ROADMAP.md) and its applicable task only when needed to establish scope or next work. The [migration plan](../migration/PLAN.md) is the source for migration-specific work, not default orientation after cutover. If authorized roadmap work exists but no child task does, the orchestration operator shapes/selects the next in-scope task and continues.
 3. Select **one** relevant method from the [playbook index](../playbook/INDEX.md).
    Read a second only when a distinct concern actually requires it.
 4. Confirm owner, outputs/actions, acceptance criteria, verification/review, and
