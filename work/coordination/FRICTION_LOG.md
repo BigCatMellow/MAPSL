@@ -190,3 +190,30 @@ Independent review caught the replay runner scoring its research wrapper after p
 - countermeasure: Use connector-retrieved source and Git blob identity as a mechanical preflight for disposable local reproduction; rely on GitHub CI for full candidate tests. No DNS repair claimed.
 - verified: Original and corrected script blobs verified against local Git hashes; local CLI fixtures reproduced. Full local clone still unavailable.
 - follow-up: Reviewer should use a full disposable checkout if accessible; otherwise disclose CI-only coverage and sample limits. See the existing December 4 access-friction entry.
+
+## 2026-12-26 — first-run scope drift and repeated tool-discovery detour
+
+- opened: 2026-12-26
+- class: drift
+- signal: Fresh coding agents went through completed migration scope and large capability/roadmap records to find Digital Fungus. C corrected migration scope but 13 versus 14 reads missed the preregistered screen; repeated checklist detour warranted a direct owner route.
+- countermeasure: Isolated candidate E adds the existing maintenance method link and source path to FIRST_RUN, plus scoped migration-history correction; no global contract or runtime changes. Not integrated.
+- verified: [Exploratory navigation evidence](../evals/2026-12-26-icm-navigation-feasibility.md): 5 coding fetches versus 14 incumbent, correct outputs/scope, report unchanged at 5; independent scoped source challenge. General acceptance UNVERIFIED.
+- follow-up: Larger paired/held-out confirmation and independent exact-head review under [master-owned arc](../roadmaps/icm-improvement-arc.md); retain incumbent until proven.
+
+## 2026-12-26 — valid source link reported as unresolved
+
+- opened: 2026-12-26
+- class: tool-gap
+- signal: Candidate D added a valid analyzer .py hyperlink; source reviewer found Digital Fungus considers only Markdown note nodes/directories, reproduced +1 unresolved listing in disposable sample despite exact file existing.
+- countermeasure: E replaces just the .py hyperlink with exact repository-relative code path, retaining valid method anchor; deterministic fixture rechecks broken-record set across C/D/E. No analyzer change, do not treat graph classification as file truth.
+- verified: [Scoped fixture and sample results](../evals/2026-12-26-icm-navigation-feasibility.md#diagnostic-regression-and-correction-e): C/E 84, D 85; C/E identical unresolved sets; incomplete graph, not full-tree proof.
+- follow-up: Keep E isolated pending applicable checks; if non-Markdown false reports recur in actual use, shape a separate bounded analyzer regression rather than more prose warning.
+
+### 2026-12-26 follow-up — evidence access
+
+- opened: 2026-12-26
+- class: tool-gap
+- signal: Full local GitHub clone preflight failed certificate validation (prior evidence-access family; cause differs from earlier DNS reports). Conventional analyzer test path 404 and large checklist tool display truncated.
+- countermeasure: Use exact connector ref/blobs; run actual analyzer on disposable induced source graph, separate truncated whole-source estimate from actual context; do not bypass TLS or assume absent test suite.
+- verified: [Partial route and function reproduction](../evals/2026-12-26-icm-navigation-feasibility.md#deterministic-partial-check); full corpus/run CI UNKNOWN.
+- follow-up: Resume full checks only with authorized functioning verified checkout or CI; preserve exact evidence limitations; no unsupported completion.
