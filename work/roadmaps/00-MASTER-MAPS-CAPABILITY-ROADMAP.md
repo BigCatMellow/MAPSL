@@ -79,7 +79,7 @@ Use these conditions when the owning program becomes eligible. The detailed evid
 
 **Backward:** final disposition and integration proof ← matched candidate and regression proof ← single reversible candidate ← frozen measured incumbent gaps ← comparable cases, rubric, scope and source baseline. Forward priority: baseline first; then selective cold navigation / workspace pattern trial, impact discovery if gaps occur, factory/product or dependency/index changes only on demonstrated need. No contract rewrite or parallel graph/workflow/authority.
 
-**Next:** review and approve the bounded candidate arc; shape one baseline task under 6.11/#248, #247 and D0/D2b/D2c. No comparative runs or implementation claimed or authorized by research capture. See the scoped plan for cases, acceptance criteria and permission envelope.
+**First wave:** owner authorized bounded feasibility continuation. [Evaluation](../evals/2026-12-26-icm-navigation-feasibility.md) records coding navigation reads 14→13→6→5, noncoding 5 throughout with matched correctness and a repaired diagnostic false-positive. E is promising, not adopted. **Next:** authorize and shape larger confirmatory comparisons under 6.11/#248, #247 and D0/D2b/D2c; current plan preserves original review and merge controls. See scoped plan for criteria and envelope.
 
 ## Full-system acceptance dimensions
 
