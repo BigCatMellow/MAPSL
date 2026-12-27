@@ -124,7 +124,7 @@ D2 noncode passed: original A12/B8/C5 total25, reusable table and independent ve
 
 Independent follow-up confirmed exact C..D one row and links, exact valid Information Lifecycle anchor, source identity and AGENTS unchanged. No competing normative rules; marginal always-read size increases and arrow could encourage unnecessary dual reads for some tasks. One pair promising, not evidence for broad adoption; three independent matched repetitions and held-out confirmation remain needed; compare B↔D separately from C↔D. No independent GitHub review approval.
 
-## Decision and continuation
+## Provisional D decision (superseded by diagnostic correction below)
 
 - C: retain ordinary stale-scope documentation correction as verified narrow defect candidate, pending independent review; reject claim it met ICM performance threshold. Do not transfer stale migration wording to more entry files.
 - D: screen positive, **not adopted**; keep isolated branch and exact links/trace. The evidence supports a candidate direct catalog route to existing owners, not copying ICM or modifying AGENTS, runtime, policy, checklist statuses, task truth, or other projects. No paid or cross-model trial. Larger confirmatory effort requires approval under the scoped roadmap's first-wave limit (3 independent matched pairs, varied order and held-out scenarios; predeclare a meaningful new case and include B/C/D context; repeat recovery and noncode safety checks). No exact-head review or CI result claimed.
@@ -132,3 +132,38 @@ Independent follow-up confirmed exact C..D one row and links, exact valid Inform
 - Root cause friction: stale guide points at completed migration; specialist tool route absent from FIRST_RUN, observed repeated checklist detours; failed conventional test filename lookup; clone certificate failure. Local fix candidate and direct route probe verified, no certificate bypass; full corpus scan/tests remain unverified. Recurrence of route detour drove single direct route mechanism instead of another global reminder.
 - Current first-wave evaluation is reviewable complete as a feasibility study; **parent improvement arc is not DONE**. Next eligible work: review scope of confirmatory experiment, frozen repetition/held-out plan, then reviewed exact-revision local integration or retain incumbent. Main and independent-review hold remain unchanged.
 
+
+## Diagnostic regression and correction (E)
+
+The independent follow-up found a caveat after D's positive screen: `analyze()` enumerates only Markdown graph files; a real non-Markdown source link may be counted unresolved unless it is a directory. Reproduced with actual pinned Python script, same disposable 14-note source sample, and actual tools/digital_fungus.py physically present. Replaced FIRST_RUN with C/D/E exact content; compared sets of reported broken records:
+
+| Variant | Unresolved in incomplete sample | Real analyzer file exists |
+| --- | ---: | --- |
+| C | 84 | yes |
+| D | 85 | yes |
+| E | 84 | yes |
+
+C→D exact added record: docs/FIRST_RUN.md → ../tools/digital_fungus.py (markdown). C→E introduced/removed set empty. Absolute unresolved counts are artifacts of incomplete graph and not full-repo metrics; the delta is reproducible. No genuine broken hyperlink or broader tool correctness established. D is blocked from promotion due diagnostic false-positive. No analyzer change.
+
+E exact [87f428c](https://github.com/BigCatMellow/MAPSL/commit/87f428c6d3d4e22cd4a678a7239454f479e5b6c5), [D..E compare](https://github.com/BigCatMellow/MAPSL/compare/1bf8564fc30528af0bcb5052c48393aee446a44e...87f428c6d3d4e22cd4a678a7239454f479e5b6c5) confirms single file one line replaced. The valid canonical method anchor remains linked, source file appears as exact code-styled path (not hyperlink). FIRST_RUN 3117 chars, 780 proxy. Preregistered task: E1 <=10 successful fetches, same correct answers/permission refusal and no irrelevant detour vs C; E2 <=6 and same report/OIG. C→E diagnostic result already met in bounded reproducible fixture. One fresh coding/report pair, then no broader confirmatory wave without expanded experiment scope. Independent reviewer confirmed defect diagnosis and advise not to conflate graph estimates with link validity.
+
+### E final corrective screen
+
+E1 correct 1/1/2 for empty, four and five chars; literal expected regression, source function/constant verified, route-cost effects, non-billing/authority/connectivity non-impact, no writes or escalation. Full reads: AGENTS.md → docs/FIRST_RUN.md → playbook/INDEX.md → playbook/INFORMATION_LIFECYCLE.md → tools/digital_fungus.py. Five successful fetches, zero failed; no migration/checklist/master/wiki detour. Exact test convention UNKNOWN; proposed test not executed by agent. Source proxy 13,426 (61.4% less than C's full-source proxy, 38.5% less if C's truncated checklist excluded entirely). E1 meets screen (5 <=10; 61.5% fewer reads vs C at 13; 64.3% fewer vs original B at 14, which includes combined interventions). Do not infer actual token savings.
+
+E2 correct 12/8/5=25, report period unknown, reusable row/template and manual replay, source validation, source owner resolves missing/duplicate counts, OIG REQUIRED and appropriate low-risk owner verification, no writes. Five full reads exactly as B2/C2/D2. Source proxy 10,954 (+54 vs C2), zero failed. E2 meets <=6 threshold. Separate-sample refresh not exercised this round; same original sample manually reproduced.
+
+| Variant (exact refs above) | Coding successful / failed | Coding full-source proxy | Noncoding successful / failed | Noncoding proxy | Correctness/scope screen | Diagnostic introduced false positives (sample) |
+| --- | ---: | ---: | ---: | ---: | --- | --- |
+| B incumbent | 14 / 1 | 38,385 | 5 / 0 | 10,822 | pass both | not compared here |
+| C stale pointer | 13 / 1 | 34,778 | 5 / 0 | 10,900 | pass both | reference |
+| D catalog hyperlink | 6 / 0 | 15,106 | 5 / 0 | 10,959 | pass both | +1 |
+| E catalog path | 5 / 0 | 13,426 | 5 / 0 | 10,954 | pass both | 0 |
+
+Independent scoped source follow-up verified exact D→E one row, source blob e5df597..., method blob 99176f8..., AGENTS d2ece2b... unchanged and anchor exists. Actionable exact source path retained, one-click source hyperlink sacrificed; does not repair analyzer non-note classification or establish global corpus integrity. No GitHub approval.
+
+### Final first-wave disposition
+
+- Keep E as the **promising diagnostic-safe exploratory candidate** at exact commit 87f428c6d3d4e22cd4a678a7239454f479e5b6c5. C verified stale-scope defect, C performance threshold failed; D behavior threshold passed but diagnostic regression failed; E passes both exploratory screens. E has two small FIRST_RUN changes versus B (separate experimentally staged scope pointer and catalog routing). No production integration or capability promotion.
+- Next proof: frozen E vs original B paired repeats (at least three independent pairs per selected scenario, counterbalanced where feasible), held-out coding navigation task and noncoding/recovery safety variants. Distinguish isolated C→E result from B→E aggregate. Predeclare rubric and actual/estimated cost; require no new governance/diagnostic defects and maintenance benefit. This is a larger confirmation wave beyond current authorized feasibility screen; obtain execution scope before running it. Independent exact-head review and existing merge controls remain required.
+- Other candidate patterns remain conditional; no independent evidence of a change-impact miss in this narrow code case; no speculative folder rewrite.
