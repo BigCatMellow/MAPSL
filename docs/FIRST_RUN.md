@@ -30,7 +30,7 @@ Do not browse directories to discover these paths:
 | Resume prior cross-session work | [`state/CURRENT.md`](../state/CURRENT.md) → linked evidence and live GitHub |
 | Find a `work/` record class | [`work/README.md`](../work/README.md) |
 | Capability/roadmap question | [`work/roadmaps/README.md`](../work/roadmaps/README.md) before opening a large roadmap/checklist |
-| Documentation routes, link health, read-cost analysis / Digital Fungus | [Information-routing maintenance](../playbook/INFORMATION_LIFECYCLE.md#information-routing-maintenance-pass) → [analyzer source](../tools/digital_fungus.py) |
+| Documentation routes, link health, read-cost analysis / Digital Fungus | [Information-routing maintenance](../playbook/INFORMATION_LIFECYCLE.md#information-routing-maintenance-pass) → `tools/digital_fungus.py` |
 | Legacy/reference research | [`migration/README.md`](../migration/README.md) for pinned source evidence |
 | Runtime/control-plane concern | [`playbook/CONTROL_PLANE.md`](../playbook/CONTROL_PLANE.md) |
 | Inspect why a runtime task is waiting | [Task status and waits](../runtime/README.md#status-surface-v1) |
