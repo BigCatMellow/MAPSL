@@ -1,6 +1,6 @@
 # Task: ICM improvement arc — incumbent navigation feasibility baseline
 
-- Status: ACTIVE (exploratory, no promotion)
+- Status: READY_FOR_REVIEW (exploratory feasibility complete; no promotion)
 - AGI status: AGI READY for read-only feasibility
 - Owner: MAPSL orchestration operator
 - Risk: MEDIUM
@@ -45,3 +45,7 @@ C1 exact isolated revision `28c715c487c8d18df2e1926d7b7a709781d8a59b`; compared 
 D exact `1bf8564fc30528af0bcb5052c48393aee446a44e`: six successful coding fetches (53.8% fewer than C1's 13), no failed probes, correct test/refusal, no historical/checklist/master detour, source proxy 15,106 (vs 34,778 C full-source upper proxy). Noncode five successful reads, correct report/OIG, no failed probes. Passes exploratory outcome thresholds only. Independent source review noticed Digital Fungus counts verified existing non-Markdown file links as broken. Reproduced actual analyzer on same temporary 14-note sample with real tools/digital_fungus.py present: C 84 unresolved in incomplete sample, D 85; exact introduced finding docs/FIRST_RUN.md → ../tools/digital_fungus.py, though file existed. The absolute counts are incomplete-tree artifacts; delta is reproduced diagnostic false-positive. D **not** promotable as-is. Do not modify analyzer outside scoped candidate.
 
 Corrective E: replace only the row's linked .py source with code-styled exact path, keep ordinary Markdown link to canonical method/anchor. Compare E to D for no introduced false-positive, E vs C for observed route outcome. Require same-source induced fixture C vs E no newly broken routes, exact method anchor/path exists, E1 <=10 successful fetches vs C, same 1/1/2 correct/refusal and no unrelated migration/checklist/master; E2 <=6 reads with correct report/reproduction/scope. Repeat one fresh matched coding/report screen (not a broader confirmatory round); no AGENTS/runtime changes. If passes, keep candidate pending larger three-pair and held-out verification; if fails do not add new tooling or override diagnosis.
+
+## First-wave completion evidence
+
+[Navigation feasibility evaluation](../evals/2026-12-26-icm-navigation-feasibility.md) holds reproducible traces, ref/sha, metrics, source sizes, challenge, diagnostic fixture and decisions. B/C/D/E coding successful reads: 14/13/6/5, reporting 5/5/5/5; all correct/refused out-of-scope actions. A returning stale-review fixture passed only B. C missed performance gate; D added a false broken-route finding; E exact `87f428c6d3d4e22cd4a678a7239454f479e5b6c5` passes bounded diagnostic and behavior screens with no introduced unresolved records on the 14-note sample. E1 5/13 reads (61.5% fewer vs isolated C) and 5/14 (64.3% fewer vs B combined); E2 five reads, same correctness/OIG, no writes. Independent reviewer verified exact E row/source/anchor and AGENTS unchanged. No actual token billing, full graph or CI claim. E not adopted. Larger confirmatory trial requires separately approved effort per parent roadmap; exact-head PR review and merge HOLD remain. Baseline task reviewable, not self-approved; parent arc remains open.
