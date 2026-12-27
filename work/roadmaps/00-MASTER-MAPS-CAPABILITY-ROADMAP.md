@@ -71,6 +71,16 @@ Use these conditions when the owning program becomes eligible. The detailed evid
 - Reasoning and learning own the failed retrieval experiments, production configuration identity and bounded uptake of lessons. The source shipped TASK-223 despite the incomplete promotion record. Check that scoped lessons reach the actual startup path. Reconsider retrieval only on frozen hard negatives, exact anchors, acceptable alternatives and blind scoring.
 - Portability owns preview, initialization and repeat-safe upgrades. The [Linux operation evidence](../../migration/operation-evidence.md) covers a disposable target. External piloting, fleet automation, and publication each require their own trigger and authority.
 
+## ICM-inspired improvement arc (proposed)
+
+[Scoped backward-derived plan](icm-improvement-arc.md) expands the existing delivery steps 2, 4 and 6 without displacing safety/recovery work in step 3. [Research evidence](../research/2026-12-26-icm-architect-evaluation.md) maps ICM patterns to incumbents and records limitations. Existing capability checklist owns status; no new capability IDs or standing authority.
+
+**DONE:** independently reviewed, reproducible evidence shows a targeted improvement in fresh-agent navigation and context efficiency with no correctness, authority, review, recovery or maintainability regression, or supports retaining the incumbent. Integrate only proven candidates into their existing owners; evidence-backed non-adoption is acceptable.
+
+**Backward:** final disposition and integration proof ← matched candidate and regression proof ← single reversible candidate ← frozen measured incumbent gaps ← comparable cases, rubric, scope and source baseline. Forward priority: baseline first; then selective cold navigation / workspace pattern trial, impact discovery if gaps occur, factory/product or dependency/index changes only on demonstrated need. No contract rewrite or parallel graph/workflow/authority.
+
+**Next:** review and approve the bounded candidate arc; shape one baseline task under 6.11/#248, #247 and D0/D2b/D2c. No comparative runs or implementation claimed or authorized by research capture. See the scoped plan for cases, acceptance criteria and permission envelope.
+
 ## Full-system acceptance dimensions
 
 Preserve the original [ten program definitions of DONE](https://github.com/BigCatMellow/MAPS_Lean/blob/605ce610e0be3334d1da7af2a7c6f5912b6cc05f/work/roadmaps/00-MASTER-MAPS-CAPABILITY-ROADMAP.md#15-program-definitions-of-done) and [six end-state scenarios](https://github.com/BigCatMellow/MAPS_Lean/blob/605ce610e0be3334d1da7af2a7c6f5912b6cc05f/work/roadmaps/00-MASTER-MAPS-CAPABILITY-ROADMAP.md#16-end-state-scenarios). The recovered [Harada candidate](https://github.com/BigCatMellow/MAPS_Lean/tree/f5f2e21bb0cfa5872d86baaafc1f8c89378e0a7c/work/roadmaps/harada-full-map) reinforces full-system acceptance, not another competing planning tree.
