@@ -10,6 +10,8 @@ roadmap owners.
 
 [Intrinsic inquiry](2026-12-03-intrinsic-inquiry.md) and [communication methods / ACA](communication-methods/README.md) preserve proposed experiments, not adopted policy.
 
+[ICM Architect comparison](2026-12-26-icm-architect-evaluation.md) records the read-only technical evaluation, limited fixture results, and candidate dispositions; the [master roadmap](../roadmaps/00-MASTER-MAPS-CAPABILITY-ROADMAP.md#icm-inspired-improvement-arc-proposed) owns the evidence-gated improvement arc.
+
 Supporting evidence only. [Pinned source research router](https://github.com/BigCatMellow/MAPS_Lean/blob/605ce610e0be3334d1da7af2a7c6f5912b6cc05f/work/research/README.md)
 owns historical findings. [Master roadmap](../roadmaps/00-MASTER-MAPS-CAPABILITY-ROADMAP.md)
 owns priorities; [migration reconciliation](../../migration/reconciliation.md)
